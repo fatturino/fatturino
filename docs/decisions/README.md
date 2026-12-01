@@ -15,5 +15,6 @@ This directory is the canonical, versioned location for Fatturino Architecture D
 | [2026-11-05](2026-11-05-sdi-outbound-enqueue.md)            | Accepted | Queue outbound SDI send; notify provider results in-app          |
 | [2026-11-16](2026-11-16-mcp-oauth-passport.md)              | Accepted | Product MCP server with Passport OAuth (self-hosted + cloud)     |
 | [2026-12-01](2026-12-01-restore-in-app-cloud-tenancy.md)    | Accepted | Restore in-app cloud tenancy after premature removal             |
+| [2026-12-01](2026-12-01-mcp-contacts-and-self-invoice-read.md) | Accepted | MCP create contact + list/get self-invoices (no SDI)          |
 
 Do not edit or add decision records outside this directory. When a decision changes, create a new ADR that references the prior record and marks it superseded; do not rewrite historical rationale.

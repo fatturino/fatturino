@@ -2,7 +2,10 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Tools\CreateContactTool;
 use App\Mcp\Tools\CreateSelfInvoiceTool;
+use App\Mcp\Tools\GetSelfInvoiceTool;
+use App\Mcp\Tools\ListSelfInvoicesTool;
 use App\Mcp\Tools\SearchContactsTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
@@ -13,7 +16,7 @@ use Laravel\Mcp\Server\Tool;
 
 #[Name('Fatturino')]
 #[Version('1.0.0')]
-#[Instructions('Create draft self-invoices (autofatture) for this Fatturino instance. Never send documents to SDI. Search contacts first to resolve contact_id.')]
+#[Instructions('Manage supplier contacts and draft self-invoices (autofatture) for this Fatturino instance. Search or create contacts, list or get existing self-invoices, and create draft self-invoices. Never send documents to SDI.')]
 class FatturinoServer extends Server
 {
     /**
@@ -21,6 +24,9 @@ class FatturinoServer extends Server
      */
     protected array $tools = [
         SearchContactsTool::class,
+        CreateContactTool::class,
+        ListSelfInvoicesTool::class,
+        GetSelfInvoiceTool::class,
         CreateSelfInvoiceTool::class,
     ];
 

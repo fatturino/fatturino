@@ -19,7 +19,7 @@
             <img src="{{ asset('brand/logo-dark.svg') }}" alt="Fatturino" class="h-8 w-auto">
             <h1 class="mt-6 text-2xl font-semibold tracking-tight text-content">Autorizza un agent AI</h1>
             <p class="mt-2 text-sm leading-6 text-content-muted">
-                Un client esterno chiede di usare i tool MCP di questa istanza (creazione autofatture in bozza, senza invio SDI).
+                Un client esterno chiede di usare i tool MCP di questa istanza (contatti fornitore, lettura autofatture e creazione bozze, senza invio SDI).
             </p>
         </div>
 
