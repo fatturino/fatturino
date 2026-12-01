@@ -60,7 +60,7 @@ When mail or backups are managed by environment variables, keep credentials outs
 ```yaml
 services:
     fatturino:
-        image: codeberg.org/fatturino/fatturino:latest-stable
+        image: ghcr.io/fatturino/fatturino:latest-stable
         ports:
             - "8080:8080"
         volumes:
@@ -133,7 +133,7 @@ To restore a Spatie archive from S3, first stop the instance, validate with `app
 ## Build from source
 
 ```bash
-git clone https://codeberg.org/fatturino/fatturino.git
+git clone https://github.com/fatturino/fatturino.git
 cd fatturino
 
 docker compose build

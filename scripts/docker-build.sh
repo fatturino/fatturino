@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# Build and push multi-arch Docker image to Codeberg Container Registry
+# Build and push multi-arch Docker image to GitHub Container Registry
 #
 # Usage:
 #   ./scripts/docker-build.sh              # auto-generates date-based tag
@@ -10,7 +10,7 @@ set -euo pipefail
 #   TAG=1.0.0 ./scripts/docker-build.sh    # alternative via env var
 # ==============================================================================
 
-REGISTRY="codeberg.org"
+REGISTRY="ghcr.io"
 REPO="fatturino/fatturino"
 IMAGE="${REGISTRY}/${REPO}"
 PLATFORMS="linux/amd64,linux/arm64"
@@ -32,7 +32,7 @@ else
   docker buildx use "${BUILDER_NAME}"
 fi
 
-# Login to Codeberg registry
+# Login to GitHub Container Registry
 echo "==> Logging in to ${REGISTRY}"
 docker login "${REGISTRY}"
 

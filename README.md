@@ -70,7 +70,7 @@ La demo contiene dati fittizi, non richiede registrazione e viene ripristinata p
 ## Avvio rapido per lo sviluppo
 
 ```bash
-git clone https://codeberg.org/fatturino/fatturino.git
+git clone https://github.com/fatturino/fatturino.git
 cd fatturino
 
 # Installa le dipendenze, crea .env se necessario, genera la chiave,
@@ -152,12 +152,12 @@ Le integrazioni SDI richiedono un account OpenAPI e configurazione esplicita. Fa
 ## Contribuire
 
 1. Leggi [CONTRIBUTING.md](CONTRIBUTING.md) e [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-2. Fai fork su [Codeberg](https://codeberg.org/fatturino/fatturino) e crea un branch mirato.
+2. Fai fork su [GitHub](https://github.com/fatturino/fatturino) e crea un branch mirato.
 3. Aggiungi o aggiorna i test necessari.
 4. Esegui test, formattazione, build e audit indicati in [DEVELOPMENT.md](DEVELOPMENT.md).
 5. Apri una Pull Request usando il template.
 
-Per bug e richieste usa le [Issues](https://codeberg.org/fatturino/fatturino/issues).
+Per bug e richieste usa le [Issues](https://github.com/fatturino/fatturino/issues).
 Non pubblicare dati fiscali, documenti, backup, log di produzione, chiavi o token. Le vulnerabilità vanno segnalate privatamente secondo [SECURITY.md](SECURITY.md).
 
 ---

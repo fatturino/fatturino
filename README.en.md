@@ -58,7 +58,7 @@ Pre-populated data, no registration required, automatic periodic reset.
 ## Quick Start
 
 ```bash
-git clone https://codeberg.org/fatturino/fatturino.git
+git clone https://github.com/fatturino/fatturino.git
 cd fatturino
 
 # Full setup (dependencies, .env, key, migrations, build)
@@ -146,13 +146,13 @@ Fatturino does not replace tax advice, legally compliant digital preservation, i
 
 Read [CONTRIBUTING.en.md](CONTRIBUTING.en.md) and [CODE_OF_CONDUCT.en.md](CODE_OF_CONDUCT.en.md), then:
 
-1. Fork the repository on [Codeberg](https://codeberg.org/fatturino/fatturino).
+1. Fork the repository on [GitHub](https://github.com/fatturino/fatturino).
 2. Create a focused branch.
 3. Add or update tests.
 4. Run the checks in [DEVELOPMENT.en.md](DEVELOPMENT.en.md).
 5. Open a pull request using the template.
 
-**Bugs and Feature Requests**: [Issues on Codeberg](https://codeberg.org/fatturino/fatturino/issues)
+**Bugs and Feature Requests**: [Issues on GitHub](https://github.com/fatturino/fatturino/issues)
 
 Do not publish fiscal documents, customer data, backups, production logs, keys, or tokens. Report vulnerabilities privately according to [SECURITY.en.md](SECURITY.en.md).
 

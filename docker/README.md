@@ -113,7 +113,7 @@ All'avvio il container esegue automaticamente:
 ```yaml
 services:
     fatturino:
-        image: codeberg.org/fatturino/fatturino:latest-stable
+        image: ghcr.io/fatturino/fatturino:latest-stable
         ports:
             - "8080:8080"
         volumes:
@@ -305,7 +305,7 @@ docker compose up -d
 ## Build da sorgente
 
 ```bash
-git clone https://codeberg.org/fatturino/fatturino.git
+git clone https://github.com/fatturino/fatturino.git
 cd fatturino
 
 docker compose build
