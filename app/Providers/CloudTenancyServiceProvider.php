@@ -38,6 +38,18 @@ class CloudTenancyServiceProvider extends ServiceProvider
 
         app(Router::class)->prependMiddlewareToGroup('web', InitializeTenancyByDomain::class);
         app(Router::class)->prependMiddlewareToGroup('api', InitializeTenancyByDomain::class);
+
+        // Passport's token route is throttle-only (not web/api), so it misses the
+        // group prepend above. Without domain tenancy it hits the central DB and 500s.
+        $this->app->booted(function (): void {
+            foreach (['passport.token', 'passport.device.code'] as $routeName) {
+                $route = app(Router::class)->getRoutes()->getByName($routeName);
+
+                if ($route !== null) {
+                    $route->middleware(InitializeTenancyByDomain::class);
+                }
+            }
+        });
     }
 
     private function validateConfiguration(): void

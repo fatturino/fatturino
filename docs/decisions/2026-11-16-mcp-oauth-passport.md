@@ -25,6 +25,9 @@ by Laravel Passport OAuth 2.1 (PKCE, dynamic client registration via
 - Cloud uses the same code; `InitializeTenancyByDomain` wraps MCP/OAuth discovery
   routes when `FATTURINO_CLOUD=true`. OAuth tables live in the tenant DB. Shared
   signing keys are acceptable because access-token rows are tenant-scoped.
+- Passport `POST /oauth/token` is throttle-only (not `web`/`api`); Cloud must attach
+  `InitializeTenancyByDomain` to `passport.token` (and `passport.device.code`) or
+  the code exchange runs on the central connection and 500s after consent.
 - Passport keys are pinned with `Passport::loadKeysFrom(storage_path())` at boot so
   Stancl's `suffix_storage_path` cannot make `/mcp` look under
   `storage/tenant{id}/oauth-*.key` and 500.

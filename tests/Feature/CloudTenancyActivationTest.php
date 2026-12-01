@@ -13,6 +13,7 @@ use App\Tenancy\ApplicationConfigurationTenancyBootstrapper;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Artisan;
 use Laravel\Passport\Passport;
+use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\TenancyServiceProvider;
 
 test('self-hosted mode does not register tenancy services', function () {
@@ -55,6 +56,23 @@ test('cloud mode activates the tenant database connection during tenancy initial
 
     config()->set('database.default', 'sqlite');
     app('db')->setDefaultConnection('sqlite');
+});
+
+test('cloud mode applies domain tenancy middleware to the passport token endpoint', function () {
+    config()->set('cloud.enabled', true);
+    config()->set('database.connections.central', config('database.connections.sqlite'));
+    config()->set('database.connections.central.database', ':memory:');
+    config()->set('tenancy.central_domains', ['cloud.fatturino.test']);
+    config()->set('tenancy.database.central_connection', 'central');
+    config()->set('tenancy.database.template_tenant_connection', 'sqlite');
+
+    $provider = new CloudTenancyServiceProvider(app());
+    $provider->register();
+    $provider->boot();
+
+    $middleware = app('router')->getRoutes()->getByName('passport.token')?->gatherMiddleware() ?? [];
+
+    expect($middleware)->toContain(InitializeTenancyByDomain::class);
 });
 
 test('passport oauth keys stay on the central storage path after tenancy initializes', function () {
