@@ -25,6 +25,11 @@ by Laravel Passport OAuth 2.1 (PKCE, dynamic client registration via
 - Cloud uses the same code; `InitializeTenancyByDomain` wraps MCP/OAuth discovery
   routes when `FATTURINO_CLOUD=true`. OAuth tables live in the tenant DB. Shared
   signing keys are acceptable because access-token rows are tenant-scoped.
+- Passport keys are pinned with `Passport::loadKeysFrom(storage_path())` at boot so
+  Stancl's `suffix_storage_path` cannot make `/mcp` look under
+  `storage/tenant{id}/oauth-*.key` and 500.
+- Desktop MCP clients need private-use redirect schemes (`cursor`, `claude`,
+  `vscode`) allowlisted in `config/mcp.php` `custom_schemes`.
 - Sanctum remains for existing first-party `/api/v1` session/API use; MCP auth is
   Passport only.
 
@@ -32,7 +37,8 @@ by Laravel Passport OAuth 2.1 (PKCE, dynamic client registration via
 
 - New production dependencies: `laravel/mcp`, `laravel/passport`.
 - Operators must run Passport migrations and `passport:keys` (self-hosted) or
-  equivalent provisioning for cloud tenants.
+  equivalent provisioning for cloud tenants; keys stay in the central
+  `storage/oauth-*.key` (or `PASSPORT_*_KEY` env), not per-tenant storage.
 - MCP clients discover OAuth metadata and complete browser login/consent; users
   can revoke access without rotating a pasted PAT.
 - Expanding MCP beyond draft autofatture requires new tools and renewed review;

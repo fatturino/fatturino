@@ -12,6 +12,7 @@ use App\Services\UnrestrictedCapabilities;
 use App\Tenancy\ApplicationConfigurationTenancyBootstrapper;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Artisan;
+use Laravel\Passport\Passport;
 use Stancl\Tenancy\TenancyServiceProvider;
 
 test('self-hosted mode does not register tenancy services', function () {
@@ -51,6 +52,39 @@ test('cloud mode activates the tenant database connection during tenancy initial
     tenancy()->end();
 
     expect(config('database.default'))->toBe('central');
+
+    config()->set('database.default', 'sqlite');
+    app('db')->setDefaultConnection('sqlite');
+});
+
+test('passport oauth keys stay on the central storage path after tenancy initializes', function () {
+    config()->set('cloud.enabled', true);
+    config()->set('database.connections.central', config('database.connections.sqlite'));
+    config()->set('tenancy.database.central_connection', 'central');
+    config()->set('tenancy.database.template_tenant_connection', 'sqlite');
+    config()->set('tenancy.filesystem.suffix_storage_path', true);
+
+    app()->register(TenancyServiceProvider::class);
+    (new CloudTenancyServiceProvider(app()))->boot();
+
+    Passport::loadKeysFrom(storage_path());
+    $pinnedPublicKey = Passport::keyPath('oauth-public.key');
+
+    $tenant = new Tenant([
+        'id' => 'passport-keys-tenant',
+        'tenancy_db_name' => ':memory:',
+        'app_key' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+        'app_url' => 'https://passport-keys.fatturino.test',
+        'app_instance_id' => 'passport-keys-tenant',
+    ]);
+
+    tenancy()->initialize($tenant);
+
+    expect(storage_path('oauth-public.key'))->toContain('tenantpassport-keys-tenant')
+        ->and(Passport::keyPath('oauth-public.key'))->toBe($pinnedPublicKey)
+        ->and(Passport::keyPath('oauth-public.key'))->not->toContain('tenantpassport-keys-tenant');
+
+    tenancy()->end();
 
     config()->set('database.default', 'sqlite');
     app('db')->setDefaultConnection('sqlite');

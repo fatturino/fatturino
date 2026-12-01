@@ -72,6 +72,8 @@ class AppServiceProvider extends ServiceProvider
 
         Blade::if('allowed', fn (string $action = '') => $action !== '' && app(EnvironmentCapabilities::class)->can($action));
 
+        // Pin keys before tenant filesystem suffixing rewrites storage_path().
+        Passport::loadKeysFrom(storage_path());
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
 
         RateLimiter::for('mcp', function (Request $request) {
