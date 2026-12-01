@@ -8,6 +8,7 @@ use App\Models\SalesInvoice;
 use App\Models\SelfInvoice;
 use App\Settings\CompanySettings;
 use App\Support\FiscalRegimePolicy;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -30,6 +31,9 @@ new #[Layout('layouts::app')] class extends Component {
     #[Url(as: 'payment', except: '')]
     public string $payment = '';
 
+    #[Url(as: 'month', except: null)]
+    public ?int $month = null;
+
     #[Url(as: 'sort', except: 'date')]
     public string $sort = 'date';
 
@@ -48,11 +52,15 @@ new #[Layout('layouts::app')] class extends Component {
         }
         $this->type = $type;
         $this->fiscalYear = (int) session('fiscal_year', now()->year);
+        $this->normalizeMonth();
     }
 
     public function updated($property): void
     {
-        if (in_array($property, ['search', 'status', 'payment', 'sort', 'direction'], true)) {
+        if ($property === 'month') {
+            $this->normalizeMonth();
+        }
+        if (in_array($property, ['search', 'status', 'payment', 'month', 'sort', 'direction'], true)) {
             $this->resetPage();
         }
     }
@@ -69,6 +77,15 @@ new #[Layout('layouts::app')] class extends Component {
         $this->resetPage();
     }
 
+    public function selectMonth(int $month): void
+    {
+        if ($this->type !== 'sales' || $month < 1 || $month > 12) {
+            return;
+        }
+        $this->month = $this->month === $month ? null : $month;
+        $this->resetPage();
+    }
+
     public function sortBy(string $column): void
     {
         if (! in_array($column, ['number', 'date', 'due_date', 'total_gross'], true)) {
@@ -80,7 +97,7 @@ new #[Layout('layouts::app')] class extends Component {
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'status', 'payment');
+        $this->reset('search', 'status', 'payment', 'month');
         $this->resetPage();
     }
 
@@ -113,13 +130,39 @@ new #[Layout('layouts::app')] class extends Component {
         $sent = (int) $aggregates->sent;
         $open = (int) ($aggregates->open ?? 0);
         $overdue = (int) ($aggregates->overdue ?? 0);
+        $monthlyBreakdown = $this->type === 'sales' ? $this->monthlyBreakdown() : [];
 
-        return view('pages::documents.index', compact('documents', 'total', 'net', 'vat', 'drafts', 'sent', 'open', 'overdue'));
+        return view('pages::documents.index', compact('documents', 'total', 'net', 'vat', 'drafts', 'sent', 'open', 'overdue', 'monthlyBreakdown'));
     }
 
     public function title(): string
     {
         return $this->definition()['title'];
+    }
+
+    /**
+     * @return list<array{month: int, invoice_count: int, revenue_net: int}>
+     */
+    public function monthlyBreakdown(): array
+    {
+        $months = array_map(
+            static fn (int $month): array => [
+                'month' => $month,
+                'invoice_count' => 0,
+                'revenue_net' => 0,
+            ],
+            range(1, 12)
+        );
+        if ($this->type !== 'sales') {
+            return $months;
+        }
+        foreach ($this->baseQuery()->get(['date', 'total_gross', 'total_vat']) as $document) {
+            $monthIndex = Carbon::parse($document->date)->month - 1;
+            $months[$monthIndex]['invoice_count']++;
+            $months[$monthIndex]['revenue_net'] += max(0, (int) ($document->total_gross ?? 0) - (int) ($document->total_vat ?? 0));
+        }
+
+        return $months;
     }
 
     public function definition(): array
@@ -237,8 +280,25 @@ new #[Layout('layouts::app')] class extends Component {
                 ? $query->whereIn('payment_status', ['unpaid', 'partial', 'overdue'])
                     : $query->where('payment_status', $this->payment);
         }
+        if ($this->type === 'sales' && $this->month !== null) {
+            $monthStart = Carbon::create($this->fiscalYear, $this->month, 1)->startOfDay();
+            $query->where('date', '>=', $monthStart->toDateString())
+                ->where('date', '<', $monthStart->copy()->addMonth()->toDateString());
+        }
 
         return $query;
+    }
+
+    private function normalizeMonth(): void
+    {
+        if ($this->type !== 'sales' || $this->month === null) {
+            $this->month = null;
+
+            return;
+        }
+        if ($this->month < 1 || $this->month > 12) {
+            $this->month = null;
+        }
     }
 
     private function supportsSdiSubmissionState(): bool
@@ -351,7 +411,8 @@ new #[Layout('layouts::app')] class extends Component {
     x-on:document-action.window="handleAction($event.detail)"
 >
     @php
-        $hasFilters = $search !== '' || $status !== '' || $payment !== '';
+        $hasFilters = $search !== '' || $status !== '' || $payment !== '' || ($type === 'sales' && $month !== null);
+        $monthNames = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
     @endphp
 
     <x-page-summary
@@ -380,6 +441,55 @@ new #[Layout('layouts::app')] class extends Component {
             :detail-class="$operationalStat['detailClass']"
         />
     </x-page-summary>
+
+    @if($type === 'sales')
+        <div class="space-y-3" aria-labelledby="sales-monthly-title">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h2 id="sales-monthly-title" class="text-sm font-semibold text-content">Fatturato mensile {{ $fiscalYear }}</h2>
+                    <p class="mt-1 text-sm text-content-muted">Importi al netto IVA. Seleziona un mese per filtrare le fatture.</p>
+                </div>
+                @if($month !== null)
+                    <button
+                        wire:click="selectMonth({{ $month }})"
+                        type="button"
+                        class="inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium text-primary transition hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    >
+                        Mostra tutto l’anno
+                    </button>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" role="group" aria-label="Filtra per mese">
+                @foreach($monthlyBreakdown as $index => $monthStat)
+                    @php
+                        $isSelectedMonth = $month === $monthStat['month'];
+                        $hasMonthDocuments = $monthStat['invoice_count'] > 0;
+                    @endphp
+                    <button
+                        wire:click="selectMonth({{ $monthStat['month'] }})"
+                        type="button"
+                        @class([
+                            'rounded-lg border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-primary/20',
+                            'border-primary bg-primary/5' => $isSelectedMonth,
+                            'border-border bg-white hover:border-border-strong' => ! $isSelectedMonth,
+                        ])
+                        aria-pressed="{{ $isSelectedMonth ? 'true' : 'false' }}"
+                    >
+                        <span @class(['block text-xs font-medium', 'text-primary' => $isSelectedMonth, 'text-content-muted' => ! $isSelectedMonth])>
+                            {{ $monthNames[$index] }}
+                        </span>
+                        <span @class(['mt-1 block text-sm font-semibold tabular-nums', 'text-content' => $hasMonthDocuments, 'text-content-muted' => ! $hasMonthDocuments])>
+                            {{ $this->money($monthStat['revenue_net']) }}
+                        </span>
+                        <span class="mt-0.5 block text-xs text-content-muted">
+                            {{ $monthStat['invoice_count'] }} {{ $monthStat['invoice_count'] === 1 ? 'fattura' : 'fatture' }}
+                        </span>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     @if($type === 'purchase')
         <p class="rounded-lg border border-info/20 bg-info-bg px-4 py-3 text-sm text-info">Le fatture di acquisto vengono importate automaticamente dallo SDI.</p>
@@ -411,7 +521,7 @@ new #[Layout('layouts::app')] class extends Component {
         @endif
     </div>
 
-    <x-loading-banner target="search,status,payment,sort,direction">Aggiornamento documenti in corso</x-loading-banner>
+    <x-loading-banner target="search,status,payment,month,sort,direction">Aggiornamento documenti in corso</x-loading-banner>
 
     <div class="hidden overflow-x-auto border-y border-border bg-white lg:block">
         <table class="min-w-full text-left text-sm">

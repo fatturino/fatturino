@@ -158,6 +158,79 @@ it('shows draft and sent metrics in the compact summary for non-payable document
         ->assertDontSee('Da saldare');
 });
 
+it('shows the monthly revenue strip only on sales invoices', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::documents.index', ['type' => 'sales'])
+        ->assertSee('id="sales-monthly-title"', escape: false)
+        ->assertSee('Fatturato mensile');
+
+    Livewire::test('pages::documents.index', ['type' => 'purchase'])
+        ->assertDontSee('Fatturato mensile')
+        ->assertDontSee('id="sales-monthly-title"', escape: false);
+
+    Livewire::test('pages::documents.index', ['type' => 'proforma'])
+        ->assertDontSee('Fatturato mensile');
+});
+
+it('aggregates sales invoices by month and filters the list', function () {
+    $user = User::factory()->create();
+    SalesInvoice::factory()->create([
+        'date' => '2026-01-10',
+        'number' => 'FV-GEN-1',
+        'total_gross' => 12200,
+        'total_vat' => 2200,
+    ]);
+    SalesInvoice::factory()->create([
+        'date' => '2026-01-20',
+        'number' => 'FV-GEN-2',
+        'total_gross' => 6100,
+        'total_vat' => 1100,
+    ]);
+    SalesInvoice::factory()->create([
+        'date' => '2026-02-05',
+        'number' => 'FV-FEB-1',
+        'total_gross' => 24400,
+        'total_vat' => 4400,
+    ]);
+    SalesInvoice::factory()->create([
+        'date' => '2025-01-10',
+        'number' => 'FV-OLD',
+        'total_gross' => 12200,
+        'total_vat' => 2200,
+    ]);
+
+    $this->actingAs($user);
+    session(['fiscal_year' => 2026]);
+
+    Livewire::test('pages::documents.index', ['type' => 'sales'])
+        ->assertSet('fiscalYear', 2026)
+        ->assertSee('Gennaio')
+        ->assertSee('€ 150,00')
+        ->assertSee('2 fatture')
+        ->assertSee('Febbraio')
+        ->assertSee('€ 200,00')
+        ->assertSee('1 fattura')
+        ->assertSee('FV-GEN-1')
+        ->assertSee('FV-FEB-1')
+        ->assertDontSee('FV-OLD')
+        ->call('selectMonth', 2)
+        ->assertSet('month', 2)
+        ->assertSee('FV-FEB-1')
+        ->assertDontSee('FV-GEN-1')
+        ->assertSee('Mostra tutto l’anno')
+        ->call('selectMonth', 2)
+        ->assertSet('month', null)
+        ->assertSee('FV-GEN-1')
+        ->call('selectMonth', 2)
+        ->call('resetFilters')
+        ->assertSet('month', null)
+        ->assertSee('FV-GEN-1')
+        ->assertSee('FV-FEB-1');
+});
+
 it('shows the payment filter only for payable document indexes', function () {
     $user = User::factory()->create();
 
