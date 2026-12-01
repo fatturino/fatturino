@@ -99,7 +99,8 @@ return new class extends Migration
             $table->string('fund_vat_rate')->nullable();
             $table->boolean('fund_has_deduction')->default(false);
 
-            $table->json('metadata')->nullable()->default('{}');
+            // MySQL/MariaDB versions used by shared hosting may not allow JSON defaults.
+            $table->json('metadata')->nullable();
 
             $table->timestamps();
 

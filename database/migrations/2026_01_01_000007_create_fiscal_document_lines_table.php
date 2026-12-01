@@ -11,14 +11,14 @@ return new class extends Migration
         Schema::create('fiscal_documents_lines', function (Blueprint $table) {
             $table->id();
             $table->foreignId('fiscal_document_id')->index()->constrained()->cascadeOnDelete();
-            $table->string('description');
+            $table->text('description');
             $table->decimal('quantity', 18, 8);
             $table->string('unit_of_measure', 10)->nullable();
-            $table->unsignedBigInteger('unit_price')->comment('Unit price in cents');
+            $table->bigInteger('unit_price')->comment('Unit price in cents; negative values represent discount lines');
             $table->decimal('discount_percent', 5, 2)->nullable()->comment('Discount percentage (e.g. 10.00 = 10%)');
             $table->unsignedBigInteger('discount_amount')->nullable()->comment('Discount amount in cents');
             $table->string('vat_rate');
-            $table->unsignedBigInteger('total')->comment('Line total in cents');
+            $table->bigInteger('total')->comment('Line total in cents; negative values represent discount lines');
             $table->timestamps();
         });
     }
