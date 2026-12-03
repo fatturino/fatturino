@@ -72,7 +72,7 @@ new #[Layout('layouts::app')] class extends Component {
     {
         $invoice = $invoice?->exists
             ? SalesInvoice::query()->find($invoice->id)
-                : null;
+            : null;
         $this->invoice = $invoice?->load(['lines', 'activeSdiSubmission', 'events' => fn ($query) => $query->latest('occurred_at')]);
         $settings = app(InvoiceSettings::class);
         $this->date = now()->toDateString();
@@ -262,7 +262,7 @@ new #[Layout('layouts::app')] class extends Component {
     {
         $discountPercent = ($line['discount_enabled'] ?? filled($line['discount_percent'] ?? null))
             ? (float) ($line['discount_percent'] ?: 0)
-                : 0;
+            : 0;
 
         return (float) ($line['quantity'] ?: 0) * (float) ($line['unit_price'] ?: 0) * (1 - $discountPercent / 100);
     }

@@ -65,7 +65,7 @@ new #[Layout('layouts::app')] class extends Component {
         }
         $guessedDate = $parsed['paid_at']
             ?? $parser->guessDateFromFilename($originalName)
-                ?? $parser->guessDueDateFromIvaLines($parsed['lines']);
+            ?? $parser->guessDueDateFromIvaLines($parsed['lines']);
         $warning = $extracted['warning']
             ?? ($parsed['matched'] ? null : __('app.f24.ocr_partial'));
         if ($parsed['paid_at'] === null && $guessedDate !== null) {

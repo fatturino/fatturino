@@ -169,7 +169,14 @@ function normalizeTernaryIndentation(string $source): string
             }
 
             preg_match('/^(\s*)/', $lines[$previousIndex], $matches);
-            $lines[$index] = $matches[1].'    '.ltrim($line);
+
+            // Keep ? and : arms aligned. Nesting ":" under "?" made Pint rewrite
+            // nearby multiline expressions on every pass (non-idempotent --check).
+            if (preg_match('/^\s*(?:\?\??|:)\s+/', $lines[$previousIndex])) {
+                $lines[$index] = $matches[1].ltrim($line);
+            } else {
+                $lines[$index] = $matches[1].'    '.ltrim($line);
+            }
 
             break;
         }
@@ -183,15 +190,19 @@ function expandStatements(string $source): string
     $output = '';
     $parenthesisDepth = 0;
     $interpolationDepth = 0;
+    $indentLevel = 0;
     $previousToken = null;
     $skipWhitespace = false;
+    $pendingIndent = false;
     $braceStack = [];
+
+    $indent = static fn (int $level): string => str_repeat('    ', max(0, $level));
 
     foreach (token_get_all($source) as $token) {
         $text = is_array($token) ? $token[1] : $token;
         $tokenId = is_array($token) ? $token[0] : null;
 
-        if ($tokenId === T_WHITESPACE && $skipWhitespace) {
+        if ($tokenId === T_WHITESPACE && ($skipWhitespace || $pendingIndent)) {
             continue;
         }
 
@@ -207,6 +218,11 @@ function expandStatements(string $source): string
 
         // "{$var}" / "${var}" interpolation braces are not statement blocks.
         if ($tokenId === T_CURLY_OPEN || $tokenId === T_DOLLAR_OPEN_CURLY_BRACES) {
+            if ($pendingIndent) {
+                $output .= $indent($indentLevel);
+                $pendingIndent = false;
+            }
+
             $interpolationDepth++;
             $output .= $text;
             $previousToken = $tokenId;
@@ -220,13 +236,20 @@ function expandStatements(string $source): string
             $braceStack[] = $isDynamicProperty;
 
             if ($isDynamicProperty) {
+                if ($pendingIndent) {
+                    $output .= $indent($indentLevel);
+                    $pendingIndent = false;
+                }
+
                 $output .= $text;
                 $previousToken = $tokenId;
 
                 continue;
             }
 
-            $output = rtrim($output)."\n{\n";
+            $output = rtrim($output)."\n".$indent($indentLevel)."{\n";
+            $indentLevel++;
+            $pendingIndent = true;
             $skipWhitespace = true;
             $previousToken = $tokenId;
 
@@ -235,6 +258,11 @@ function expandStatements(string $source): string
 
         if ($text === '}') {
             if ($interpolationDepth > 0) {
+                if ($pendingIndent) {
+                    $output .= $indent($indentLevel);
+                    $pendingIndent = false;
+                }
+
                 $interpolationDepth--;
                 $output .= $text;
                 $previousToken = $tokenId;
@@ -245,13 +273,20 @@ function expandStatements(string $source): string
             $isDynamicProperty = array_pop($braceStack) === true;
 
             if ($isDynamicProperty) {
+                if ($pendingIndent) {
+                    $output .= $indent($indentLevel);
+                    $pendingIndent = false;
+                }
+
                 $output .= $text;
                 $previousToken = $tokenId;
 
                 continue;
             }
 
-            $output = rtrim($output)."\n}\n";
+            $indentLevel = max(0, $indentLevel - 1);
+            $output = rtrim($output)."\n".$indent($indentLevel)."}\n";
+            $pendingIndent = true;
             $skipWhitespace = true;
             $previousToken = $tokenId;
 
@@ -259,11 +294,22 @@ function expandStatements(string $source): string
         }
 
         if ($text === ';' && $parenthesisDepth === 0) {
+            if ($pendingIndent) {
+                $output .= $indent($indentLevel);
+                $pendingIndent = false;
+            }
+
             $output = rtrim($output).";\n";
+            $pendingIndent = true;
             $skipWhitespace = true;
             $previousToken = $tokenId;
 
             continue;
+        }
+
+        if ($pendingIndent) {
+            $output .= $indent($indentLevel);
+            $pendingIndent = false;
         }
 
         $output .= $text;

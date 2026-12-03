@@ -278,7 +278,7 @@ new #[Layout('layouts::app')] class extends Component {
             }
             $this->payment === 'open'
                 ? $query->whereIn('payment_status', ['unpaid', 'partial', 'overdue'])
-                    : $query->where('payment_status', $this->payment);
+                : $query->where('payment_status', $this->payment);
         }
         if ($this->type === 'sales' && $this->month !== null) {
             $monthStart = Carbon::create($this->fiscalYear, $this->month, 1)->startOfDay();

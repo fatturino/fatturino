@@ -172,7 +172,7 @@ new #[Layout('layouts::app')] class extends Component {
         ];
         $payment = $this->paymentId
             ? F24Payment::query()->findOrFail($this->paymentId)
-                : null;
+            : null;
         $writer->save($payment, $payload);
         session()->flash('success', __('app.f24.saved'));
 

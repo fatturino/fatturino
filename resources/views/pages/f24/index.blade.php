@@ -66,7 +66,7 @@ new #[Layout('layouts::app')] class extends Component {
     {
         return $payment->isOverdue()
             ? __('app.f24.status_overdue')
-                : $payment->status->label();
+            : $payment->status->label();
     }
 
     public function statusTone(F24Payment $payment): string

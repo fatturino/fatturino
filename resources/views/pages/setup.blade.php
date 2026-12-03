@@ -55,11 +55,9 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 
             return;
         }
-
         $this->step = min(3, max(1, (int) session('setup_step', 1)));
         $sessionData = session('setup_data', []);
         $boolFields = ['withholding_tax_enabled', 'auto_stamp_duty'];
-
         foreach (array_merge([
             'company_name' => $settings->company_name,
             'company_vat_number' => $settings->company_vat_number,
@@ -76,15 +74,12 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
             if (! property_exists($this, $field)) {
                 continue;
             }
-
             $this->{$field} = in_array($field, $boolFields, true)
                 ? filter_var($value, FILTER_VALIDATE_BOOLEAN)
                 : (string) $value;
         }
-
         $hasInvoicePreferences = array_key_exists('withholding_tax_enabled', $sessionData)
             || array_key_exists('auto_stamp_duty', $sessionData);
-
         if (! $hasInvoicePreferences) {
             $this->applyFiscalRegimeDefaults();
         }
