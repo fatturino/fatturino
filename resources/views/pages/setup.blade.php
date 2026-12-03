@@ -55,20 +55,39 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 
             return;
         }
+
         $this->step = min(3, max(1, (int) session('setup_step', 1)));
+        $sessionData = session('setup_data', []);
+        $boolFields = ['withholding_tax_enabled', 'auto_stamp_duty'];
+
         foreach (array_merge([
-            'company_name' => $settings->company_name, 'company_vat_number' => $settings->company_vat_number,
-            'company_tax_code' => $settings->company_tax_code, 'company_fiscal_regime' => $settings->company_fiscal_regime ?: 'RF01',
-            'company_address' => $settings->company_address, 'company_city' => $settings->company_city,
-            'company_postal_code' => $settings->company_postal_code, 'company_province' => $settings->company_province,
-            'company_country' => $settings->company_country ?: 'IT', 'company_pec' => $settings->company_pec,
+            'company_name' => $settings->company_name,
+            'company_vat_number' => $settings->company_vat_number,
+            'company_tax_code' => $settings->company_tax_code,
+            'company_fiscal_regime' => $settings->company_fiscal_regime ?: 'RF01',
+            'company_address' => $settings->company_address,
+            'company_city' => $settings->company_city,
+            'company_postal_code' => $settings->company_postal_code,
+            'company_province' => $settings->company_province,
+            'company_country' => $settings->company_country ?: 'IT',
+            'company_pec' => $settings->company_pec,
             'company_sdi_code' => $settings->company_sdi_code ?: '0000000',
-        ], session('setup_data', [])) as $field => $value) {
-            if (property_exists($this, $field)) {
-                $this->{$field} = (string) $value;
+        ], $sessionData) as $field => $value) {
+            if (! property_exists($this, $field)) {
+                continue;
             }
+
+            $this->{$field} = in_array($field, $boolFields, true)
+                ? filter_var($value, FILTER_VALIDATE_BOOLEAN)
+                : (string) $value;
         }
-        $this->applyFiscalRegimeDefaults();
+
+        $hasInvoicePreferences = array_key_exists('withholding_tax_enabled', $sessionData)
+            || array_key_exists('auto_stamp_duty', $sessionData);
+
+        if (! $hasInvoicePreferences) {
+            $this->applyFiscalRegimeDefaults();
+        }
     }
 
     public function updatedName(): void
@@ -126,7 +145,9 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
     {
         $data = session('setup_data', []);
         foreach (match ($this->step) {
-            1 => ['name', 'email'], 2 => ['company_name', 'company_vat_number', 'company_tax_code', 'company_fiscal_regime', 'withholding_tax_enabled', 'auto_stamp_duty'], 3 => ['company_address', 'company_city', 'company_postal_code', 'company_province', 'company_country', 'company_pec', 'company_sdi_code']
+            1 => ['name', 'email'],
+            2 => ['company_name', 'company_vat_number', 'company_tax_code', 'company_fiscal_regime'],
+            3 => ['company_address', 'company_city', 'company_postal_code', 'company_province', 'company_country', 'company_pec', 'company_sdi_code', 'withholding_tax_enabled', 'auto_stamp_duty'],
         } as $field) {
             $data[$field] = $field === 'company_vat_number' ? ItalianVatNumber::normalize($this->{$field}) : $this->{$field};
         }
@@ -146,17 +167,335 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 };
 ?>
 
-<main class="min-h-dvh bg-canvas p-4 lg:p-8"><div class="mx-auto grid max-w-5xl overflow-hidden border border-border-light bg-white shadow-[var(--shadow-elevated)] lg:grid-cols-[.7fr_1.3fr]">
-    <aside class="bg-[linear-gradient(145deg,var(--color-ink),var(--color-indigo))] p-8 text-white lg:p-12"><img src="{{ asset('brand/logo-white.svg') }}" alt="Fatturino" class="h-9"><p class="mt-12 text-xs font-bold tracking-[.14em] text-aqua">PRIMA CONFIGURAZIONE</p><h1 class="mt-3 text-3xl font-bold">Pronti a partire.</h1><p class="mt-4 leading-6 text-white/75">Tre passaggi guidati per configurare account, azienda e fatturazione elettronica.</p></aside>
-    <section class="p-7 sm:p-10 lg:p-12"><div class="mb-8 flex gap-2">@foreach (['Account','Azienda','Fatturazione'] as $index => $label)<div class="flex-1 border-t-2 pt-2 text-xs font-bold {{ $step >= $index + 1 ? 'border-primary text-primary' : 'border-border text-content-muted' }}">{{ $index + 1 }}. {{ $label }}</div>@endforeach</div>
-        <form wire:submit="next" class="space-y-5"><p class="text-sm text-content-muted">I campi contrassegnati con * sono obbligatori.</p>
-            @if($step === 1)<x-setup.field label="Nome *" field="name" autocomplete="name" /><x-setup.field label="Email *" field="email" type="email" autocomplete="email" /><x-setup.field label="Password *" field="password" type="password" autocomplete="new-password" /><x-setup.field label="Conferma password *" field="password_confirmation" type="password" autocomplete="new-password" />
-            @elseif($step === 2)<x-setup.field label="Nome azienda *" field="company_name" autocomplete="organization" /><div class="grid gap-5 sm:grid-cols-2"><x-setup.field label="Partita IVA *" field="company_vat_number" /><x-setup.field label="Codice fiscale *" field="company_tax_code" /></div><x-select label="Regime fiscale *" wire:model.live="company_fiscal_regime" :options="[
-    ['value' => 'RF01', 'title' => \App\Enums\FiscalRegime::RF01->label()],
-    ['value' => 'RF19', 'title' => \App\Enums\FiscalRegime::RF19->label()],
-]" />
-            @else<x-setup.field label="Indirizzo *" field="company_address" autocomplete="street-address" /><div class="grid gap-5 sm:grid-cols-3"><x-setup.field label="CAP *" field="company_postal_code" /><x-setup.field label="Città *" field="company_city" /><x-setup.field label="Provincia *" field="company_province" maxlength="2" /></div><x-setup.field label="Nazione *" field="company_country" maxlength="2" /><x-setup.field label="PEC *" field="company_pec" type="email" /><x-setup.field label="Codice SDI *" field="company_sdi_code" maxlength="7" /><div class="space-y-3 border border-border-light p-4"><label class="flex cursor-pointer gap-2"><input wire:model="withholding_tax_enabled" type="checkbox"> Ritenuta d'acconto</label><label class="flex cursor-pointer gap-2"><input wire:model="auto_stamp_duty" type="checkbox"> Marca da bollo automatica</label></div>@endif
-            <div class="flex justify-between pt-4">@if($step > 1)<button wire:click="previous" type="button" class="cursor-pointer rounded-md border border-border px-4 py-2 text-sm font-semibold">Indietro</button>@else<div></div>@endif<button type="submit" wire:loading.attr="disabled" class="cursor-pointer rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed">{{ $step < 3 ? 'Avanti' : 'Completa setup' }}</button></div>
-        </form>
-    </section>
-</div></main>
+@php
+    $inputBase = 'block h-12 w-full rounded-lg border bg-white px-4 text-sm text-content transition-[border-color,box-shadow] duration-150 placeholder:text-content-muted/70 hover:border-border-strong focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15';
+    $stepTitles = [
+        1 => ['eyebrow' => 'Passo 1 di 3', 'title' => 'Crea il tuo account', 'subtitle' => "Sarà l'amministratore di questa installazione di Fatturino."],
+        2 => ['eyebrow' => 'Passo 2 di 3', 'title' => 'Dati della tua azienda', 'subtitle' => 'Servono per intestare correttamente le fatture elettroniche.'],
+        3 => ['eyebrow' => 'Passo 3 di 3', 'title' => 'Indirizzo e fatturazione', 'subtitle' => 'Completa i dati fiscali e le preferenze di emissione.'],
+    ];
+@endphp
+
+<main class="flex min-h-dvh items-center bg-app-background px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+    <div class="mx-auto grid w-full max-w-6xl overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-elevated)] lg:grid-cols-[minmax(0,0.94fr)_minmax(23rem,1.06fr)]">
+        <section class="px-6 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-14">
+            <img src="{{ asset('brand/logo-dark.svg') }}" alt="Fatturino" class="h-8 w-auto sm:h-9">
+
+            <div class="mt-8 flex gap-2 sm:mt-10" role="list" aria-label="Avanzamento setup">
+                @foreach (['Account', 'Azienda', 'Fatturazione'] as $index => $label)
+                    <div
+                        role="listitem"
+                        @class([
+                            'flex-1 border-t-2 pt-2 text-xs font-semibold tracking-wide',
+                            'border-primary text-primary' => $step >= $index + 1,
+                            'border-border text-content-muted' => $step < $index + 1,
+                        ])
+                    >
+                        {{ $index + 1 }}. {{ $label }}
+                    </div>
+                @endforeach
+            </div>
+
+            <header class="mt-8 max-w-md">
+                <p class="text-sm font-semibold text-primary">{{ $stepTitles[$step]['eyebrow'] }}</p>
+                <h1 class="mt-2 text-3xl font-semibold tracking-tight text-content sm:text-[2rem]">{{ $stepTitles[$step]['title'] }}</h1>
+                <p class="mt-3 max-w-sm text-sm leading-6 text-content-muted">{{ $stepTitles[$step]['subtitle'] }}</p>
+            </header>
+
+            @if ($errors->any())
+                <div class="mt-6 rounded-lg border border-danger/20 bg-danger-bg px-4 py-3 text-sm leading-5 text-danger" role="alert" tabindex="-1" aria-labelledby="setup-error-title">
+                    <p id="setup-error-title" class="font-semibold">Controlla i campi evidenziati</p>
+                    <p class="mt-1">Correggi i dati obbligatori e riprova.</p>
+                </div>
+            @endif
+
+            <form wire:submit="next" class="mt-8 space-y-5" novalidate aria-busy="false" wire:loading.attr="aria-busy" wire:target="next">
+                <p class="text-sm text-content-muted">I campi contrassegnati con * sono obbligatori.</p>
+
+                @if ($step === 1)
+                    <div class="space-y-2">
+                        <label for="name" class="block text-sm font-semibold text-content">Nome *</label>
+                        <input
+                            wire:model="name"
+                            id="name"
+                            type="text"
+                            autocomplete="name"
+                            autofocus
+                            @class([$inputBase, 'border-border' => ! $errors->has('name'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('name')])
+                            @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
+                        >
+                        @error('name')
+                            <p id="name-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="email" class="block text-sm font-semibold text-content">Email *</label>
+                        <input
+                            wire:model="email"
+                            id="email"
+                            type="email"
+                            inputmode="email"
+                            autocomplete="email"
+                            @class([$inputBase, 'border-border' => ! $errors->has('email'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('email')])
+                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                        >
+                        @error('email')
+                            <p id="email-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="password" class="block text-sm font-semibold text-content">Password *</label>
+                        <input
+                            wire:model="password"
+                            id="password"
+                            type="password"
+                            autocomplete="new-password"
+                            @class([$inputBase, 'border-border' => ! $errors->has('password'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('password')])
+                            @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                        >
+                        @error('password')
+                            <p id="password-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="password_confirmation" class="block text-sm font-semibold text-content">Conferma password *</label>
+                        <input
+                            wire:model="password_confirmation"
+                            id="password_confirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            @class([$inputBase, 'border-border' => ! $errors->has('password_confirmation'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('password_confirmation')])
+                            @error('password_confirmation') aria-invalid="true" aria-describedby="password_confirmation-error" @enderror
+                        >
+                        @error('password_confirmation')
+                            <p id="password_confirmation-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @elseif ($step === 2)
+                    <div class="space-y-2">
+                        <label for="company_name" class="block text-sm font-semibold text-content">Nome azienda *</label>
+                        <input
+                            wire:model="company_name"
+                            id="company_name"
+                            type="text"
+                            autocomplete="organization"
+                            autofocus
+                            @class([$inputBase, 'border-border' => ! $errors->has('company_name'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_name')])
+                            @error('company_name') aria-invalid="true" aria-describedby="company_name-error" @enderror
+                        >
+                        @error('company_name')
+                            <p id="company_name-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="space-y-2">
+                            <label for="company_vat_number" class="block text-sm font-semibold text-content">Partita IVA *</label>
+                            <input
+                                wire:model="company_vat_number"
+                                id="company_vat_number"
+                                type="text"
+                                @class([$inputBase, 'border-border' => ! $errors->has('company_vat_number'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_vat_number')])
+                                @error('company_vat_number') aria-invalid="true" aria-describedby="company_vat_number-error" @enderror
+                            >
+                            @error('company_vat_number')
+                                <p id="company_vat_number-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="company_tax_code" class="block text-sm font-semibold text-content">Codice fiscale *</label>
+                            <input
+                                wire:model="company_tax_code"
+                                id="company_tax_code"
+                                type="text"
+                                @class([$inputBase, 'border-border' => ! $errors->has('company_tax_code'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_tax_code')])
+                                @error('company_tax_code') aria-invalid="true" aria-describedby="company_tax_code-error" @enderror
+                            >
+                            @error('company_tax_code')
+                                <p id="company_tax_code-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <x-select
+                        label="Regime fiscale *"
+                        wire:model.live="company_fiscal_regime"
+                        :options="[
+                            ['value' => 'RF01', 'title' => \App\Enums\FiscalRegime::RF01->label()],
+                            ['value' => 'RF19', 'title' => \App\Enums\FiscalRegime::RF19->label()],
+                        ]"
+                    />
+                @else
+                    <div class="space-y-2">
+                        <label for="company_address" class="block text-sm font-semibold text-content">Indirizzo *</label>
+                        <input
+                            wire:model="company_address"
+                            id="company_address"
+                            type="text"
+                            autocomplete="street-address"
+                            autofocus
+                            @class([$inputBase, 'border-border' => ! $errors->has('company_address'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_address')])
+                            @error('company_address') aria-invalid="true" aria-describedby="company_address-error" @enderror
+                        >
+                        @error('company_address')
+                            <p id="company_address-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-3">
+                        <div class="space-y-2">
+                            <label for="company_postal_code" class="block text-sm font-semibold text-content">CAP *</label>
+                            <input
+                                wire:model="company_postal_code"
+                                id="company_postal_code"
+                                type="text"
+                                @class([$inputBase, 'border-border' => ! $errors->has('company_postal_code'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_postal_code')])
+                                @error('company_postal_code') aria-invalid="true" aria-describedby="company_postal_code-error" @enderror
+                            >
+                            @error('company_postal_code')
+                                <p id="company_postal_code-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="company_city" class="block text-sm font-semibold text-content">Città *</label>
+                            <input
+                                wire:model="company_city"
+                                id="company_city"
+                                type="text"
+                                @class([$inputBase, 'border-border' => ! $errors->has('company_city'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_city')])
+                                @error('company_city') aria-invalid="true" aria-describedby="company_city-error" @enderror
+                            >
+                            @error('company_city')
+                                <p id="company_city-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="company_province" class="block text-sm font-semibold text-content">Provincia *</label>
+                            <input
+                                wire:model="company_province"
+                                id="company_province"
+                                type="text"
+                                maxlength="2"
+                                @class([$inputBase, 'border-border' => ! $errors->has('company_province'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_province')])
+                                @error('company_province') aria-invalid="true" aria-describedby="company_province-error" @enderror
+                            >
+                            @error('company_province')
+                                <p id="company_province-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="company_country" class="block text-sm font-semibold text-content">Nazione *</label>
+                        <input
+                            wire:model="company_country"
+                            id="company_country"
+                            type="text"
+                            maxlength="2"
+                            @class([$inputBase, 'border-border' => ! $errors->has('company_country'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_country')])
+                            @error('company_country') aria-invalid="true" aria-describedby="company_country-error" @enderror
+                        >
+                        @error('company_country')
+                            <p id="company_country-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="company_pec" class="block text-sm font-semibold text-content">PEC *</label>
+                        <input
+                            wire:model="company_pec"
+                            id="company_pec"
+                            type="email"
+                            @class([$inputBase, 'border-border' => ! $errors->has('company_pec'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_pec')])
+                            @error('company_pec') aria-invalid="true" aria-describedby="company_pec-error" @enderror
+                        >
+                        @error('company_pec')
+                            <p id="company_pec-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="company_sdi_code" class="block text-sm font-semibold text-content">Codice SDI *</label>
+                        <input
+                            wire:model="company_sdi_code"
+                            id="company_sdi_code"
+                            type="text"
+                            maxlength="7"
+                            @class([$inputBase, 'border-border' => ! $errors->has('company_sdi_code'), 'border-danger focus:border-danger focus:ring-danger/15' => $errors->has('company_sdi_code')])
+                            @error('company_sdi_code') aria-invalid="true" aria-describedby="company_sdi_code-error" @enderror
+                        >
+                        @error('company_sdi_code')
+                            <p id="company_sdi_code-error" class="text-sm leading-5 text-danger" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-3">
+                        <x-toggle wire:model="withholding_tax_enabled" label="Ritenuta d'acconto" hint="Attiva la gestione della ritenuta sulle fatture emesse." />
+                        <x-toggle wire:model="auto_stamp_duty" label="Marca da bollo automatica" hint="Applica automaticamente la marca da bollo quando richiesta." />
+                    </div>
+                @endif
+
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    @if ($step > 1)
+                        <button
+                            wire:click="previous"
+                            type="button"
+                            class="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-white px-5 text-sm font-semibold text-content transition-[background-color,border-color] duration-150 hover:border-border-strong hover:bg-surface-muted focus:outline-none focus:ring-3 focus:ring-primary/15"
+                        >
+                            Indietro
+                        </button>
+                    @else
+                        <div></div>
+                    @endif
+
+                    <button
+                        type="submit"
+                        wire:loading.attr="disabled"
+                        wire:target="next"
+                        class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-150 hover:bg-primary-hover active:translate-y-px focus:outline-none focus:ring-3 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        <span wire:loading.remove wire:target="next">{{ $step < 3 ? 'Avanti' : 'Completa setup' }}</span>
+                        <span wire:loading wire:target="next" class="inline-flex items-center gap-2" role="status">
+                            <span class="size-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true"></span>
+                            <span>{{ $step < 3 ? 'Avanti…' : 'Completamento…' }}</span>
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="relative hidden overflow-hidden bg-sidebar-background p-10 text-sidebar-text lg:flex lg:flex-col lg:p-14">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_92%_10%,rgba(109,99,208,0.32),transparent_29%),radial-gradient(circle_at_16%_90%,rgba(109,99,208,0.17),transparent_36%)]" aria-hidden="true"></div>
+            <div class="absolute inset-x-0 top-0 h-px bg-white/15" aria-hidden="true"></div>
+
+            <img src="{{ asset('brand/logo-white.svg') }}" alt="Fatturino" class="relative h-9 w-auto self-start">
+
+            <div class="relative mt-auto max-w-md">
+                <p class="text-sm font-semibold text-indigo-200">Prima configurazione</p>
+                <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white">Tre passaggi per partire con la fatturazione elettronica.</h2>
+                <p class="mt-4 max-w-sm text-sm leading-6 text-sidebar-muted">Account, azienda e dati fiscali: una sola volta, poi sei operativo.</p>
+
+                <div class="mt-10 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-sm">
+                    <div>
+                        <p class="font-semibold text-white">Account</p>
+                        <p class="mt-1 text-sidebar-muted">amministratore</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-white">Azienda</p>
+                        <p class="mt-1 text-sidebar-muted">dati anagrafici</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-white">Fatture</p>
+                        <p class="mt-1 text-sidebar-muted">PEC e SDI</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
