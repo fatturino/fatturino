@@ -15,6 +15,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Customer billing portal (paywall CTA)
+    |--------------------------------------------------------------------------
+    |
+    | Absolute URL of the Cloud panel billing page shown when entitlement
+    | blocks access. Override per environment when the portal host differs.
+    |
+    */
+    'billing_url' => env('FATTURINO_CLOUD_BILLING_URL', 'https://fatturino.it/billing'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Billing entitlement (written into Stancl tenant data by fatturino-cloud)
     |--------------------------------------------------------------------------
     */
@@ -23,3 +34,4 @@ return [
         'access_until' => null,
     ],
 ];
+

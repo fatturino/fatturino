@@ -22,10 +22,16 @@ it('blocks requests when cloud entitlement is expired', function () {
     config()->set('cloud.enabled', true);
     config()->set('cloud.billing.status', 'expired');
     config()->set('cloud.billing.access_until', now()->subDay()->toIso8601String());
+    config()->set('cloud.billing_url', 'https://cloud.example.test/billing');
 
     User::factory()->create();
 
-    $this->get(route('login'))->assertStatus(402);
+    $this->get(route('login'))
+        ->assertStatus(402)
+        ->assertSee('Riprendi Fatturino Cloud', false)
+        ->assertSee('Gestisci abbonamento', false)
+        ->assertSee('https://cloud.example.test/billing', false)
+        ->assertSee('https://cloud.example.test/login', false);
 });
 
 it('allows requests when cloud entitlement is comped', function () {

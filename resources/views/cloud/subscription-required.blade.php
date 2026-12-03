@@ -1,22 +1,67 @@
+@php
+    $billingUrl = (string) config('cloud.billing_url', 'https://fatturino.it/billing');
+    $portalLoginUrl = preg_replace('#/billing/?$#', '/login', $billingUrl) ?: 'https://fatturino.it/login';
+@endphp
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Abbonamento richiesto · Fatturino</title>
-    <style>
-        body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #10213D; }
-        main { max-width: 32rem; margin: 4rem auto; padding: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 0.75rem; }
-        h1 { font-size: 1.25rem; margin: 0 0 0.75rem; }
-        p { margin: 0 0 1rem; line-height: 1.5; }
-        a { color: #5951BA; font-weight: 600; }
-    </style>
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>Riprendi Fatturino Cloud · Fatturino</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=outfit:400,500,600,700&display=swap" rel="stylesheet">
+    @vite('resources/css/fatturino.css')
 </head>
-<body>
-    <main>
-        <h1>Abbonamento Cloud richiesto</h1>
-        <p>Il periodo gratuito è terminato. Torna al pannello Cloud per attivare l’abbonamento e riprendere a usare Fatturino.</p>
-        <p><a href="https://fatturino.it/billing">Gestisci abbonamento</a></p>
+<body class="bg-canvas font-sans text-content antialiased">
+    <main class="flex min-h-dvh items-center justify-center px-4 py-10 sm:px-6">
+        <article class="w-full max-w-lg rounded-xl border border-border bg-surface p-6 sm:p-8">
+            <img src="{{ asset('brand/logo-dark.svg') }}" alt="Fatturino" class="h-8 w-auto">
+
+            <div class="mt-8">
+                <h1 class="text-2xl font-semibold tracking-tight text-content sm:text-[1.75rem]">
+                    Riprendi Fatturino Cloud
+                </h1>
+                <p class="mt-3 text-sm leading-6 text-content-muted">
+                    Il periodo gratuito o l’abbonamento è terminato. Il tuo spazio di lavoro resta fermo finché non riattivi Cloud: i dati dell’istanza non spariscono.
+                </p>
+            </div>
+
+            <div class="mt-6 rounded-lg border border-warning/25 bg-warning-bg px-4 py-3 text-sm leading-5 text-warning" role="status">
+                <p class="font-semibold">Accesso sospeso</p>
+                <p class="mt-1">Per tornare a fatturare e gestire i documenti, completa il rinnovo dal pannello Cloud.</p>
+            </div>
+
+            <ul class="mt-6 space-y-3 text-sm leading-6 text-content">
+                <li class="flex gap-3">
+                    <span class="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span>Fatture, XML e flussi SDI di nuovo nello stesso posto di lavoro.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span>Clienti, documenti e impostazioni dell’istanza restano dove li hai lasciati.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span>Pagamento e rinnovo si gestiscono dal pannello Cloud in pochi passaggi.</span>
+                </li>
+            </ul>
+
+            <div class="mt-8 space-y-3">
+                <a
+                    href="{{ $billingUrl }}"
+                    class="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                    Gestisci abbonamento
+                </a>
+                <p class="text-center text-sm text-content-muted">
+                    <a href="{{ $portalLoginUrl }}" class="font-medium text-primary hover:text-primary-hover focus:outline-none focus:underline">
+                        Accedi al pannello Cloud
+                    </a>
+                </p>
+            </div>
+        </article>
     </main>
 </body>
 </html>
