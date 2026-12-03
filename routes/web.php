@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BackupDownloadController;
 use App\Http\Controllers\CompanySettingsController;
 use App\Http\Controllers\CreditNotesController;
 use App\Http\Controllers\EmailSettingsController;
@@ -177,6 +178,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/services/test-connection', [ServicesController::class, 'testConnection'])
         ->middleware('capability:manage-backup-settings')
         ->name('settings.services.test');
+    Route::get('/services/backups/{filename}/download', BackupDownloadController::class)
+        ->where('filename', '[\w.\-]+\.zip')
+        ->middleware('capability:manage-backup-settings')
+        ->name('settings.services.backups.download');
     Route::livewire('/imports', 'pages::imports.index')->name('imports.index')->defaults('title', 'Import');
 
     // Electronic Invoice

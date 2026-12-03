@@ -1023,6 +1023,17 @@ return [
                 'test_connection_hint' => 'Save your credentials first, then verify the connection.',
                 'connection_success' => 'S3 connection successful.',
                 'connection_error' => 'Unable to connect to the S3 bucket. Check your credentials.',
+                'aws_secret_keep' => 'Leave blank to keep the current secret',
+                'save' => 'Save backup settings',
+
+                'archives_title' => 'Saved backups',
+                'archives_description' => 'Archives available on platform storage. You can download them here; restore remains a CLI operation.',
+                'archives_date' => 'Date',
+                'archives_filename' => 'File',
+                'archives_size' => 'Size',
+                'archives_download' => 'Download',
+                'archives_empty' => 'No backups available.',
+                'archives_error' => 'Unable to load the backup list. Try again later.',
 
                 'saved' => 'Backup settings saved.',
             ],

@@ -1064,6 +1064,17 @@ return [
                 'test_connection_hint' => 'Salva prima le credenziali, poi verifica la connessione.',
                 'connection_success' => 'Connessione S3 riuscita.',
                 'connection_error' => 'Impossibile connettersi al bucket S3. Verifica le credenziali.',
+                'aws_secret_keep' => 'Lascia vuoto per mantenere quella attuale',
+                'save' => 'Salva backup',
+
+                'archives_title' => 'Backup salvati',
+                'archives_description' => 'Archivi disponibili sullo storage della piattaforma. Puoi scaricarli, non ripristinarli da qui.',
+                'archives_date' => 'Data',
+                'archives_filename' => 'File',
+                'archives_size' => 'Dimensione',
+                'archives_download' => 'Scarica',
+                'archives_empty' => 'Nessun backup disponibile.',
+                'archives_error' => 'Impossibile leggere l\'elenco dei backup. Riprova più tardi.',
 
                 'saved' => 'Impostazioni backup salvate.',
             ],

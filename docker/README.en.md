@@ -51,7 +51,7 @@ open http://localhost:8080
 | `DB_PASSWORD`                 |   Yes    | —                       | Application database password. Do not change it after first start.          |
 | `POSTGRES_SUPERUSER_PASSWORD` |   Yes    | —                       | PostgreSQL superuser password. Do not change it after first start.          |
 | `SMTP_MANAGED_BY_ENV`         |    No    | `false`                 | Makes email provider configuration environment-owned and hides its UI.      |
-| `BACKUP_MANAGED_BY_ENV`       |    No    | `false`                 | Makes backup configuration environment-owned and disables its UI/scheduler. |
+| `BACKUP_MANAGED_BY_ENV`       |    No    | `false`                 | Makes S3 backup config environment-owned (`AWS_*`); Settings → Backup still lists and downloads archives. Self-hosted UI scheduler settings are ignored while managed. |
 | `DOCUMENTS_DISK`              |    No    | `local`                 | Use `s3` for cloud document snapshots.                                      |
 | `APP_INSTANCE_ID`             |    No    | `APP_NAME` fallback     | Stable namespace for documents, backups, and telemetry.                     |
 
