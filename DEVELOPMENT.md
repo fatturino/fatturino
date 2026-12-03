@@ -21,6 +21,14 @@ Per lo sviluppo locale, esegui `composer dev`: avvia contemporaneamente Laravel,
 
 ## Controlli obbligatori
 
+Scorciatoia locale (senza Docker; non include il job Postgres di concurrency della CI):
+
+```sh
+./scripts/quality-check.sh
+```
+
+Equivalente manuale:
+
 ```sh
 vendor/bin/pint --test
 composer lint-livewire-format

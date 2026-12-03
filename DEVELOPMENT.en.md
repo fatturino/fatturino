@@ -21,6 +21,14 @@ For local development, run `composer dev`; it starts Laravel, a queue listener, 
 
 ## Required checks
 
+Local shortcut (no Docker; does not include the CI Postgres concurrency job):
+
+```sh
+./scripts/quality-check.sh
+```
+
+Manual equivalent:
+
 ```sh
 vendor/bin/pint --test
 composer lint-livewire-format

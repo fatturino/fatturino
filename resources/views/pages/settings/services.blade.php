@@ -42,7 +42,6 @@ new #[Layout('layouts::app')] class extends Component {
         foreach ($this->persistedFields() as $field) {
             $this->{$field} = $settings->{$field} ?? (is_bool($this->{$field}) ? false : '');
         }
-
         if ($this->managedByEnv()) {
             $this->loadArchives($backups);
         }
