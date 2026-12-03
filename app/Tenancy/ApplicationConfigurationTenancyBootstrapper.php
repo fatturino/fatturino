@@ -49,6 +49,16 @@ final class ApplicationConfigurationTenancyBootstrapper implements TenancyBootst
             $this->config->set($key, $value);
         }
 
+        $billingOverrides = [
+            'cloud.billing.status' => $tenant->getAttribute('billing_status'),
+            'cloud.billing.access_until' => $tenant->getAttribute('billing_access_until'),
+        ];
+
+        foreach ($billingOverrides as $key => $value) {
+            $this->originalConfig[$key] = $this->config->get($key);
+            $this->config->set($key, $value);
+        }
+
         $this->resetEncrypter();
     }
 

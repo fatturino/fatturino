@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceCloudEntitlement;
 use App\Http\Middleware\RequireCapability;
 use App\Http\Middleware\ValidateOpenApiWebhook;
 use App\Services\PostHogTelemetryService;
@@ -19,10 +20,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'capability' => RequireCapability::class,
             'openapi.webhook' => ValidateOpenApiWebhook::class,
+            'cloud.entitlement' => EnforceCloudEntitlement::class,
         ]);
 
         $middleware->api(prepend: [
             EnsureFrontendRequestsAreStateful::class,
+        ]);
+        $middleware->web(append: [
+            EnforceCloudEntitlement::class,
+        ]);
+        $middleware->api(append: [
+            EnforceCloudEntitlement::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             'api/v1/openapi/webhook',

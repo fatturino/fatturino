@@ -12,4 +12,14 @@ return [
     |
     */
     'enabled' => env('FATTURINO_CLOUD', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Billing entitlement (written into Stancl tenant data by fatturino-cloud)
+    |--------------------------------------------------------------------------
+    */
+    'billing' => [
+        'status' => null,
+        'access_until' => null,
+    ],
 ];

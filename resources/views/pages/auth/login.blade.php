@@ -22,6 +22,10 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Accedi')] class extends Com
     public function mount(LoginCustomizer $customizer): void
     {
         if (User::query()->doesntExist()) {
+            if (config('cloud.enabled')) {
+                return;
+            }
+
             $this->redirectRoute('setup', navigate: false);
 
             return;

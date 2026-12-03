@@ -23,6 +23,12 @@ class DatabaseSeeder extends Seeder
             BackupSettingsSeeder::class,
         ]);
 
+        if (config('cloud.enabled')) {
+            $this->call([
+                CloudOnboardingSeeder::class,
+            ]);
+        }
+
         if (config('demo.enabled')) {
             $this->call([
                 DemoModeSeeder::class,
