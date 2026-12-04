@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- In Cloud, when email/OpenAPI/backup are platform-managed, settings no longer show environment-variable or infrastructure notices; sender/templates, SDI status, and archive downloads remain available.
 - In Cloud, browser visits to an unknown host redirect to `fatturino.it` instead of raising a tenancy identification error.
 
 ## [0.1.1] - 2026-12-04

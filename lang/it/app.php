@@ -1106,6 +1106,8 @@ return [
         'sdi' => [
             'no_provider_title' => 'Nessun provider SDI installato',
             'no_provider_description' => 'Installa un plugin provider (es. OpenAPI) per abilitare la fatturazione elettronica.',
+            'openapi_managed_by_env_title' => 'OpenAPI gestito dalla piattaforma',
+            'openapi_managed_by_env_description' => 'In questo ambiente la configurazione OpenAPI viene gestita automaticamente dall\'infrastruttura di hosting.',
         ],
 
         'plugins' => [

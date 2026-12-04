@@ -12,6 +12,7 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ### Modificato
 
+- In Cloud, con email/OpenAPI/backup gestiti dalla piattaforma, le impostazioni non mostrano più messaggi su variabili d'ambiente o infrastruttura; restano mittente/template, stato SDI e download degli archivi.
 - In Cloud, le visite browser a un host sconosciuto reindirizzano a `fatturino.it` invece di generare un errore di tenancy.
 
 ## [0.1.1] - 2026-12-04

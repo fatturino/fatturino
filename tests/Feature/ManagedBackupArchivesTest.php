@@ -25,10 +25,27 @@ it('lists managed S3 backups on the services page', function () {
 
     Livewire::test('pages::settings.services')
         ->assertOk()
+        ->assertSee(__('app.settings.services.backup.managed_by_env_title'))
         ->assertSee(__('app.settings.services.backup.archives_title'))
         ->assertSee('2026-04-29-03-00-00.zip')
         ->assertSee(__('app.settings.services.backup.archives_download'))
         ->assertSee(__('app.settings.services.backup.archives_download_files'));
+});
+
+it('hides the managed backup notice in Cloud while keeping archives', function () {
+    config()->set('cloud.enabled', true);
+    Storage::disk('s3')->put('instance/backups/2026-04-29-03-00-00.zip', 'zip-bytes');
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::settings.services')
+        ->assertOk()
+        ->assertDontSee(__('app.settings.services.backup.managed_by_env_title'))
+        ->assertDontSee(__('app.settings.services.backup.managed_by_env_description'))
+        ->assertSee(__('app.settings.services.backup.archives_title'))
+        ->assertSee('2026-04-29-03-00-00.zip');
 });
 
 it('shows an empty state when no managed backups exist', function () {

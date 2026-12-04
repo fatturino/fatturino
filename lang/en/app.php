@@ -1051,6 +1051,8 @@ return [
         'sdi' => [
             'no_provider_title' => 'No SDI provider installed',
             'no_provider_description' => 'Install a provider plugin (e.g., OpenAPI) to enable electronic invoicing.',
+            'openapi_managed_by_env_title' => 'OpenAPI managed by the platform',
+            'openapi_managed_by_env_description' => 'In this environment, OpenAPI configuration is managed automatically by the hosting infrastructure.',
         ],
 
         'plugins' => [
