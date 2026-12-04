@@ -48,7 +48,7 @@ Una volta per clone, abilita gli hook del repo:
 git config core.hooksPath .githooks
 ```
 
-Prima di ogni `git push`, se il range include file app/frontend rilevanti, l'hook esegue `./scripts/quality-check.sh` e blocca il push in caso di fallimento. Per saltarlo di proposito: `SKIP_QUALITY_CHECK=1 git push`.
+Prima di ogni `git push`, se il range include path app/frontend (o `scripts/`, lockfile, config tool), l'hook esegue `./scripts/quality-check.sh` e blocca il push in caso di fallimento. Push solo docs/hook senza quei path vengono saltati di proposito. Escape hatch: `SKIP_QUALITY_CHECK=1 git push`.
 
 ## Configurazione
 
