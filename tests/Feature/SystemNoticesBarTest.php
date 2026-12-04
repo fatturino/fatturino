@@ -7,8 +7,40 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function (): void {
-    Cache::forget(CentralAnnouncementReader::CACHE_KEY);
+    Cache::store((string) config('cache.default'))->forget(CentralAnnouncementReader::CACHE_KEY);
 });
+
+function seedCentralAnnouncement(): void
+{
+    $central = DB::connection('central');
+    $central->getPdo();
+
+    Schema::connection('central')->create('announcements', function ($table): void {
+        $table->id();
+        $table->string('title')->nullable();
+        $table->text('body');
+        $table->string('level', 16)->default('info');
+        $table->timestamp('starts_at')->nullable();
+        $table->timestamp('ends_at')->nullable();
+        $table->boolean('is_active')->default(true);
+        $table->string('link_url')->nullable();
+        $table->string('link_label')->nullable();
+        $table->timestamps();
+    });
+
+    $central->table('announcements')->insert([
+        'title' => 'Manutenzione programmata',
+        'body' => 'Sabato dalle 02:00 alle 04:00 il servizio potrebbe non essere disponibile.',
+        'level' => 'warning',
+        'starts_at' => now()->subHour()->toDateTimeString(),
+        'ends_at' => now()->addDay()->toDateTimeString(),
+        'is_active' => true,
+        'link_url' => 'https://status.example.test',
+        'link_label' => 'Stato servizi',
+        'created_at' => now()->toDateTimeString(),
+        'updated_at' => now()->toDateTimeString(),
+    ]);
+}
 
 it('shows no system notices when cloud is disabled', function (): void {
     config()->set('cloud.enabled', false);
@@ -78,34 +110,7 @@ it('shows active central announcements on the authenticated shell', function ():
     config()->set('database.connections.central.database', ':memory:');
     config()->set('tenancy.database.central_connection', 'central');
 
-    $central = DB::connection('central');
-    $central->getPdo();
-
-    Schema::connection('central')->create('announcements', function ($table): void {
-        $table->id();
-        $table->string('title')->nullable();
-        $table->text('body');
-        $table->string('level', 16)->default('info');
-        $table->timestamp('starts_at')->nullable();
-        $table->timestamp('ends_at')->nullable();
-        $table->boolean('is_active')->default(true);
-        $table->string('link_url')->nullable();
-        $table->string('link_label')->nullable();
-        $table->timestamps();
-    });
-
-    $central->table('announcements')->insert([
-        'title' => 'Manutenzione programmata',
-        'body' => 'Sabato dalle 02:00 alle 04:00 il servizio potrebbe non essere disponibile.',
-        'level' => 'warning',
-        'starts_at' => now()->subHour()->toDateTimeString(),
-        'ends_at' => now()->addDay()->toDateTimeString(),
-        'is_active' => true,
-        'link_url' => 'https://status.example.test',
-        'link_label' => 'Stato servizi',
-        'created_at' => now()->toDateTimeString(),
-        'updated_at' => now()->toDateTimeString(),
-    ]);
+    seedCentralAnnouncement();
 
     $user = User::factory()->create();
 
@@ -116,6 +121,24 @@ it('shows active central announcements on the authenticated shell', function ():
         ->assertSee('Sabato dalle 02:00 alle 04:00', false)
         ->assertSee('Stato servizi', false)
         ->assertSee('https://status.example.test', false);
+});
+
+it('reads announcements through Cache::store to avoid stancl cache tags', function (): void {
+    config()->set('cloud.enabled', true);
+    config()->set('cache.default', 'array');
+    config()->set('database.connections.central', config('database.connections.sqlite'));
+    config()->set('database.connections.central.database', ':memory:');
+    config()->set('tenancy.database.central_connection', 'central');
+
+    seedCentralAnnouncement();
+
+    // Production Cloud uses Stancl TenantCacheManager, which tags every Cache::* call.
+    // Database/file stores reject tags; Cache::store()->remember() bypasses that path.
+    $notices = app(CentralAnnouncementReader::class)->active();
+
+    expect($notices)->not->toBeEmpty()
+        ->and($notices[0]['title'])->toBe('Manutenzione programmata')
+        ->and(Cache::store('array')->get(CentralAnnouncementReader::CACHE_KEY))->not->toBeNull();
 });
 
 it('still returns 402 when entitlement is expired', function (): void {

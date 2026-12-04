@@ -6,12 +6,17 @@ namespace App\Cloud;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
  * Reads global announcements from the Cloud central database.
  * Fail-soft: connection/schema errors yield an empty list.
+ *
+ * Cache must use Cache::store() (not Cache::remember on the facade root).
+ * Under Stancl, the cache manager forces tags; database/file stores do not
+ * support tags and would throw on every request, hiding all announcements.
  */
 final class CentralAnnouncementReader
 {
@@ -32,12 +37,17 @@ final class CentralAnnouncementReader
     public function active(): array
     {
         try {
-            return Cache::remember(
+            // Bypass Stancl TenantCacheManager::__call tagging.
+            return Cache::store((string) config('cache.default'))->remember(
                 self::CACHE_KEY,
                 self::CACHE_TTL_SECONDS,
                 fn (): array => $this->queryActive(),
             );
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::warning('cloud.announcements.read_failed', [
+                'message' => $exception->getMessage(),
+            ]);
+
             return [];
         }
     }
@@ -55,6 +65,11 @@ final class CentralAnnouncementReader
     private function queryActive(): array
     {
         $connection = (string) config('tenancy.database.central_connection', 'central');
+        $driver = config("database.connections.{$connection}.driver");
+
+        if (! is_string($driver) || $driver === '') {
+            return [];
+        }
 
         if (! Schema::connection($connection)->hasTable('announcements')) {
             return [];
