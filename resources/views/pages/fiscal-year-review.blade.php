@@ -58,7 +58,6 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Conferma anno fiscale')] cl
 
             return;
         }
-
         $this->year = FiscalYearConfirmation::currentYear();
         $this->canEditCompany = app(EnvironmentCapabilities::class)->can('edit-company-settings');
         $this->fillFromSettings($company, $invoice);
@@ -90,21 +89,17 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Conferma anno fiscale')] cl
     public function saveChanges(CompanySettings $company, InvoiceSettings $invoice): void
     {
         abort_unless($this->canEditCompany, 403);
-
         $this->company_ateco_codes = collect($this->company_ateco_codes)
             ->filter(fn (mixed $code) => is_string($code) && trim($code) !== '')
             ->map(fn (string $code) => trim($code))
             ->unique()
             ->values()
             ->all();
-
         $validated = $this->validate($this->editRules());
         $validated['company_vat_number'] = ItalianVatNumber::normalize($validated['company_vat_number'] ?: null) ?? '';
         $validated['company_ateco_codes'] = $this->company_ateco_codes;
-
         $oldRegime = $company->company_fiscal_regime;
         $oldRf19 = $company->rf19_self_invoices_enabled;
-
         foreach ([
             'company_name',
             'company_vat_number',
@@ -122,22 +117,18 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Conferma anno fiscale')] cl
         ] as $field) {
             $company->{$field} = $validated[$field];
         }
-
         $invoicePayload = FiscalRegimePolicy::normalizeInvoiceSettingsPayload([
             'withholding_tax_enabled' => (bool) $validated['withholding_tax_enabled'],
             'auto_stamp_duty' => (bool) $validated['auto_stamp_duty'],
             'default_split_payment' => $invoice->default_split_payment,
             'default_vat_payability' => $invoice->default_vat_payability,
         ], $company->company_fiscal_regime);
-
         $invoice->withholding_tax_enabled = (bool) $invoicePayload['withholding_tax_enabled'];
         $invoice->auto_stamp_duty = (bool) $invoicePayload['auto_stamp_duty'];
         $invoice->default_split_payment = (bool) $invoicePayload['default_split_payment'];
         $invoice->default_vat_payability = (string) $invoicePayload['default_vat_payability'];
-
         $company->save();
         $invoice->save();
-
         if ($oldRegime !== $company->company_fiscal_regime || $oldRf19 !== $company->rf19_self_invoices_enabled) {
             Log::info('Fiscal regime settings updated during year review', [
                 'user_id' => request()->user()?->id,
@@ -147,7 +138,6 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Conferma anno fiscale')] cl
                 'new_rf19_self_invoices_enabled' => $company->rf19_self_invoices_enabled,
             ]);
         }
-
         FiscalYearConfirmation::confirmCurrentYear($company);
         $this->redirectRoute('dashboard', navigate: false);
     }
