@@ -56,4 +56,3 @@ echo "==> Frontend build"
 bun run build
 
 echo "==> Quality checks OK"
-"

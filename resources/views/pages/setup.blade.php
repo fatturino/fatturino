@@ -53,7 +53,6 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
         if (config('cloud.enabled')) {
             abort(404);
         }
-
         if (User::query()->exists()) {
             $this->redirectRoute('login', navigate: false);
 
@@ -114,7 +113,6 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
         if (config('cloud.enabled')) {
             abort(404);
         }
-
         $rules = match ($this->step) {
             1 => ['name' => ['required', 'min:2'], 'email' => ['required', 'email', 'unique:users,email'], 'password' => ['required', 'min:8', 'confirmed'], 'password_confirmation' => ['required']],
             2 => ['company_name' => ['required', 'min:2'], 'company_vat_number' => ['required', new ItalianVatNumber], 'company_tax_code' => ['required'], 'company_fiscal_regime' => ['required', 'in:RF01,RF19']],

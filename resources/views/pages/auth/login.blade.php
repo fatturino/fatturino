@@ -25,7 +25,6 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Accedi')] class extends Com
             if (config('cloud.enabled')) {
                 return;
             }
-
             $this->redirectRoute('setup', navigate: false);
 
             return;

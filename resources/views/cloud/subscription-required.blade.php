@@ -49,16 +49,17 @@
             </ul>
 
             <div class="mt-8 space-y-3">
-                <a
-                    href="{{ $billingUrl }}"
+                <x-app-link
+                    :href="$billingUrl"
+                    external
                     class="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                     Gestisci abbonamento
-                </a>
+                </x-app-link>
                 <p class="text-center text-sm text-content-muted">
-                    <a href="{{ $portalLoginUrl }}" class="font-medium text-primary hover:text-primary-hover focus:outline-none focus:underline">
+                    <x-app-link :href="$portalLoginUrl" external class="font-medium text-primary hover:text-primary-hover focus:outline-none focus:underline">
                         Accedi al pannello Cloud
-                    </a>
+                    </x-app-link>
                 </p>
             </div>
         </article>
