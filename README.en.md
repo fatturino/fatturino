@@ -13,7 +13,7 @@
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php" alt="PHP"></a>
 </p>
 
-Fatturino is an open source web application for managing Italian electronic invoicing: fiscal documents, Fattura Elettronica XML, SDI submission and reception through the integrated OpenAPI provider, payments, contacts, backups, and document snapshots. It is available as self-hosted or managed Cloud.
+Fatturino is an open source web application for managing Italian electronic invoicing: fiscal documents, Fattura Elettronica XML, SDI submission and reception through the integrated OpenAPI provider, payments, contacts, backups, and document snapshots. The same AGPL codebase can run self-hosted or, with Cloud opt-in, as a managed Cloud instance; self-hosting does not require the Cloud control plane.
 
 > **Italiano?** Leggi il [README in italiano](README.md).
 
@@ -39,9 +39,25 @@ Pre-populated data, no registration required, automatic periodic reset.
 - **SDI workflows**: document submission, callback reception, and integrated OpenAPI provider settings.
 - **Payments and reminders**: payment tracking and manually initiated, server-validated payment reminders.
 - **Contacts and company data**: customer/supplier records, company fiscal data, VAT settings, and email templates.
-- **Imports**: Fattura24 contact CSV import and purchase-invoice XML import.
+- **ATECO 2025 catalog**: search and select updated ATECO codes, including forfettario profitability coefficients.
+- **Imports**: Fattura24 contact CSV import and XML import for sales, purchase, and self-invoice documents.
+- **AI integrations (MCP)**: MCP server with OAuth authentication (Laravel Passport) for AI tools.
+- **Operations dashboard**: fiscal-year overview, recent documents, and operational indicators.
 - **Snapshots and backups**: immutable XML/PDF snapshots plus scheduled S3-compatible backups.
-- **Guided setup**: initial instance configuration wizard.
+- **Guided setup**: initial configuration wizard for self-hosted instances.
+
+---
+
+## Tech Stack
+
+| Layer       | Technology                                |
+| ----------- | ----------------------------------------- |
+| **Backend** | Laravel 12, PHP 8.2+                      |
+| **UI**      | Livewire 4 + Blade components             |
+| **Frontend**| Vite 7, Tailwind CSS 4, Bun               |
+| **Testing** | Pest                                      |
+| **XML**     | `fatturaelettronicaphp/fattura-elettronica` |
+| **Backup**  | `spatie/laravel-backup`                   |
 
 ---
 
@@ -61,7 +77,7 @@ Pre-populated data, no registration required, automatic periodic reset.
 git clone https://github.com/fatturino/fatturino.git
 cd fatturino
 
-# Full setup (dependencies, .env, key, migrations, build)
+# Full setup (dependencies, .env, key, migrations, Passport keys, build)
 composer setup
 
 # Start the development server
@@ -77,7 +93,8 @@ composer install
 bun install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed
+php artisan migrate
+php artisan passport:keys
 bun run build
 php artisan serve
 ```
@@ -88,10 +105,11 @@ php artisan serve
 
 ```bash
 composer dev                         # Server + queue + logs + Vite (HMR)
-composer test                        # All tests (Pest)
+composer test                        # Clears config cache and runs all tests (Pest)
 vendor/bin/pint                      # Code formatting (Laravel Pint)
 vendor/bin/pint --test               # PHP style check without changes
 composer lint-livewire-format        # Livewire component formatting check
+composer format-livewire             # Format Livewire components
 composer audit --locked              # PHP dependency advisory check
 bun audit                            # Bun dependency advisory check
 php artisan migrate:fresh --seed     # Reset database
@@ -114,22 +132,12 @@ Full guide: **[docker/README.en.md](docker/README.en.md)**
 
 ---
 
-## Tech Stack
+## Versioning and documentation
 
-| Layer       | Technology                                |
-| ----------- | ----------------------------------------- |
-| **Backend** | Laravel 12 (PHP 8.2+)                     |
-| **UI**      | Livewire 4 + Blade components             |
-| **Styling** | Tailwind CSS 4 + Tailkit                  |
-| **Testing** | Pest PHP                                  |
-| **XML**     | fatturaelettronicaphp/fattura-elettronica |
-
----
-
-## Documentation
-
-- Development, release, configuration, architecture, and troubleshooting: [DEVELOPMENT.en.md](DEVELOPMENT.en.md)
-- Container deployment: [docker/README.en.md](docker/README.en.md)
+- Current version: [`0.0.1`](VERSION)
+- Release strategy: Semantic Versioning
+- Development and release workflow: [DEVELOPMENT.en.md](DEVELOPMENT.en.md)
+- Changelog: [CHANGELOG.en.md](CHANGELOG.en.md)
 - Architecture Decision Records: [docs/decisions](docs/decisions)
 - Security reporting and operator guidance: [SECURITY.en.md](SECURITY.en.md)
 - User and operational documentation: [fatturino.it/docs](https://fatturino.it/docs)
@@ -164,6 +172,15 @@ Do not publish fiscal documents, customer data, backups, production logs, keys, 
 
 ---
 
-**Daniele Lenares** · [daniele.lenares.me](https://daniele.lenares.me)
+<p align="center">
+  A product by<br>
+  <a href="https://codebits.it"><img src="public/brand/codebits-logotipo.svg" alt="Codebits" height="28"></a>
+</p>
 
-**Made in Italy** 🇮🇹
+<p align="center">
+  <strong>Daniele Lenares</strong> · <a href="https://daniele.lenares.me">daniele.lenares.me</a>
+</p>
+
+<p align="center">
+  <strong>Made in Italy</strong> 🇮🇹
+</p>

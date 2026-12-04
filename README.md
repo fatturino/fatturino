@@ -13,7 +13,7 @@
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php" alt="PHP"></a>
 </p>
 
-Fatturino è un'applicazione web open source per gestire la fatturazione elettronica italiana: documenti fiscali, XML Fattura Elettronica, invii e ricezione tramite Sistema di Interscambio (SDI), pagamenti e anagrafiche. Può essere eseguita in self-hosting oppure usata nella versione Cloud gestita.
+Fatturino è un'applicazione web open source per gestire la fatturazione elettronica italiana: documenti fiscali, XML Fattura Elettronica, invii e ricezione tramite Sistema di Interscambio (SDI), pagamenti e anagrafiche. Lo stesso codice AGPL può essere eseguito in self-hosting oppure, con Cloud opt-in, nella versione gestita: il self-host non richiede il control plane Cloud.
 
 > **English?** Read the [English README](README.en.md).
 
@@ -35,12 +35,14 @@ La demo contiene dati fittizi, non richiede registrazione e viene ripristinata p
 - **Gestire le fatture ricevute**: consultazione e modifica delle fatture di acquisto sincronizzate dal canale SDI.
 - **Generare e controllare XML**: produzione, validazione locale e download degli XML Fattura Elettronica; PDF di cortesia per i documenti supportati.
 - **Operare sullo SDI**: invio dei documenti, ricezione degli eventi e gestione della configurazione del provider OpenAPI.
-- **Tenere traccia degli incassi**: registrazione, aggiornamento e rimozione dei pagamenti per documenti attivi e passivi.
+- **Tenere traccia degli incassi**: registrazione, aggiornamento e rimozione dei pagamenti per documenti attivi e passivi; solleciti di pagamento avviati manualmente e validati dal server.
 - **Gestire anagrafiche e dati fiscali**: clienti, fornitori, dati aziendali, aliquote, impostazioni di fatturazione e template email.
-- **Importare dati**: import di contatti Fattura24 da CSV e di fatture passive da XML.
+- **Catalogo ATECO 2025**: ricerca e selezione dei codici ATECO aggiornati, con coefficienti di redditività per il regime forfettario.
+- **Importare dati**: import di contatti Fattura24 da CSV e di XML di fatture di vendita, acquisto e autofatture.
+- **Integrazioni AI (MCP)**: server MCP con autenticazione OAuth (Laravel Passport) per strumenti AI.
 - **Monitorare l'operatività**: dashboard con andamento dell'anno fiscale, documenti recenti e indicatori operativi.
 - **Configurare backup**: backup pianificati su S3 e storage compatibili, oppure gestione esterna tramite variabili d'ambiente.
-- **Completare l'avvio guidato**: procedura iniziale per configurare l'istanza.
+- **Completare l'avvio guidato**: procedura iniziale per configurare l'istanza self-hosted.
 
 ---
 
@@ -74,7 +76,7 @@ git clone https://github.com/fatturino/fatturino.git
 cd fatturino
 
 # Installa le dipendenze, crea .env se necessario, genera la chiave,
-# esegue le migrazioni e compila gli asset.
+# esegue le migrazioni, genera le chiavi Passport e compila gli asset.
 composer setup
 
 # Avvia Laravel, queue worker, log e Vite in watch mode.
@@ -91,6 +93,7 @@ bun install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan passport:keys
 bun run build
 php artisan serve
 ```
@@ -168,4 +171,11 @@ Fatturino è distribuito con licenza [GNU Affero General Public License v3.0 (AG
 
 ---
 
-**Daniele Lenares** · [daniele.lenares.me](https://daniele.lenares.me)
+<p align="center">
+  Un prodotto di<br>
+  <a href="https://codebits.it"><img src="public/brand/codebits-logotipo.svg" alt="Codebits" height="28"></a>
+</p>
+
+<p align="center">
+  <strong>Daniele Lenares</strong> · <a href="https://daniele.lenares.me">daniele.lenares.me</a>
+</p>
