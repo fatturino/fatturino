@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Block git push when quality checks fail.
+# Enable once per clone: git config core.hooksPath .githooks
+# Skip intentionally: SKIP_QUALITY_CHECK=1 git push
+# Adjust QUALITY_PATH_REGEX lockfiles when frontend is not bun.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "${ROOT}"
+
+if [[ "${SKIP_QUALITY_CHECK:-}" == "1" ]]; then
+  echo "pre-push: SKIP_QUALITY_CHECK=1 — skipping quality checks."
+  exit 0
+fi
+
+ZERO="0000000000000000000000000000000000000000"
+QUALITY_PATH_REGEX='^(app/|bootstrap/|config/|database/|resources/|routes/|tests/|composer\.(json|lock)|package\.json|bun\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|vite\.config\.(js|ts)|phpunit\.xml|pint\.json|\.php-version)'
+
+needs_check=0
+
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  if [[ "${local_sha}" == "${ZERO}" ]]; then
+    continue
+  fi
+
+  if [[ "${remote_sha}" == "${ZERO}" ]]; then
+    changed="$(git diff-tree --no-commit-id --name-only -r "${local_sha}" || true)"
+  else
+    changed="$(git diff --name-only "${remote_sha}" "${local_sha}" || true)"
+  fi
+
+  if printf '%s\n' "${changed}" | grep -E "${QUALITY_PATH_REGEX}" >/dev/null 2>&1; then
+    needs_check=1
+    break
+  fi
+done
+
+if [[ "${needs_check}" -ne 1 ]]; then
+  echo "pre-push: no app/frontend changes — skipping quality checks."
+  exit 0
+fi
+
+echo "pre-push: running quality checks..."
+exec "${ROOT}/scripts/quality-check.sh"

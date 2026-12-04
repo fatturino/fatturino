@@ -40,6 +40,16 @@ bun audit
 
 `composer format-livewire` e `vendor/bin/pint` applicano la formattazione. La CI esegue Pint, formattazione Livewire, test, installazione Bun congelata, build frontend e verifica dell'immagine Docker nelle pull request.
 
+### Hook pre-push
+
+Una volta per clone, abilita gli hook del repo:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Prima di ogni `git push`, se il range include file app/frontend rilevanti, l'hook esegue `./scripts/quality-check.sh` e blocca il push in caso di fallimento. Per saltarlo di proposito: `SKIP_QUALITY_CHECK=1 git push`.
+
 ## Configurazione
 
 [`.env.example`](.env.example) è il riferimento completo delle variabili. Non committare mai un file ambiente popolato. In produzione sono importanti `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, credenziali database, `SESSION_SECURE_COOKIE=true` dietro HTTPS, credenziali mail, credenziali OpenAPI SDI, credenziali S3 e password backup.
