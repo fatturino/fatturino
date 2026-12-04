@@ -896,6 +896,10 @@ return [
             'ateco_section' => 'ATECO Codes',
             'ateco_search_placeholder' => 'Search by code or description (e.g. 62, software...)',
             'ateco_no_results' => 'No codes found.',
+            'ateco_help' => 'Search by code or description, then add one or more codes. Each code shows its flat-rate profitability coefficient.',
+            'ateco_coefficiente_label' => 'Flat-rate profitability',
+            'ateco_coefficiente_ambiguous' => 'Multiple possible coefficients',
+            'ateco_coefficiente_unknown' => 'Coefficient unavailable',
 
             'electronic_invoicing' => 'Electronic Invoicing',
             'pec' => 'PEC',

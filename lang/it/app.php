@@ -935,6 +935,10 @@ return [
             'ateco_section' => 'Codici ATECO',
             'ateco_search_placeholder' => 'Cerca per codice o descrizione (es. 62, software...)',
             'ateco_no_results' => 'Nessun codice trovato.',
+            'ateco_help' => 'Cerca per codice o descrizione, quindi aggiungi uno o più codici. Accanto a ogni codice vedi il coefficiente di redditività del forfettario.',
+            'ateco_coefficiente_label' => 'Redditività forfettario',
+            'ateco_coefficiente_ambiguous' => 'Più coefficienti possibili',
+            'ateco_coefficiente_unknown' => 'Coefficiente non disponibile',
 
             'electronic_invoicing' => 'Fatturazione Elettronica',
             'fiscal_regime' => 'Regime Fiscale',

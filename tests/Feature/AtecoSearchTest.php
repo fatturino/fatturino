@@ -19,7 +19,22 @@ test('ateco search returns no more than fifty matching codes', function () {
 
     $response = $this->getJson('/api/v1/ateco/search?q=62')
         ->assertOk()
-        ->assertJsonStructure(['*' => ['code', 'description']]);
+        ->assertJsonStructure(['*' => ['code', 'description', 'coefficienti', 'coefficiente']]);
 
     expect(count($response->json()))->toBeLessThanOrEqual(50);
+});
+
+test('ateco search includes forfettario coefficients for leaf matches', function () {
+    $this->actingAs(User::factory()->create());
+
+    $response = $this->getJson('/api/v1/ateco/search?q=62.10.00')
+        ->assertOk()
+        ->assertJsonFragment([
+            'code' => '62.10.00',
+            'description' => 'Attività di programmazione informatica',
+            'coefficienti' => [67],
+            'coefficiente' => 67,
+        ]);
+
+    expect($response->json())->not->toBeEmpty();
 });

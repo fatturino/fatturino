@@ -19,10 +19,17 @@ class AtecoSearchController extends Controller
 
         $results = AtecoCode::options($query);
         $payload = array_map(
-            fn (array $result) => [
-                'code' => $result['id'],
-                'description' => $result['name'],
-            ],
+            function (array $result): array {
+                $entry = AtecoCode::find($result['id']);
+                $coefficienti = AtecoCode::coefficienti($result['id']);
+
+                return [
+                    'code' => $result['id'],
+                    'description' => $entry['titolo'] ?? $result['name'],
+                    'coefficienti' => $coefficienti,
+                    'coefficiente' => count($coefficienti) === 1 ? $coefficienti[0] : null,
+                ];
+            },
             array_slice($results, 0, 50)
         );
 

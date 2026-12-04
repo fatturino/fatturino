@@ -5,3 +5,4 @@ Stable project knowledge for agents and humans reviewing Fatturino. Prefer updat
 | Note | Topic |
 | --- | --- |
 | [cloud-boundary-discipline.md](cloud-boundary-discipline.md) | Where Cloud gates may live; review smell; Cloud PR test safety net |
+| [ateco-forfettario-coefficients.md](ateco-forfettario-coefficients.md) | ATECO 2025 JSON catalog + forfettario coefficients (no DB migrate) |
