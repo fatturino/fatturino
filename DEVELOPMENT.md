@@ -76,11 +76,15 @@ Alcuni percorsi di deploy seguono un branch, non un tag: un unico branch di line
 
 ### Come rilasciare
 
-1. Sviluppa su `main` (o feature branch → `main`).
-2. Apri una PR di release da `main` verso `release/0.x`.
-3. Nella stessa PR esegui il bump (skill progetto `.cursor/skills/bump-release`, oppure `php scripts/bump-version.php <X.Y.Z|patch|minor|major>`): aggiorna `VERSION`, changelog IT/EN, `APP_VERSION` in `.env.example` / Docker Compose / Dockerfile default e `README.md`. Non aggiornare un `.env` tracciato.
-4. Dopo il merge su `release/0.x`, crea e pusha il tag `vX.Y.Z` su quel commit. Il workflow GitHub Release genera le note; la CI pubblica l'immagine su GHCR con tag SemVer e `latest-stable` (`APP_VERSION` nell'immagine = SemVer).
-5. I deploy produzione puntati a `release/0.x` prendono l'HEAD di quel branch (stesso commit del tag).
+I rilasci si tagliano **in locale** sulla linea di release. Le PR restano per gli avanzamenti verso `main`, non per il taglio versione.
+
+1. Sviluppa su `main` (o feature branch → `main` via PR). Tieni aggiornato `[Unreleased]` in entrambi i changelog.
+2. Quando sei pronto: porta su `release/0.x` ciò che deve uscire (merge/ff da `main`) e fai checkout di `release/0.x`.
+3. Avvia la skill `.cursor/skills/bump-release` (oppure i passi equivalenti a mano). La skill:
+   - esegue `php scripts/bump-version.php <X.Y.Z|patch|minor|major>` (`VERSION`, changelog IT/EN, `APP_VERSION` in `.env.example` / Docker Compose / Dockerfile default, `README.md`; non tocca un `.env` tracciato);
+   - committa il bump, crea il tag `vX.Y.Z`, pusha branch di release e tag (GitHub Release + immagine GHCR SemVer / `latest-stable`);
+   - fa cherry-pick del solo commit di bump su `main`, pusha `main` e lascia il checkout su `main`.
+4. I deploy produzione puntati a `release/0.x` prendono l'HEAD di quel branch (stesso commit del tag).
 
 Hotfix in produzione: branch da `release/0.x` → merge su `release/0.x` (patch) e backport su `main`.
 
