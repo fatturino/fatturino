@@ -73,7 +73,7 @@ it('downloads current documents and logos as a zip', function () {
     expect($tempPath)->not->toBeFalse();
     file_put_contents($tempPath, $response->streamedContent());
 
-    $zip = new \ZipArchive;
+    $zip = new ZipArchive;
     expect($zip->open($tempPath))->toBeTrue();
     expect($zip->locateName('documents/xml/sales/2026/01ABCD/invoice.xml'))->not->toBeFalse();
     expect($zip->locateName('logos/company-logo.png'))->not->toBeFalse();
