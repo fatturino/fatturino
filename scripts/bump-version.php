@@ -11,7 +11,6 @@ declare(strict_types=1);
  *   php scripts/bump-version.php patch|minor|major
  *   php scripts/bump-version.php --dry-run minor
  */
-
 $root = dirname(__DIR__);
 $args = array_slice($argv, 1);
 $dryRun = false;
@@ -79,6 +78,7 @@ foreach ($updates as $relative => $contents) {
     }
     if ($dryRun) {
         echo "[dry-run] would write {$relative}\n";
+
         continue;
     }
     if (file_put_contents($root.'/'.$relative, $contents) === false) {
