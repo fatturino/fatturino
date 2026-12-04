@@ -181,8 +181,24 @@ new #[Layout('layouts::app')] class extends Component {
     @if($this->managedByEnv())
         <x-settings.panel flush>
             <div class="border-b border-border-light p-5">
-                <h2 class="text-base font-bold text-content">{{ __('app.settings.services.backup.archives_title') }}</h2>
-                <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.services.backup.archives_description') }}</p>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-content">{{ __('app.settings.services.backup.archives_title') }}</h2>
+                        <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.services.backup.archives_description') }}</p>
+                    </div>
+                    @allowed('manage-backup-settings')
+                        <div class="shrink-0">
+                            <x-app-link
+                                class="text-sm font-semibold text-primary hover:text-primary-hover"
+                                :href="route('settings.services.backups.files.download')"
+                                download
+                            >
+                                {{ __('app.settings.services.backup.archives_download_files') }}
+                            </x-app-link>
+                            <p class="mt-1 max-w-xs text-xs text-content-muted">{{ __('app.settings.services.backup.archives_download_files_hint') }}</p>
+                        </div>
+                    @endallowed
+                </div>
             </div>
 
             @if($archivesError)

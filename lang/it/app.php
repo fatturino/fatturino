@@ -1075,11 +1075,13 @@ return [
                 'save' => 'Salva backup',
 
                 'archives_title' => 'Backup salvati',
-                'archives_description' => 'Archivi disponibili sullo storage della piattaforma. Puoi scaricarli, non ripristinarli da qui.',
+                'archives_description' => 'Due pezzi scaricabili: il database di un backup dalla lista, e i documenti/loghi attuali sullo storage. I file non sono agganciati alla data del backup. Il ripristino resta da riga di comando.',
                 'archives_date' => 'Data',
                 'archives_filename' => 'File',
                 'archives_size' => 'Dimensione',
-                'archives_download' => 'Scarica',
+                'archives_download' => 'Scarica DB',
+                'archives_download_files' => 'Scarica file',
+                'archives_download_files_hint' => 'Documenti e loghi nello stato attuale (non della data del backup).',
                 'archives_empty' => 'Nessun backup disponibile.',
                 'archives_error' => 'Impossibile leggere l\'elenco dei backup. Riprova più tardi.',
 

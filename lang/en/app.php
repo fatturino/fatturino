@@ -1034,11 +1034,13 @@ return [
                 'save' => 'Save backup settings',
 
                 'archives_title' => 'Saved backups',
-                'archives_description' => 'Archives available on platform storage. You can download them here; restore remains a CLI operation.',
+                'archives_description' => 'Two downloadable pieces: a database backup from the list, and the current documents/logos on storage. Files are not tied to the backup date. Restore remains a CLI operation.',
                 'archives_date' => 'Date',
                 'archives_filename' => 'File',
                 'archives_size' => 'Size',
-                'archives_download' => 'Download',
+                'archives_download' => 'Download DB',
+                'archives_download_files' => 'Download files',
+                'archives_download_files_hint' => 'Documents and logos as they are now (not as of the backup date).',
                 'archives_empty' => 'No backups available.',
                 'archives_error' => 'Unable to load the backup list. Try again later.',
 
