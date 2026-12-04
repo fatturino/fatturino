@@ -10,6 +10,12 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
+### Modificato
+
+- Versione di allineamento del versioning SemVer e dei pin Docker/GHCR rispetto allo stato già rilasciato.
+
 ## [0.0.1] - 2026-12-04
 
 Prima baseline pubblica del prodotto. Prima di questa versione non esisteva un versioning reale: tutto lo stato attuale è considerato già rilasciato qui.

@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
+### Changed
+
+- Alignment release for SemVer and Docker/GHCR version pins against the already shipped product state.
+
 ## [0.0.1] - 2026-12-04
 
 First public product baseline. Before this version there was no real versioning: the current product state is treated as already released here.

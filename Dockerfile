@@ -86,7 +86,7 @@ RUN composer dump-autoload --optimize \
 COPY docker/s6-overlay/ /etc/s6-overlay/
 COPY docker/entrypoint.d/ /etc/entrypoint.d/
 
-ARG APP_VERSION="0.0.0"
+ARG APP_VERSION="0.1.0"
 ENV APP_VERSION=${APP_VERSION}
 
 ENV APP_ENV=production \
