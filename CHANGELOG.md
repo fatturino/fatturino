@@ -10,6 +10,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Modificato
+
+- In Cloud, le visite browser a un host sconosciuto reindirizzano a `fatturino.it` invece di generare un errore di tenancy.
+
 ## [0.1.1] - 2026-12-04
 
 ### Aggiunto

@@ -26,6 +26,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public marketing site
+    |--------------------------------------------------------------------------
+    |
+    | Browser visits to an unknown Cloud host (including the Ploi base site)
+    | redirect here instead of failing tenant identification.
+    |
+    */
+    'public_url' => env('FATTURINO_CLOUD_PUBLIC_URL', 'https://fatturino.it'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Billing entitlement (written into Stancl tenant data by fatturino-cloud)
     |--------------------------------------------------------------------------
     */

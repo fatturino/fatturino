@@ -9,6 +9,7 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PostHog\PostHog;
+use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -131,7 +132,11 @@ class PostHogTelemetryService
 
     public function shouldReportException(Throwable $throwable): bool
     {
-        if ($throwable instanceof TokenMismatchException || $throwable instanceof ValidationException) {
+        if (
+            $throwable instanceof TokenMismatchException
+            || $throwable instanceof ValidationException
+            || $throwable instanceof TenantCouldNotBeIdentifiedException
+        ) {
             return false;
         }
 

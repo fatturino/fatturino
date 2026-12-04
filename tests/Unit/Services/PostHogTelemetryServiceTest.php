@@ -3,6 +3,7 @@
 use App\Services\PostHogTelemetryService;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
+use Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 test('posthog telemetry builds a namespaced distinct id from app instance id', function () {
@@ -33,6 +34,8 @@ test('posthog telemetry filters expected exceptions from reporting', function ()
         ->and($service->shouldReportException(new TokenMismatchException))
         ->toBeFalse()
         ->and($service->shouldReportException(new NotFoundHttpException))
+        ->toBeFalse()
+        ->and($service->shouldReportException(new TenantCouldNotBeIdentifiedOnDomainException('cbfatt01.fatturino.it')))
         ->toBeFalse()
         ->and($service->shouldReportException(new RuntimeException('Boom')))
         ->toBeTrue();

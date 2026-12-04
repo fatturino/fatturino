@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- In Cloud, browser visits to an unknown host redirect to `fatturino.it` instead of raising a tenancy identification error.
+
 ## [0.1.1] - 2026-12-04
 
 ### Added
