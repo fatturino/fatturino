@@ -64,9 +64,27 @@ Primary directories: `app/` application code, `resources/` Blade/Livewire assets
 
 ## Releases
 
-Use Semantic Versioning. Update [`VERSION`](VERSION), [`CHANGELOG.en.md`](CHANGELOG.en.md), and release documentation in one pull request; do not update a tracked `.env` file. Tag the merged release as `vX.Y.Z`. The GitHub release workflow creates release notes and CI publishes the container image to GHCR.
+Use Semantic Versioning ([Keep a Changelog](CHANGELOG.en.md)). Git reference roles:
 
-Before tagging, run the required checks, review `composer audit --locked` and `bun audit`, verify image deployment with a non-production configuration, and confirm backup/restore procedures. For the one-time public release that replaces inherited Git history, follow [the history replacement runbook](docs/release-history-replacement.md). It is a manual, destructive operation and is not executed by CI.
+| Reference | Role |
+| --------- | ---- |
+| `main` | Ongoing development (dev). Not the production deploy target. |
+| `release/0.x` | Stable 0.y.z line. Production deploy branch (including Cloud tenants). |
+| tag `vX.Y.Z` | Exact release identity; starts the GitHub Release workflow and notes. |
+
+Some deploy paths follow a branch, not a tag: one long-lived line branch avoids re-pointing every site on each minor. When the 1.y.z line starts, create `release/1.x` and update the production deploy branch once.
+
+### How to release
+
+1. Develop on `main` (or feature branch → `main`).
+2. Open a release PR from `main` into `release/0.x`.
+3. In the same PR: move `[Unreleased]` into `## [X.Y.Z] - YYYY-MM-DD` in [`CHANGELOG.md`](CHANGELOG.md) and [`CHANGELOG.en.md`](CHANGELOG.en.md), update [`VERSION`](VERSION); do not update a tracked `.env` file.
+4. After merge onto `release/0.x`, create and push tag `vX.Y.Z` on that commit. The GitHub Release workflow generates notes; CI publishes the container image to GHCR.
+5. Production deploys pointed at `release/0.x` take that branch HEAD (same commit as the tag).
+
+Production hotfixes: branch from `release/0.x` → merge into `release/0.x` (patch) and backport to `main`.
+
+Before tagging, run the required checks, review `composer audit --locked` and `bun audit`, verify image deployment with a non-production configuration, and confirm backup/restore procedures. Decision: [ADR 2026-12-04](docs/decisions/2026-12-04-release-line-branch.md). For the one-time public release that replaces inherited Git history, follow [the history replacement runbook](docs/release-history-replacement.md). It is a manual, destructive operation and is not executed by CI.
 
 ## Troubleshooting
 

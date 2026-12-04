@@ -64,9 +64,27 @@ Directory principali: `app/` codice applicativo, `resources/` asset Blade/Livewi
 
 ## Release
 
-Usa Semantic Versioning. Aggiorna [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md) e documentazione della release nella stessa pull request; non aggiornare un file `.env` tracciato. Tagga la release integrata come `vX.Y.Z`. Il workflow GitHub release crea le note e la CI pubblica l'immagine container su GHCR.
+Usa Semantic Versioning ([Keep a Changelog](CHANGELOG.md)). Ruoli dei riferimenti Git:
 
-Prima del tag, esegui i controlli obbligatori, verifica `composer audit --locked` e `bun audit`, prova il deployment dell'immagine con una configurazione non produttiva e conferma le procedure di backup/restore. Per la prima release pubblica che sostituisce la storia Git ereditata, segui il [runbook di sostituzione della history](docs/release-history-replacement.md): è manuale, distruttivo e non viene eseguito dalla CI.
+| Riferimento | Ruolo |
+| ----------- | ----- |
+| `main` | Sviluppo continuo (dev). Non è il target di deploy produzione. |
+| `release/0.x` | Linea stabile 0.y.z. Branch di deploy produzione (anche tenant Cloud). |
+| tag `vX.Y.Z` | Identità esatta della release; avvia il workflow GitHub Release e le note. |
+
+Alcuni percorsi di deploy seguono un branch, non un tag: un unico branch di linea evita di riconfigurare tutti i siti a ogni minor. Quando partirà la linea 1.y.z, si crea `release/1.x` e si aggiorna il branch di deploy produzione una sola volta.
+
+### Come rilasciare
+
+1. Sviluppa su `main` (o feature branch → `main`).
+2. Apri una PR di release da `main` verso `release/0.x`.
+3. Nella stessa PR: sposta `[Unreleased]` in `## [X.Y.Z] - YYYY-MM-DD` in [`CHANGELOG.md`](CHANGELOG.md) e [`CHANGELOG.en.md`](CHANGELOG.en.md), aggiorna [`VERSION`](VERSION); non aggiornare un `.env` tracciato.
+4. Dopo il merge su `release/0.x`, crea e pusha il tag `vX.Y.Z` su quel commit. Il workflow GitHub Release genera le note; la CI pubblica l'immagine container su GHCR.
+5. I deploy produzione puntati a `release/0.x` prendono l'HEAD di quel branch (stesso commit del tag).
+
+Hotfix in produzione: branch da `release/0.x` → merge su `release/0.x` (patch) e backport su `main`.
+
+Prima del tag, esegui i controlli obbligatori, verifica `composer audit --locked` e `bun audit`, prova il deployment dell'immagine con una configurazione non produttiva e conferma le procedure di backup/restore. Decisione: [ADR 2026-12-04](docs/decisions/2026-12-04-release-line-branch.md). Per la prima release pubblica che sostituisce la storia Git ereditata, segui il [runbook di sostituzione della history](docs/release-history-replacement.md): è manuale, distruttivo e non viene eseguito dalla CI.
 
 ## Risoluzione problemi
 
