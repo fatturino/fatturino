@@ -11,9 +11,12 @@ class DatabaseSeeder extends Seeder
      *
      * Production seeders:
      * - SequenceSeeder: Essential invoice numbering sequences
+     * - BackupSettingsSeeder: Default backup configuration
      *
-     * Development seeders (only in non-production):
-     * - DevelopmentSeeder: Sample users, contacts, and products
+     * Conditional seeders:
+     * - CloudOnboardingSeeder: when cloud.enabled
+     * - DemoModeSeeder: when demo.enabled
+     * - DevelopmentSeeder: local non-demo sample data for full-capability testing
      */
     public function run(): void
     {
@@ -32,6 +35,14 @@ class DatabaseSeeder extends Seeder
         if (config('demo.enabled')) {
             $this->call([
                 DemoModeSeeder::class,
+            ]);
+
+            return;
+        }
+
+        if (app()->environment('local')) {
+            $this->call([
+                DevelopmentSeeder::class,
             ]);
         }
     }
