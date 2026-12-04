@@ -67,6 +67,9 @@ return [
         'backups' => 'Backups',
         'diagnostics' => 'Diagnostics',
         'audit_log' => 'Audit Log',
+        'product_of_prefix' => 'A product by',
+        'product_brand' => 'codebits',
+        'product_url' => 'https://codebits.it/?utm_source=fatturino&utm_medium=referral&utm_campaign=footer&ref=fatturino',
     ],
 
     'f24' => [

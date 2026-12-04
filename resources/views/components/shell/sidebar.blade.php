@@ -32,4 +32,18 @@
             @endforeach
         @endforeach
     </nav>
+    <div class="shrink-0 border-t border-white/10 px-6 py-3">
+        <p class="text-[0.6875rem] leading-5 text-sidebar-muted">
+            {{ __('app.nav.product_of_prefix') }}
+            <x-app-link
+                :href="__('app.nav.product_url')"
+                external
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-sidebar-muted underline decoration-white/20 underline-offset-2 transition hover:text-sidebar-text hover:decoration-white/40 focus:outline-none focus:ring-2 focus:ring-indigo-300/40"
+            >{{ __('app.nav.product_brand') }}</x-app-link>
+            <span class="mx-1.5 text-white/25" aria-hidden="true">·</span>
+            <span>v{{ config('app.version') }}</span>
+        </p>
+    </div>
 </aside>

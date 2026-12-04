@@ -81,7 +81,7 @@ I rilasci si tagliano **in locale** sulla linea di release. Le PR restano per gl
 1. Sviluppa su `main` (o feature branch → `main` via PR). Tieni aggiornato `[Unreleased]` in entrambi i changelog.
 2. Quando sei pronto: porta su `release/0.x` ciò che deve uscire (merge/ff da `main`) e fai checkout di `release/0.x`.
 3. Avvia la skill `.cursor/skills/bump-release` (oppure i passi equivalenti a mano). La skill:
-   - esegue `php scripts/bump-version.php <X.Y.Z|patch|minor|major>` (`VERSION`, changelog IT/EN, `APP_VERSION` in `.env.example` / Docker Compose / Dockerfile default, `README.md`; non tocca un `.env` tracciato);
+   - esegue `php scripts/bump-version.php <X.Y.Z|patch|minor|major>` (`VERSION`, changelog IT/EN, `README.md`; l’app legge la versione dal file `VERSION`);
    - committa il bump, crea il tag `vX.Y.Z`, pusha branch di release e tag (GitHub Release + immagine GHCR SemVer / `latest-stable`);
    - fa cherry-pick del solo commit di bump su `main`, pusha `main` e lascia il checkout su `main`.
 4. I deploy produzione puntati a `release/0.x` prendono l'HEAD di quel branch (stesso commit del tag).

@@ -62,5 +62,27 @@ it('renders every sidebar label from the active locale', function () {
         ->toContain('>E-invoicing</span>')
         ->toContain('>MCP connections</span>')
         ->toContain('>Diagnostics</span>')
+        ->toContain('A product by')
+        ->toContain('>codebits</a>')
         ->not->toContain('app.nav.');
+});
+
+it('pins a Codebits product footer with the current app version outside the scrollable nav', function () {
+    $version = trim((string) file_get_contents(base_path('VERSION')));
+
+    $html = Blade::render('<x-shell.sidebar />');
+
+    $productUrl = e('https://codebits.it/?utm_source=fatturino&utm_medium=referral&utm_campaign=footer&ref=fatturino');
+
+    expect($html)
+        ->toContain('Un prodotto')
+        ->toContain('href="'.$productUrl.'"')
+        ->toContain('target="_blank"')
+        ->toContain('rel="noopener noreferrer"')
+        ->toContain('>codebits</a>')
+        ->toContain('>v'.$version.'</span>')
+        ->toContain('shrink-0 border-t border-white/10');
+
+    expect(strpos($html, 'flex-1 overflow-y-auto'))
+        ->toBeLessThan(strpos($html, 'href="'.$productUrl.'"'));
 });

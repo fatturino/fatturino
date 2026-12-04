@@ -13,6 +13,11 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 ### Aggiunto
 
 - Sezione Contributors nel README, con il primo contributo riconosciuto.
+- Nel fondo fisso della sidebar: branding Codebits (link al sito) e versione corrente dell’app.
+
+### Modificato
+
+- La versione runtime (`config('app.version')`) viene letta dal file `VERSION`, non più da `APP_VERSION`.
 
 ## [0.1.0] - 2026-12-04
 

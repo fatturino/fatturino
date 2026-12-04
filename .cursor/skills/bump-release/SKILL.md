@@ -33,16 +33,13 @@ It updates, in lockstep:
 
 | File | Change |
 | ---- | ------ |
-| `VERSION` | New `X.Y.Z` |
+| `VERSION` | New `X.Y.Z` (runtime source for `config('app.version')`) |
 | `CHANGELOG.md` / `CHANGELOG.en.md` | Move `[Unreleased]` body under `## [X.Y.Z] - YYYY-MM-DD`, leave empty `[Unreleased]` |
-| `.env.example` | `APP_VERSION` |
-| `Dockerfile` | default `ARG APP_VERSION` |
-| `docker-compose.yml` | default `${APP_VERSION:-…}` |
 | `README.md` | current version link |
 
 ## Docker / GHCR tags
 
-Image tags come from the **git tag** `vX.Y.Z` via `.github/workflows/build.yml` (`docker/metadata-action` semver patterns + `latest-stable` on version tags). `APP_VERSION` baked into the image is the SemVer (from the tag or `VERSION` file), not the commit SHA.
+Image tags come from the **git tag** `vX.Y.Z` via `.github/workflows/build.yml` (`docker/metadata-action` semver patterns + `latest-stable` on version tags). The app version shown in the UI comes from the `VERSION` file copied into the image, not from an env var.
 
 Pushing `vX.Y.Z` publishes:
 

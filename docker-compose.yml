@@ -2,8 +2,6 @@ services:
   fatturino:
     build:
       context: .
-      args:
-        APP_VERSION: ${APP_VERSION:-0.1.0}
     container_name: fatturino
     ports:
       - "${APP_PORT:-8080}:8080"
