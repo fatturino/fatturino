@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnforceCloudEntitlement;
 use App\Http\Middleware\RequireCapability;
+use App\Http\Middleware\ShareSystemNotices;
 use App\Http\Middleware\ValidateOpenApiWebhook;
 use App\Services\PostHogTelemetryService;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->web(append: [
             EnforceCloudEntitlement::class,
+            ShareSystemNotices::class,
         ]);
         $middleware->api(append: [
             EnforceCloudEntitlement::class,

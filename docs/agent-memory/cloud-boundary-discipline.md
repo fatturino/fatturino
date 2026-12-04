@@ -17,7 +17,8 @@ Fiscal domain decides **what** (documents, XML, SDI, tax math, payments). No `co
 ### Allowed locations for `cloud.enabled` / Cloud tenancy gates
 
 - Providers (e.g. `CloudTenancyServiceProvider`)
-- HTTP middleware (e.g. `EnforceCloudEntitlement`)
+- HTTP middleware (e.g. `EnforceCloudEntitlement`, `ShareSystemNotices`)
+- Cloud edge support under `app/Cloud/` (e.g. system notice collector reading central announcements)
 - Routes (`web`/`api`/`ai`/`console` schedule branches)
 - Seeders used for Cloud onboarding
 - Tenancy bootstrappers and tenant-queued schedule jobs

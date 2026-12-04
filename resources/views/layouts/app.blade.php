@@ -51,6 +51,7 @@
                 <livewire:shell.notifications />
                 <x-shell.user-menu />
             </header>
+            <x-shell.system-notices :notices="$systemNotices ?? []" />
             <main id="main-content" tabindex="-1" class="app-content mx-auto w-full max-w-[96rem] p-4 sm:p-6 lg:p-8">{{ $slot }}</main>
         </div>
         <x-confirm-modal />

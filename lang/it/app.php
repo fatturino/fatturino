@@ -1361,6 +1361,13 @@ return [
         'saturday' => 'Sabato',
     ],
 
+    'system_notices' => [
+        'region_label' => 'Informazioni di sistema',
+        'billing_expiring_title' => 'Abbonamento in scadenza',
+        'billing_expiring_body' => '{1} Il periodo gratuito termina domani (:date).|[2,*] Il periodo gratuito termina tra :days giorni (:date).',
+        'billing_expiring_cta' => 'Gestisci abbonamento',
+    ],
+
     'conservation' => [
         // Setup wizard section
         'section_title' => 'Conservazione a norma',

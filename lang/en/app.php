@@ -1306,6 +1306,13 @@ return [
         'saturday' => 'Saturday',
     ],
 
+    'system_notices' => [
+        'region_label' => 'System information',
+        'billing_expiring_title' => 'Subscription ending soon',
+        'billing_expiring_body' => '{1} Your complimentary period ends tomorrow (:date).|[2,*] Your complimentary period ends in :days days (:date).',
+        'billing_expiring_cta' => 'Manage subscription',
+    ],
+
     'conservation' => [
         // Setup wizard section
         'section_title' => 'Legal long-term storage',
