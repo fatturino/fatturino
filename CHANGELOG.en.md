@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Contributors section in the README, with the first recognized contribution.
+
 ## [0.1.0] - 2026-12-04
 
 ### Changed

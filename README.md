@@ -165,6 +165,12 @@ Non pubblicare dati fiscali, documenti, backup, log di produzione, chiavi o toke
 
 ---
 
+## Contributors
+
+- [davide691](https://github.com/davide691)
+
+---
+
 ## Licenza
 
 Fatturino è distribuito con licenza [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE.md).

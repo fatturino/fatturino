@@ -10,6 +10,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Aggiunto
+
+- Sezione Contributors nel README, con il primo contributo riconosciuto.
+
 ## [0.1.0] - 2026-12-04
 
 ### Modificato
