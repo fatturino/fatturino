@@ -78,8 +78,8 @@ Some deploy paths follow a branch, not a tag: one long-lived line branch avoids 
 
 1. Develop on `main` (or feature branch → `main`).
 2. Open a release PR from `main` into `release/0.x`.
-3. In the same PR: move `[Unreleased]` into `## [X.Y.Z] - YYYY-MM-DD` in [`CHANGELOG.md`](CHANGELOG.md) and [`CHANGELOG.en.md`](CHANGELOG.en.md), update [`VERSION`](VERSION); do not update a tracked `.env` file.
-4. After merge onto `release/0.x`, create and push tag `vX.Y.Z` on that commit. The GitHub Release workflow generates notes; CI publishes the container image to GHCR.
+3. In the same PR run the bump (project skill `.cursor/skills/bump-release`, or `php scripts/bump-version.php <X.Y.Z|patch|minor|major>`): updates `VERSION`, IT/EN changelogs, `APP_VERSION` in `.env.example` / Docker Compose / Dockerfile default, and `README.md`. Do not update a tracked `.env` file.
+4. After merge onto `release/0.x`, create and push tag `vX.Y.Z` on that commit. The GitHub Release workflow generates notes; CI publishes the GHCR image with SemVer tags and `latest-stable` (image `APP_VERSION` = SemVer).
 5. Production deploys pointed at `release/0.x` take that branch HEAD (same commit as the tag).
 
 Production hotfixes: branch from `release/0.x` → merge into `release/0.x` (patch) and backport to `main`.

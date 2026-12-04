@@ -78,8 +78,8 @@ Alcuni percorsi di deploy seguono un branch, non un tag: un unico branch di line
 
 1. Sviluppa su `main` (o feature branch → `main`).
 2. Apri una PR di release da `main` verso `release/0.x`.
-3. Nella stessa PR: sposta `[Unreleased]` in `## [X.Y.Z] - YYYY-MM-DD` in [`CHANGELOG.md`](CHANGELOG.md) e [`CHANGELOG.en.md`](CHANGELOG.en.md), aggiorna [`VERSION`](VERSION); non aggiornare un `.env` tracciato.
-4. Dopo il merge su `release/0.x`, crea e pusha il tag `vX.Y.Z` su quel commit. Il workflow GitHub Release genera le note; la CI pubblica l'immagine container su GHCR.
+3. Nella stessa PR esegui il bump (skill progetto `.cursor/skills/bump-release`, oppure `php scripts/bump-version.php <X.Y.Z|patch|minor|major>`): aggiorna `VERSION`, changelog IT/EN, `APP_VERSION` in `.env.example` / Docker Compose / Dockerfile default e `README.md`. Non aggiornare un `.env` tracciato.
+4. Dopo il merge su `release/0.x`, crea e pusha il tag `vX.Y.Z` su quel commit. Il workflow GitHub Release genera le note; la CI pubblica l'immagine su GHCR con tag SemVer e `latest-stable` (`APP_VERSION` nell'immagine = SemVer).
 5. I deploy produzione puntati a `release/0.x` prendono l'HEAD di quel branch (stesso commit del tag).
 
 Hotfix in produzione: branch da `release/0.x` → merge su `release/0.x` (patch) e backport su `main`.
