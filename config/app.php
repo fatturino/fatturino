@@ -17,8 +17,8 @@ return [
 
     'instance_id' => env('APP_INSTANCE_ID'),
 
-    // Docker image tag of the deployed container (e.g., "latest", "v1.2.0", "abc123")
-    'version' => env('APP_VERSION', '0.0.0'),
+    // SemVer from the repository VERSION file (bumped by scripts/bump-version.php).
+    'version' => trim((string) (is_readable(base_path('VERSION')) ? file_get_contents(base_path('VERSION')) : '0.0.0')),
 
     /*
     |--------------------------------------------------------------------------

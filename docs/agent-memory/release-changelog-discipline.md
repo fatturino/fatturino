@@ -15,9 +15,9 @@ Skip pure internal noise (typos in comments, formatting-only, chore with no user
 
 ## At release
 
-PR `main` → `release/0.x`, then run the bump (`.cursor/skills/bump-release` / `php scripts/bump-version.php`). After merge, tag `vX.Y.Z`. Details: `DEVELOPMENT.md` and ADR `2026-12-04-release-line-branch.md`.
+No release PR. Human updates `release/0.x` from `main`, checks out the release branch, then runs `.cursor/skills/bump-release` (bump commit + tag + push + cherry-pick onto `main` + leave checkout on `main`). Details: `DEVELOPMENT.md` and ADR `2026-12-04-release-line-branch.md`.
 
 ## Agent checklist
 
 - [ ] Meaningful change on `main`? → Unreleased IT + EN updated
-- [ ] Cutting a release? → Non-empty Unreleased, then bump; do not invent notes
+- [ ] Cutting a release? → On `release/0.x`, non-empty Unreleased, then bump-release skill; do not invent notes; do not open a release PR

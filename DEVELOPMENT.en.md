@@ -76,11 +76,15 @@ Some deploy paths follow a branch, not a tag: one long-lived line branch avoids 
 
 ### How to release
 
-1. Develop on `main` (or feature branch → `main`).
-2. Open a release PR from `main` into `release/0.x`.
-3. In the same PR run the bump (project skill `.cursor/skills/bump-release`, or `php scripts/bump-version.php <X.Y.Z|patch|minor|major>`): updates `VERSION`, IT/EN changelogs, `APP_VERSION` in `.env.example` / Docker Compose / Dockerfile default, and `README.md`. Do not update a tracked `.env` file.
-4. After merge onto `release/0.x`, create and push tag `vX.Y.Z` on that commit. The GitHub Release workflow generates notes; CI publishes the GHCR image with SemVer tags and `latest-stable` (image `APP_VERSION` = SemVer).
-5. Production deploys pointed at `release/0.x` take that branch HEAD (same commit as the tag).
+Releases are cut **locally** on the release line. PRs are for advancements into `main`, not for cutting a version.
+
+1. Develop on `main` (or feature branch → `main` via PR). Keep `[Unreleased]` current in both changelogs.
+2. When ready: bring what should ship onto `release/0.x` (merge/ff from `main`) and check out `release/0.x`.
+3. Run the `.cursor/skills/bump-release` skill (or the equivalent steps by hand). The skill:
+   - runs `php scripts/bump-version.php <X.Y.Z|patch|minor|major>` (`VERSION`, IT/EN changelogs, `README.md`; the app reads the version from the `VERSION` file);
+   - commits the bump, creates tag `vX.Y.Z`, pushes the release branch and tag (GitHub Release + GHCR SemVer / `latest-stable` image);
+   - cherry-picks only the bump commit onto `main`, pushes `main`, and leaves the checkout on `main`.
+4. Production deploys pointed at `release/0.x` take that branch HEAD (same commit as the tag).
 
 Production hotfixes: branch from `release/0.x` → merge into `release/0.x` (patch) and backport to `main`.
 

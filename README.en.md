@@ -166,6 +166,12 @@ Do not publish fiscal documents, customer data, backups, production logs, keys, 
 
 ---
 
+## Contributors
+
+- [davide691](https://github.com/davide691)
+
+---
+
 ## License
 
 [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE.md)

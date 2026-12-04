@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- In platform-managed backup mode: separate download of current documents and logos, in addition to the database backup download.
+- Contributors section in the README, with the first recognized contribution.
+- Pinned sidebar footer with Codebits branding (site link) and the current app version.
+
+### Changed
+
+- Runtime version (`config('app.version')`) is read from the `VERSION` file instead of `APP_VERSION`.
+
 ## [0.1.0] - 2026-12-04
 
 ### Changed

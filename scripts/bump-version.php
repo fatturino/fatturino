@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * Bump Fatturino release version across VERSION, changelogs, and Docker-related pins.
+ * Bump Fatturino release version across VERSION, changelogs, and README.
  *
  * Usage:
  *   php scripts/bump-version.php 0.1.0
@@ -38,21 +38,6 @@ $updates = [
     'VERSION' => $next."\n",
     'CHANGELOG.md' => bumpChangelog($root.'/CHANGELOG.md', $next, $today),
     'CHANGELOG.en.md' => bumpChangelog($root.'/CHANGELOG.en.md', $next, $today),
-    '.env.example' => replaceLineValue($root.'/.env.example', 'APP_VERSION', $next),
-    'Dockerfile' => preg_replace(
-        '/^ARG APP_VERSION="[^"]*"$/m',
-        'ARG APP_VERSION="'.$next.'"',
-        file_get_contents($root.'/Dockerfile') ?: fail('Cannot read Dockerfile'),
-        1,
-        $count,
-    ) ?? fail('Failed to update Dockerfile'),
-    'docker-compose.yml' => preg_replace(
-        '/APP_VERSION: \$\{APP_VERSION:-[^}]+\}/',
-        'APP_VERSION: ${APP_VERSION:-'.$next.'}',
-        file_get_contents($root.'/docker-compose.yml') ?: fail('Cannot read docker-compose.yml'),
-        1,
-        $composeCount,
-    ) ?? fail('Failed to update docker-compose.yml'),
     'README.md' => preg_replace(
         '/Versione corrente: \[`[^`]+`\]\(VERSION\)/',
         'Versione corrente: [`'.$next.'`](VERSION)',
@@ -62,12 +47,6 @@ $updates = [
     ) ?? fail('Failed to update README.md'),
 ];
 
-if (($count ?? 0) !== 1) {
-    fail('Dockerfile ARG APP_VERSION line not found exactly once');
-}
-if (($composeCount ?? 0) !== 1) {
-    fail('docker-compose.yml APP_VERSION default not found exactly once');
-}
 if (($readmeCount ?? 0) !== 1) {
     fail('README.md current-version line not found exactly once');
 }
@@ -144,21 +123,6 @@ function bumpChangelog(string $path, string $version, string $date): string
     $replacement = "## [Unreleased]\n\n## [{$version}] - {$date}\n\n".$body."\n\n";
 
     return substr($contents, 0, $match[0][1]).$replacement.substr($contents, $nextHeaderStart);
-}
-
-function replaceLineValue(string $path, string $key, string $value): string
-{
-    $contents = file_get_contents($path);
-    if ($contents === false) {
-        fail("Cannot read {$path}");
-    }
-
-    $updated = preg_replace('/^'.preg_quote($key, '/').'=.*$/m', $key.'='.$value, $contents, 1, $count);
-    if ($updated === null || $count !== 1) {
-        fail("{$key}= line not found exactly once in {$path}");
-    }
-
-    return $updated;
 }
 
 function fail(string $message): never
