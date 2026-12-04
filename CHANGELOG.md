@@ -10,24 +10,34 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-04
+
+Prima baseline pubblica del prodotto. Prima di questa versione non esisteva un versioning reale: tutto lo stato attuale è considerato già rilasciato qui.
+
 ### Aggiunto
 
-- Le autofatture TD17, TD18 e TD19 già inviate possono essere stornate creando una bozza collegata con importi negativi, senza invio automatico allo SDI.
-
-### Sicurezza
-
-- Sono stati limitati i test di connessione SMTP e S3 mediante le capability di ambiente esistenti.
-- È stata evitata la restituzione al browser di dettagli delle eccezioni dei provider durante errori email, solleciti, SMTP e S3.
-- Sono stati aggiunti audit delle dipendenze lockate all'integrazione continua.
+- Applicazione di fatturazione elettronica italiana: fatture di vendita, autofatture, note di credito, proforma, fatture di acquisto e sezionali configurabili.
+- Generazione, validazione locale e download degli XML Fattura Elettronica, con PDF di cortesia per i documenti supportati.
+- Invio e ricezione SDI tramite provider OpenAPI integrato.
+- Pagamenti su documenti attivi e passivi, con solleciti di pagamento avviati manualmente e validati dal server.
+- Anagrafiche clienti/fornitori, dati aziendali, aliquote, impostazioni di fatturazione e template email.
+- Catalogo ATECO 2025 con coefficienti di redditività per il regime forfettario.
+- Import contatti Fattura24 da CSV e import XML di fatture di vendita, acquisto e autofatture.
+- Storno delle autofatture TD17, TD18 e TD19 già inviate tramite bozza collegata a importi negativi, senza invio automatico allo SDI.
+- Server MCP con autenticazione OAuth (Laravel Passport) per integrazioni AI.
+- Dashboard operativa con andamento dell'anno fiscale e indicatori.
+- Backup pianificati su S3 e storage compatibili, con elenco e download degli archivi gestiti.
+- Avvio guidato per istanze self-hosted.
+- Modalità Cloud opt-in sullo stesso codice AGPL (tenancy, entitlement, avvisi di sistema), senza obbligo di control plane in self-host.
+- Linee guida open source per contribuzioni, condotta, sicurezza, issue e pull request.
 
 ### Modificato
 
-- Gli storni di autofatture TD17, TD18 e TD19 ora collegano separatamente numero/data e IdSdI della comunicazione errata; l'IdSdI ufficiale viene salvato dalle notifiche SDI e recuperato dai log storici quando disponibile.
-- L'installazione frontend è stata standardizzata su Bun e il lockfile npm è stato rimosso.
-- Sono state aggiunte linee guida open source per contribuzioni, condotta, sicurezza, issue e pull request.
+- Gli storni di autofatture TD17, TD18 e TD19 collegano separatamente numero/data e IdSdI della comunicazione errata; l'IdSdI ufficiale viene salvato dalle notifiche SDI e recuperato dai log storici quando disponibile.
+- Installazione frontend standardizzata su Bun; rimosso il lockfile npm.
 
-## [0.0.0]
+### Sicurezza
 
-### Aggiunto
-
-- Setup tags
+- Limitati i test di connessione SMTP e S3 mediante le capability di ambiente esistenti.
+- Evitata la restituzione al browser di dettagli delle eccezioni dei provider durante errori email, solleciti, SMTP e S3.
+- Aggiunti audit delle dipendenze lockate all'integrazione continua.
