@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-04
+
 ### Changed
 
 - In Cloud, when email/OpenAPI/backup are platform-managed, settings no longer show environment-variable or infrastructure notices; sender/templates, SDI status, and archive downloads remain available.
