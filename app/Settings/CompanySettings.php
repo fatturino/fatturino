@@ -50,6 +50,9 @@ class CompanySettings extends Settings
     // Fatturino does not handle conservazione, this flag tracks the user's acknowledgment.
     public bool $conservation_acknowledged;
 
+    // Calendar year for which company fiscal data was last confirmed at year rollover.
+    public int $fiscal_year_confirmed;
+
     /**
      * Define the settings group name
      */

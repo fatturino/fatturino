@@ -63,6 +63,7 @@ class CloudOnboardingSeeder extends Seeder
         $company->company_pec = (string) ($onboarding['company_pec'] ?? '');
         $company->company_sdi_code = (string) ($onboarding['company_sdi_code'] ?? '0000000');
         $company->rf19_self_invoices_enabled = false;
+        $company->fiscal_year_confirmed = (int) now()->year;
         $company->save();
 
         $invoice = app(InvoiceSettings::class);

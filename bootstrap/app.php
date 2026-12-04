@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnforceCloudEntitlement;
+use App\Http\Middleware\EnforceFiscalYearConfirmation;
 use App\Http\Middleware\RequireCapability;
 use App\Http\Middleware\ShareSystemNotices;
 use App\Http\Middleware\ValidateOpenApiWebhook;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'capability' => RequireCapability::class,
             'openapi.webhook' => ValidateOpenApiWebhook::class,
             'cloud.entitlement' => EnforceCloudEntitlement::class,
+            'fiscal.year' => EnforceFiscalYearConfirmation::class,
         ]);
 
         $middleware->api(prepend: [

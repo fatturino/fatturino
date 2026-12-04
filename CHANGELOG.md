@@ -12,6 +12,7 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ### Aggiunto
 
+- Alla prima apertura dell’anno di calendario nuovo, conferma obbligatoria dei dati fiscali (invariati oppure aggiornamento guidato di regime, azienda, ATECO e preferenze di emissione) prima di usare l’app.
 - Sezione Contributors nel README, con il primo contributo riconosciuto.
 
 ## [0.1.0] - 2026-12-04

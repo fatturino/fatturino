@@ -44,6 +44,7 @@ it('persists each setup step and completes the setup', function () {
     $this->assertDatabaseHas('users', ['email' => 'mario@example.test', 'is_admin' => true]);
     expect(app(CompanySettings::class)->company_fiscal_regime)->toBe('RF19')
         ->and(app(CompanySettings::class)->rf19_self_invoices_enabled)->toBeFalse()
+        ->and(app(CompanySettings::class)->fiscal_year_confirmed)->toBe(now()->year)
         ->and(app(InvoiceSettings::class)->withholding_tax_enabled)->toBeFalse()
         ->and(app(InvoiceSettings::class)->auto_stamp_duty)->toBeTrue();
     expect(session()->has('setup_step'))->toBeFalse()->and(session()->has('setup_data'))->toBeFalse();

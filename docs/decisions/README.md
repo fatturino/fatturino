@@ -18,5 +18,6 @@ This directory is the canonical, versioned location for Fatturino Architecture D
 | [2026-12-01](2026-12-01-mcp-contacts-and-self-invoice-read.md) | Accepted | MCP create contact + list/get self-invoices (no SDI)          |
 | [2026-03-04](2026-03-04-system-notices-bar.md) | Accepted | System notices bar: central announcements + billing warning |
 | [2026-12-04](2026-12-04-release-line-branch.md) | Accepted | Long-lived `release/0.x` for production; tags remain release identity |
+| [2026-12-04](2026-12-04-annual-fiscal-confirmation.md) | Accepted | Mandatory annual fiscal data confirmation; no FiscalYear entity |
 
 Do not edit or add decision records outside this directory. When a decision changes, create a new ADR that references the prior record and marks it superseded; do not rewrite historical rationale.

@@ -132,6 +132,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
             $companySettings->{$field} = $this->{$field};
         }
         $companySettings->rf19_self_invoices_enabled = false;
+        $companySettings->fiscal_year_confirmed = (int) now()->year;
         $companySettings->save();
         $invoiceSettings->withholding_tax_enabled = $this->withholding_tax_enabled;
         $invoiceSettings->auto_stamp_duty = $this->auto_stamp_duty;

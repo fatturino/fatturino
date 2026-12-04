@@ -102,6 +102,7 @@ it('seeds the admin user and company settings from tenant onboarding data', func
             ->and((bool) User::query()->where('email', 'mario@example.test')->value('is_admin'))->toBeTrue()
             ->and(app(CompanySettings::class)->company_name)->toBe('Rossi SRL')
             ->and(app(CompanySettings::class)->company_fiscal_regime)->toBe('RF19')
+            ->and(app(CompanySettings::class)->fiscal_year_confirmed)->toBe(now()->year)
             ->and(app(InvoiceSettings::class)->auto_stamp_duty)->toBeTrue();
     } finally {
         tenancy()->end();

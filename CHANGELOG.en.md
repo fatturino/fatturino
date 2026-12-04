@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- On first open of a new calendar year, mandatory confirmation of fiscal data (unchanged, or a short guided update of regime, company, ATECO, and issuing preferences) before using the app.
 - Contributors section in the README, with the first recognized contribution.
 
 ## [0.1.0] - 2026-12-04
