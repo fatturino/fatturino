@@ -10,6 +10,8 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
 ### Aggiunto
 
 - In backup gestito dalla piattaforma: download separato dei documenti e loghi attuali, oltre allo scarico del backup database.

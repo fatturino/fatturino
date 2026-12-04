@@ -136,7 +136,7 @@ Consulta la [guida Docker completa](docker/README.md) prima di esporre l'istanza
 
 ## Versioning e documentazione
 
-- Versione corrente: [`0.1.0`](VERSION)
+- Versione corrente: [`0.1.1`](VERSION)
 - Strategia release: Semantic Versioning
 - Workflow di sviluppo e release: [DEVELOPMENT.md](DEVELOPMENT.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
