@@ -8,4 +8,8 @@ Before changing Cloud/tenancy/self-hosted boundaries, read:
 
 - [docs/agent-memory/cloud-boundary-discipline.md](docs/agent-memory/cloud-boundary-discipline.md) — Cloud gates stay at edges; fiscal domain stays Cloud-agnostic; PR review smell and test safety net
 
+On `main` (dev), keep `[Unreleased]` current in both changelogs when shipping meaningful changes:
+
+- [docs/agent-memory/release-changelog-discipline.md](docs/agent-memory/release-changelog-discipline.md) — Unreleased on main; bump only moves notes at release
+
 Index: [docs/agent-memory/README.md](docs/agent-memory/README.md). ADRs: [docs/decisions/README.md](docs/decisions/README.md).
