@@ -50,6 +50,11 @@ new #[Layout('layouts::app')] class extends Component {
         $this->refreshWebhookCallbackUrl();
     }
 
+    public function hideManagedInfraNotice(): bool
+    {
+        return (bool) config('cloud.enabled') && $this->managedByEnv;
+    }
+
     public function updatedWebhookUrl(): void
     {
         $this->refreshWebhookCallbackUrl();
@@ -167,8 +172,13 @@ new #[Layout('layouts::app')] class extends Component {
             </div>
         </x-slot:heading>
 
-        @if($managedByEnv || $demoMode)
-            <p class="text-sm text-content-muted">{{ $demoMode ? 'Modalità demo: servizio sempre attivo.' : 'Configurazione gestita dalle variabili d’ambiente.' }}</p>
+        @if($demoMode)
+            <p class="text-sm text-content-muted">Modalità demo: servizio sempre attivo.</p>
+        @elseif($managedByEnv)
+            @unless($this->hideManagedInfraNotice())
+                <p class="text-sm font-semibold text-content">{{ __('app.settings.sdi.openapi_managed_by_env_title') }}</p>
+                <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.sdi.openapi_managed_by_env_description') }}</p>
+            @endunless
         @else
             <div class="grid gap-4 md:grid-cols-2">
                 <div>

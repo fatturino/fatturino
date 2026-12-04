@@ -111,7 +111,12 @@ new #[Layout('layouts::app')] class extends Component {
 
     public function smtpManagedByEnv(): bool
     {
-        return config('email.managed_by_env', false);
+        return (bool) config('email.managed_by_env', false);
+    }
+
+    public function hideManagedInfraNotice(): bool
+    {
+        return (bool) config('cloud.enabled') && $this->smtpManagedByEnv();
     }
 
     private function secretFields(): array
@@ -141,28 +146,31 @@ new #[Layout('layouts::app')] class extends Component {
     @enderror
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <x-settings.panel title="Provider invio email">
-            @if($this->smtpManagedByEnv())
-                <p class="text-sm text-content-muted">Configurato tramite variabili d'ambiente.</p>
-            @else
-                <div class="space-y-4">
-                    <x-select label="Provider" wire:model.live="mail_provider" :options="['smtp' => 'SMTP', 'scaleway_tem' => 'Scaleway TEM']" />
-                    @if($mail_provider === 'scaleway_tem')
-                        <x-settings.input wire:model="scaleway_tem_region" label="Regione"/>
-                        <x-settings.input wire:model="scaleway_tem_project_id" label="Project ID"/>
-                        <x-settings.input wire:model="scaleway_tem_secret_key" type="password" label="Secret key" placeholder="Lascia vuoto per mantenere quella attuale"/>
-                    @else
-                        <x-settings.input wire:model="smtp_host" label="Host"/>
-                        <div class="grid grid-cols-2 gap-4">
-                            <x-settings.input wire:model="smtp_port" label="Porta"/>
-                            <x-select label="Crittografia" wire:model="smtp_encryption" :options="['' => 'Nessuna', 'tls' => 'TLS', 'ssl' => 'SSL']" />
-                        </div>
-                        <x-settings.input wire:model="smtp_username" label="Username"/>
-                        <x-settings.input wire:model="smtp_password" type="password" label="Password" placeholder="Lascia vuoto per mantenere quella attuale"/>
-                    @endif
-                </div>
-            @endif
-        </x-settings.panel>
+        @unless($this->hideManagedInfraNotice())
+            <x-settings.panel title="Provider invio email">
+                @if($this->smtpManagedByEnv())
+                    <p class="text-sm font-semibold text-content">{{ __('app.settings.email.smtp_managed_by_env_title') }}</p>
+                    <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.email.smtp_managed_by_env_description') }}</p>
+                @else
+                    <div class="space-y-4">
+                        <x-select label="Provider" wire:model.live="mail_provider" :options="['smtp' => 'SMTP', 'scaleway_tem' => 'Scaleway TEM']" />
+                        @if($mail_provider === 'scaleway_tem')
+                            <x-settings.input wire:model="scaleway_tem_region" label="Regione"/>
+                            <x-settings.input wire:model="scaleway_tem_project_id" label="Project ID"/>
+                            <x-settings.input wire:model="scaleway_tem_secret_key" type="password" label="Secret key" placeholder="Lascia vuoto per mantenere quella attuale"/>
+                        @else
+                            <x-settings.input wire:model="smtp_host" label="Host"/>
+                            <div class="grid grid-cols-2 gap-4">
+                                <x-settings.input wire:model="smtp_port" label="Porta"/>
+                                <x-select label="Crittografia" wire:model="smtp_encryption" :options="['' => 'Nessuna', 'tls' => 'TLS', 'ssl' => 'SSL']" />
+                            </div>
+                            <x-settings.input wire:model="smtp_username" label="Username"/>
+                            <x-settings.input wire:model="smtp_password" type="password" label="Password" placeholder="Lascia vuoto per mantenere quella attuale"/>
+                        @endif
+                    </div>
+                @endif
+            </x-settings.panel>
+        @endunless
 
         <x-settings.panel title="Mittente">
             <div class="space-y-4">

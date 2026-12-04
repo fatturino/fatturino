@@ -92,6 +92,11 @@ new #[Layout('layouts::app')] class extends Component {
         return (bool) config('backup.managed_by_env');
     }
 
+    public function hideManagedInfraNotice(): bool
+    {
+        return (bool) config('cloud.enabled') && $this->managedByEnv();
+    }
+
     private function loadArchives(BackupArchiveService $backups): void
     {
         try {
@@ -118,65 +123,67 @@ new #[Layout('layouts::app')] class extends Component {
 </x-slot:header>
 
 <section class="max-w-2xl space-y-6">
-    <x-settings.panel :title="__('app.settings.services.backup.title')">
-        @if(session('success'))
-            <x-alert variant="success" class="mb-4">{{ session('success') }}</x-alert>
-        @endif
-        @error('s3')
-            <x-alert variant="danger" class="mb-4">{{ $message }}</x-alert>
-        @enderror
+    @unless($this->hideManagedInfraNotice())
+        <x-settings.panel :title="__('app.settings.services.backup.title')">
+            @if(session('success'))
+                <x-alert variant="success" class="mb-4">{{ session('success') }}</x-alert>
+            @endif
+            @error('s3')
+                <x-alert variant="danger" class="mb-4">{{ $message }}</x-alert>
+            @enderror
 
-        @if($this->managedByEnv())
-            <p class="text-sm font-semibold text-content">{{ __('app.settings.services.backup.managed_by_env_title') }}</p>
-            <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.services.backup.managed_by_env_description') }}</p>
-        @else
-            <form wire:submit="save" class="space-y-4">
-                <label class="flex gap-2 text-sm text-content">
-                    <input wire:model.live="enabled" type="checkbox" class="size-4 rounded border-border text-primary focus:ring-primary/20">
-                    {{ __('app.settings.services.backup.enabled') }}
-                </label>
+            @if($this->managedByEnv())
+                <p class="text-sm font-semibold text-content">{{ __('app.settings.services.backup.managed_by_env_title') }}</p>
+                <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.services.backup.managed_by_env_description') }}</p>
+            @else
+                <form wire:submit="save" class="space-y-4">
+                    <label class="flex gap-2 text-sm text-content">
+                        <input wire:model.live="enabled" type="checkbox" class="size-4 rounded border-border text-primary focus:ring-primary/20">
+                        {{ __('app.settings.services.backup.enabled') }}
+                    </label>
 
-                @if($enabled)
-                    <div class="grid grid-cols-2 gap-4">
-                        <x-select
-                            :label="__('app.settings.services.backup.frequency')"
-                            wire:model.live="frequency"
-                            :options="[
-                                'daily' => __('app.settings.services.backup.frequency_daily'),
-                                'weekly' => __('app.settings.services.backup.frequency_weekly'),
-                                'monthly' => __('app.settings.services.backup.frequency_monthly'),
-                            ]"
-                        />
-                        <x-settings.input wire:model="time" type="time" :label="__('app.settings.services.backup.time')"/>
-                    </div>
-                    @if($frequency === 'weekly')
-                        <x-settings.input wire:model="day_of_week" type="number" :label="__('app.settings.services.backup.day_of_week')"/>
-                    @elseif($frequency === 'monthly')
-                        <x-settings.input wire:model="day_of_month" type="number" :label="__('app.settings.services.backup.day_of_month')"/>
-                    @endif
-                    <div class="border-t border-border pt-4">
-                        <p class="text-xs font-bold uppercase text-content-muted">{{ __('app.settings.services.backup.s3_section') }}</p>
-                        <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                            <x-settings.input wire:model="aws_access_key_id" :label="__('app.settings.services.backup.aws_access_key_id').' *'"/>
-                            <x-settings.input wire:model="aws_secret_access_key" type="password" :label="__('app.settings.services.backup.aws_secret_access_key')" :placeholder="__('app.settings.services.backup.aws_secret_keep')"/>
-                            <x-settings.input wire:model="aws_default_region" :label="__('app.settings.services.backup.aws_default_region').' *'"/>
-                            <x-settings.input wire:model="aws_bucket" :label="__('app.settings.services.backup.aws_bucket').' *'"/>
+                    @if($enabled)
+                        <div class="grid grid-cols-2 gap-4">
+                            <x-select
+                                :label="__('app.settings.services.backup.frequency')"
+                                wire:model.live="frequency"
+                                :options="[
+                                    'daily' => __('app.settings.services.backup.frequency_daily'),
+                                    'weekly' => __('app.settings.services.backup.frequency_weekly'),
+                                    'monthly' => __('app.settings.services.backup.frequency_monthly'),
+                                ]"
+                            />
+                            <x-settings.input wire:model="time" type="time" :label="__('app.settings.services.backup.time')"/>
                         </div>
-                        <x-settings.input wire:model="aws_endpoint" class="mt-4" :label="__('app.settings.services.backup.aws_endpoint')"/>
-                        <label class="mt-4 flex gap-2 text-sm text-content">
-                            <input wire:model="aws_use_path_style_endpoint" type="checkbox" class="size-4 rounded border-border text-primary focus:ring-primary/20">
-                            {{ __('app.settings.services.backup.aws_use_path_style_endpoint') }}
-                        </label>
-                        <x-button :label="__('app.settings.services.backup.test_connection')" wire:click="testConnection" variant="secondary" size="cta" class="mt-4" spinner="testConnection" />
-                    </div>
-                @endif
+                        @if($frequency === 'weekly')
+                            <x-settings.input wire:model="day_of_week" type="number" :label="__('app.settings.services.backup.day_of_week')"/>
+                        @elseif($frequency === 'monthly')
+                            <x-settings.input wire:model="day_of_month" type="number" :label="__('app.settings.services.backup.day_of_month')"/>
+                        @endif
+                        <div class="border-t border-border pt-4">
+                            <p class="text-xs font-bold uppercase text-content-muted">{{ __('app.settings.services.backup.s3_section') }}</p>
+                            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                <x-settings.input wire:model="aws_access_key_id" :label="__('app.settings.services.backup.aws_access_key_id').' *'"/>
+                                <x-settings.input wire:model="aws_secret_access_key" type="password" :label="__('app.settings.services.backup.aws_secret_access_key')" :placeholder="__('app.settings.services.backup.aws_secret_keep')"/>
+                                <x-settings.input wire:model="aws_default_region" :label="__('app.settings.services.backup.aws_default_region').' *'"/>
+                                <x-settings.input wire:model="aws_bucket" :label="__('app.settings.services.backup.aws_bucket').' *'"/>
+                            </div>
+                            <x-settings.input wire:model="aws_endpoint" class="mt-4" :label="__('app.settings.services.backup.aws_endpoint')"/>
+                            <label class="mt-4 flex gap-2 text-sm text-content">
+                                <input wire:model="aws_use_path_style_endpoint" type="checkbox" class="size-4 rounded border-border text-primary focus:ring-primary/20">
+                                {{ __('app.settings.services.backup.aws_use_path_style_endpoint') }}
+                            </label>
+                            <x-button :label="__('app.settings.services.backup.test_connection')" wire:click="testConnection" variant="secondary" size="cta" class="mt-4" spinner="testConnection" />
+                        </div>
+                    @endif
 
-                @if(app(EnvironmentCapabilities::class)->can('manage-backup-settings'))
-                    <x-button type="submit" :label="__('app.settings.services.backup.save')" size="cta" spinner="save" />
-                @endif
-            </form>
-        @endif
-    </x-settings.panel>
+                    @if(app(EnvironmentCapabilities::class)->can('manage-backup-settings'))
+                        <x-button type="submit" :label="__('app.settings.services.backup.save')" size="cta" spinner="save" />
+                    @endif
+                </form>
+            @endif
+        </x-settings.panel>
+    @endunless
 
     @if($this->managedByEnv())
         <x-settings.panel flush>

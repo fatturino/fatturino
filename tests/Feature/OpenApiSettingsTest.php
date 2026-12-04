@@ -153,6 +153,8 @@ it('keeps environment-managed settings immutable from the Livewire payload', fun
         ->assertSet('apiToken', '')
         ->assertSet('sandbox', true)
         ->assertSet('companySdiCode', 'ENVSDI1')
+        ->assertSee(__('app.settings.sdi.openapi_managed_by_env_title'))
+        ->assertDontSee('variabili d')
         ->set('apiToken', 'request-token')
         ->set('sandbox', false)
         ->call('save')
@@ -162,6 +164,22 @@ it('keeps environment-managed settings immutable from the Livewire payload', fun
     expect($fresh->api_token)->toBe('database-token')
         ->and($fresh->sandbox)->toBeFalse()
         ->and($fresh->company_sdi_code)->toBe('AAAAAAA');
+});
+
+it('hides the managed OpenAPI notice in Cloud', function () {
+    config()->set('cloud.enabled', true);
+    config()->set('fe-openapi.managed_by_env', true);
+    config()->set('fe-openapi.api_token', 'env-token-123');
+    config()->set('fe-openapi.sandbox', true);
+    config()->set('fe-openapi.company_sdi_code', 'ENVSDI1');
+    app()->forgetInstance(OpenApiSettings::class);
+
+    Livewire::test('pages::settings.openapi')
+        ->assertOk()
+        ->assertDontSee(__('app.settings.sdi.openapi_managed_by_env_title'))
+        ->assertDontSee(__('app.settings.sdi.openapi_managed_by_env_description'))
+        ->assertDontSee('variabili d')
+        ->assertSee('Servizio OpenAPI');
 });
 
 it('acknowledges conservation without requiring a full page reload', function () {

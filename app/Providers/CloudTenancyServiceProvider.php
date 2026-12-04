@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Cloud\HandleUnknownTenantDomain;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -35,6 +36,8 @@ class CloudTenancyServiceProvider extends ServiceProvider
 
         Event::listen(Events\TenancyInitialized::class, Listeners\BootstrapTenancy::class);
         Event::listen(Events\TenancyEnded::class, Listeners\RevertToCentralContext::class);
+
+        InitializeTenancyByDomain::$onFail = $this->app->make(HandleUnknownTenantDomain::class);
 
         app(Router::class)->prependMiddlewareToGroup('web', InitializeTenancyByDomain::class);
         app(Router::class)->prependMiddlewareToGroup('api', InitializeTenancyByDomain::class);
