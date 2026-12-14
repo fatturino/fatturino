@@ -29,7 +29,6 @@ new #[Layout('layouts::app')] class extends Component {
     public function mount(?DailyReceipt $dailyReceipt = null): void
     {
         $this->regime = $this->currentCompanyRegime()->value;
-
         if ($dailyReceipt?->exists) {
             $this->receiptId = $dailyReceipt->id;
             $this->publicId = $dailyReceipt->public_id;
@@ -60,10 +59,8 @@ new #[Layout('layouts::app')] class extends Component {
         if ($this->receiptId !== null) {
             return;
         }
-
         unset($this->rows[$index]);
         $this->rows = array_values($this->rows);
-
         if ($this->rows === []) {
             $this->addRow();
         }
@@ -87,7 +84,6 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(DailyReceiptWriter $writer): mixed
     {
         $validated = $this->validate($this->rules());
-
         try {
             if ($this->receiptId !== null) {
                 $row = $validated['rows'][0];
@@ -104,7 +100,6 @@ new #[Layout('layouts::app')] class extends Component {
                 if (! $this->isRf19()) {
                     $payload['vat_rate'] = $row['vat_rate'];
                 }
-
                 $writer->save(DailyReceipt::query()->findOrFail($this->receiptId), $payload);
             } else {
                 $batch = array_map(function (array $row) {
@@ -121,15 +116,13 @@ new #[Layout('layouts::app')] class extends Component {
 
                     return $payload;
                 }, $validated['rows']);
-
                 $writer->createMany($batch, $validated['status'], $this->regime);
             }
-        } catch (\InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages([
                 'rows' => $exception->getMessage(),
             ]);
         }
-
         session()->flash('success', __('app.receipts.saved'));
 
         return $this->redirectRoute('receipts.index', navigate: true);
@@ -169,7 +162,6 @@ new #[Layout('layouts::app')] class extends Component {
             'rows.*.transaction_number' => ['nullable', 'string', 'max:255'],
             'rows.*.notes' => ['nullable', 'string', 'max:5000'],
         ];
-
         if (! $this->isRf19()) {
             $rules['rows.*.vat_rate'] = ['required', Rule::in([
                 VatRate::R22->value,
@@ -178,7 +170,6 @@ new #[Layout('layouts::app')] class extends Component {
                 VatRate::R4->value,
             ])];
         }
-
         if ($this->isEditing()) {
             $rules['rows'] = ['required', 'array', 'size:1'];
         }

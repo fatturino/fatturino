@@ -27,11 +27,9 @@ new #[Layout('layouts::app')] class extends Component {
     public function mount(): void
     {
         $this->fiscalYear = (int) session('fiscal_year', now()->year);
-
         if ($this->dateFrom === '') {
             $this->dateFrom = now()->startOfMonth()->toDateString();
         }
-
         if ($this->dateTo === '') {
             $this->dateTo = now()->toDateString();
         }
@@ -57,7 +55,6 @@ new #[Layout('layouts::app')] class extends Component {
         if ($receipt->status === DailyReceiptStatus::Confirmed) {
             return;
         }
-
         $receipt->forceFill(['status' => DailyReceiptStatus::Confirmed])->save();
         session()->flash('success', __('app.receipts.confirmed'));
     }
@@ -88,13 +85,11 @@ new #[Layout('layouts::app')] class extends Component {
     {
         $regime = FiscalRegime::tryFrom(app(CompanySettings::class)->company_fiscal_regime)
             ?? FiscalRegime::RF01;
-
         $receipts = $this->query()
             ->orderByDesc('date')
             ->orderByDesc('progressive_number')
             ->orderByDesc('id')
             ->paginate(15);
-
         $periodTotal = (int) $this->query()->sum('gross_cents');
 
         return view('pages::receipts.index', [
