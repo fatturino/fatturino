@@ -51,7 +51,6 @@ new #[Layout('layouts::app')] class extends Component {
         if ($day->status === DailyReceiptStatus::Confirmed) {
             return;
         }
-
         $day->forceFill(['status' => DailyReceiptStatus::Confirmed])->save();
         session()->flash('success', __('app.receipts.confirmed'));
     }
@@ -80,13 +79,11 @@ new #[Layout('layouts::app')] class extends Component {
     {
         $regime = FiscalRegime::tryFrom(app(CompanySettings::class)->company_fiscal_regime)
             ?? FiscalRegime::RF01;
-
         $days = $this->query()
             ->with('lines')
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->paginate(15);
-
         $periodTotal = (int) $this->query()->sum('total_cents');
 
         return view('pages::receipts.index', [

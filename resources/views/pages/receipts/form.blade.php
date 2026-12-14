@@ -76,7 +76,6 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(DailyReceiptWriter $writer): mixed
     {
         $validated = $this->validate($this->rules());
-
         try {
             $payload = [
                 'public_id' => $this->publicId,
@@ -96,19 +95,17 @@ new #[Layout('layouts::app')] class extends Component {
                     return $row;
                 }, $validated['lines']),
             ];
-
             $day = $this->dayId
                 ? DailyReceipt::query()->findOrFail($this->dayId)
                 : null;
             $writer->save($day, $payload);
-        } catch (\InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages([
                 'date' => $exception->getMessage() === 'A daily receipt closure already exists for this date.'
                     ? __('app.receipts.date_taken')
                     : $exception->getMessage(),
             ]);
         }
-
         session()->flash('success', __('app.receipts.saved'));
 
         return $this->redirectRoute('receipts.index', navigate: true);
@@ -146,7 +143,6 @@ new #[Layout('layouts::app')] class extends Component {
             'lines.*.description' => ['nullable', 'string', 'max:255'],
             'lines.*.gross_euros' => ['required', 'string', 'max:20'],
         ];
-
         if (! $this->isRf19()) {
             $rules['lines.*.vat_rate'] = ['required', Rule::in([
                 VatRate::R22->value,
