@@ -90,7 +90,7 @@ return [
         'disclaimer_title' => 'Local register (not telematic)',
         'disclaimer_lead' => 'Not connected to the Revenue Agency.',
         'disclaimer_body' => 'Local register: enter sales (Fatturino calculates taxable amount and VAT). It does not replace a telematic cash register. Use it for the CSV to your accountant.',
-        'export_help' => 'The CSV exports the sales filtered below (semicolon, Excel-friendly).',
+        'export_help' => 'The CSV exports the sales filtered below (semicolon separator, dot decimals).',
         'export_csv' => 'Export CSV',
         'filter_from' => 'From',
         'filter_to' => 'To',

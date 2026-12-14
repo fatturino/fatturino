@@ -191,19 +191,20 @@ it('exports one Excel row per sale with the detail columns', function () {
 
     $export = $exporter->export('2026-12-01', '2026-12-31', status: 'confirmed');
     expect($export['filename'])->toBe('daily-receipts-2026-12-01_2026-12-31.csv')
-        ->and($export['content'])->toStartWith("\xEF\xBB\xBF".'sep=;'."\n")
-        ->and($export['content'])->toContain('"data";"numero_progressivo";"descrizione";"imponibile";"aliquota";"importo_iva";"totale";"numero_transazione";"note"')
+        ->and($export['content'])->toStartWith("\xEF\xBB\xBF")
+        ->and($export['content'])->not->toContain('sep=')
+        ->and($export['content'])->toContain('data;numero_progressivo;descrizione;imponibile;aliquota;importo_iva;totale;numero_transazione;note')
         ->and($export['content'])->toContain(sprintf(
-            '"2026-12-06";"%d";"Licenza mensile";"%s";"R22";"%s";"122,00";"A-1";"nota"',
+            '2026-12-06;%d;"Licenza mensile";%s;R22;%s;122.00;A-1;nota',
             $first->progressive_number,
-            number_format($split['taxable_cents'] / 100, 2, ',', ''),
-            number_format($split['vat_cents'] / 100, 2, ',', ''),
+            number_format($split['taxable_cents'] / 100, 2, '.', ''),
+            number_format($split['vat_cents'] / 100, 2, '.', ''),
         ))
-        ->and($export['content'])->toContain('"2026-12-07";"2";"Abbonamento";"";"";"";"250,00";"B-1";""')
+        ->and($export['content'])->toContain('2026-12-07;2;Abbonamento;;;;250.00;B-1;')
         ->and($export['content'])->not->toContain('2026-12-08');
 
     $allStatuses = $exporter->export('2026-12-01', '2026-12-31');
-    expect($allStatuses['content'])->toContain('"2026-12-08";"99"');
+    expect($allStatuses['content'])->toContain('2026-12-08;99');
 });
 
 it('downloads the CSV export for authenticated users', function () {

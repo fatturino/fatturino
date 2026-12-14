@@ -90,7 +90,7 @@ return [
         'disclaimer_title' => 'Registro locale (non telematico)',
         'disclaimer_lead' => 'Non collegato all’AdE.',
         'disclaimer_body' => 'Registro locale: inserisci le vendite (Fatturino calcola imponibile e IVA). Non sostituisce il registratore telematico. Serve per il CSV al commercialista.',
-        'export_help' => 'Il CSV esporta le vendite filtrate qui sotto (punto e virgola, Excel).',
+        'export_help' => 'Il CSV esporta le vendite filtrate qui sotto (separatore ;, decimali con punto).',
         'export_csv' => 'Esporta CSV',
         'filter_from' => 'Dal',
         'filter_to' => 'Al',
