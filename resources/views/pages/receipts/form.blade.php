@@ -11,58 +11,69 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 new #[Layout('layouts::app')] class extends Component {
-    public ?int $dayId = null;
+    public ?int $receiptId = null;
 
     public ?string $publicId = null;
 
-    public string $date = '';
+    public ?int $progressiveNumber = null;
+
+    public ?int $progressiveYear = null;
 
     public string $status = 'confirmed';
 
-    public string $notes = '';
-
     public string $regime = 'RF01';
 
-    /** @var list<array{description: string, gross_euros: string, vat_rate: string}> */
-    public array $lines = [];
+    /** @var list<array{date: string, description: string, gross_euros: string, vat_rate: string, transaction_number: string, notes: string}> */
+    public array $rows = [];
 
     public function mount(?DailyReceipt $dailyReceipt = null): void
     {
+        $this->regime = $this->currentCompanyRegime()->value;
+
         if ($dailyReceipt?->exists) {
-            $this->dayId = $dailyReceipt->id;
+            $this->receiptId = $dailyReceipt->id;
             $this->publicId = $dailyReceipt->public_id;
-            $this->date = $dailyReceipt->date->format('Y-m-d');
+            $this->progressiveNumber = $dailyReceipt->progressive_number;
+            $this->progressiveYear = $dailyReceipt->progressive_year;
             $this->status = $dailyReceipt->status->value;
-            $this->notes = (string) ($dailyReceipt->notes ?? '');
             $this->regime = $dailyReceipt->regime_at_save->value;
-            $this->lines = $dailyReceipt->lines->map(fn ($line) => [
-                'description' => (string) ($line->description ?? ''),
-                'gross_euros' => number_format(((int) $line->gross_cents) / 100, 2, ',', ''),
-                'vat_rate' => $line->vat_rate?->value ?? VatRate::R22->value,
-            ])->all();
+            $this->rows = [[
+                'date' => $dailyReceipt->date->format('Y-m-d'),
+                'description' => (string) ($dailyReceipt->description ?? ''),
+                'gross_euros' => number_format(((int) $dailyReceipt->gross_cents) / 100, 2, ',', ''),
+                'vat_rate' => $dailyReceipt->vat_rate?->value ?? VatRate::R22->value,
+                'transaction_number' => (string) ($dailyReceipt->transaction_number ?? ''),
+                'notes' => (string) ($dailyReceipt->notes ?? ''),
+            ]];
         } else {
-            $this->date = now()->toDateString();
-            $this->regime = $this->currentCompanyRegime()->value;
-            $this->addLine();
+            $this->addRow();
         }
     }
 
-    public function addLine(): void
+    public function addRow(): void
     {
-        $this->lines[] = $this->emptyLine();
+        $this->rows[] = $this->emptyRow();
     }
 
-    public function removeLine(int $index): void
+    public function removeRow(int $index): void
     {
-        unset($this->lines[$index]);
-        $this->lines = array_values($this->lines);
+        if ($this->receiptId !== null) {
+            return;
+        }
+
+        unset($this->rows[$index]);
+        $this->rows = array_values($this->rows);
+
+        if ($this->rows === []) {
+            $this->addRow();
+        }
     }
 
     public function liveTotalCents(): int
     {
         $total = 0;
-        foreach ($this->lines as $line) {
-            $total += $this->eurosToCents($line['gross_euros'] ?? '0');
+        foreach ($this->rows as $row) {
+            $total += $this->eurosToCents($row['gross_euros'] ?? '0');
         }
 
         return $total;
@@ -76,36 +87,49 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(DailyReceiptWriter $writer): mixed
     {
         $validated = $this->validate($this->rules());
+
         try {
-            $payload = [
-                'public_id' => $this->publicId,
-                'date' => $validated['date'],
-                'status' => $validated['status'],
-                'regime' => $this->regime,
-                'notes' => $validated['notes'] ?: null,
-                'lines' => array_map(function (array $line) {
-                    $row = [
-                        'description' => $line['description'] ?: null,
-                        'gross_cents' => $this->eurosToCents($line['gross_euros'] ?? '0'),
+            if ($this->receiptId !== null) {
+                $row = $validated['rows'][0];
+                $payload = [
+                    'public_id' => $this->publicId,
+                    'date' => $row['date'],
+                    'status' => $validated['status'],
+                    'regime' => $this->regime,
+                    'description' => $row['description'] ?: null,
+                    'gross_cents' => $this->eurosToCents($row['gross_euros'] ?? '0'),
+                    'transaction_number' => $row['transaction_number'] ?: null,
+                    'notes' => $row['notes'] ?: null,
+                ];
+                if (! $this->isRf19()) {
+                    $payload['vat_rate'] = $row['vat_rate'];
+                }
+
+                $writer->save(DailyReceipt::query()->findOrFail($this->receiptId), $payload);
+            } else {
+                $batch = array_map(function (array $row) {
+                    $payload = [
+                        'date' => $row['date'],
+                        'description' => $row['description'] ?: null,
+                        'gross_cents' => $this->eurosToCents($row['gross_euros'] ?? '0'),
+                        'transaction_number' => $row['transaction_number'] ?: null,
+                        'notes' => $row['notes'] ?: null,
                     ];
                     if (! $this->isRf19()) {
-                        $row['vat_rate'] = $line['vat_rate'];
+                        $payload['vat_rate'] = $row['vat_rate'];
                     }
 
-                    return $row;
-                }, $validated['lines']),
-            ];
-            $day = $this->dayId
-                ? DailyReceipt::query()->findOrFail($this->dayId)
-                : null;
-            $writer->save($day, $payload);
-        } catch (InvalidArgumentException $exception) {
+                    return $payload;
+                }, $validated['rows']);
+
+                $writer->createMany($batch, $validated['status'], $this->regime);
+            }
+        } catch (\InvalidArgumentException $exception) {
             throw ValidationException::withMessages([
-                'date' => $exception->getMessage() === 'A daily receipt closure already exists for this date.'
-                    ? __('app.receipts.date_taken')
-                    : $exception->getMessage(),
+                'rows' => $exception->getMessage(),
             ]);
         }
+
         session()->flash('success', __('app.receipts.saved'));
 
         return $this->redirectRoute('receipts.index', navigate: true);
@@ -129,27 +153,34 @@ new #[Layout('layouts::app')] class extends Component {
         return $this->regime === FiscalRegime::RF19->value;
     }
 
+    public function isEditing(): bool
+    {
+        return $this->receiptId !== null;
+    }
+
     protected function rules(): array
     {
         $rules = [
-            'date' => [
-                'required',
-                'date',
-                Rule::unique('daily_receipts', 'date')->ignore($this->dayId),
-            ],
             'status' => ['required', 'in:draft,confirmed'],
-            'notes' => ['nullable', 'string', 'max:5000'],
-            'lines' => ['required', 'array', 'min:1'],
-            'lines.*.description' => ['nullable', 'string', 'max:255'],
-            'lines.*.gross_euros' => ['required', 'string', 'max:20'],
+            'rows' => ['required', 'array', 'min:1'],
+            'rows.*.date' => ['required', 'date'],
+            'rows.*.description' => ['nullable', 'string', 'max:255'],
+            'rows.*.gross_euros' => ['required', 'string', 'max:20'],
+            'rows.*.transaction_number' => ['nullable', 'string', 'max:255'],
+            'rows.*.notes' => ['nullable', 'string', 'max:5000'],
         ];
+
         if (! $this->isRf19()) {
-            $rules['lines.*.vat_rate'] = ['required', Rule::in([
+            $rules['rows.*.vat_rate'] = ['required', Rule::in([
                 VatRate::R22->value,
                 VatRate::R10->value,
                 VatRate::R5->value,
                 VatRate::R4->value,
             ])];
+        }
+
+        if ($this->isEditing()) {
+            $rules['rows'] = ['required', 'array', 'size:1'];
         }
 
         return $rules;
@@ -165,14 +196,17 @@ new #[Layout('layouts::app')] class extends Component {
     }
 
     /**
-     * @return array{description: string, gross_euros: string, vat_rate: string}
+     * @return array{date: string, description: string, gross_euros: string, vat_rate: string, transaction_number: string, notes: string}
      */
-    private function emptyLine(): array
+    private function emptyRow(): array
     {
         return [
+            'date' => now()->toDateString(),
             'description' => '',
             'gross_euros' => '',
             'vat_rate' => VatRate::R22->value,
+            'transaction_number' => '',
+            'notes' => '',
         ];
     }
 
@@ -193,7 +227,7 @@ new #[Layout('layouts::app')] class extends Component {
     <div>
         <p class="text-xs font-medium text-content-muted">{{ __('app.nav.tax') }}</p>
         <h1 class="text-lg font-semibold text-content">
-            {{ $dayId ? __('app.receipts.edit_title') : __('app.receipts.create_title') }}
+            {{ $this->isEditing() ? __('app.receipts.edit_title') : __('app.receipts.create_title') }}
         </h1>
     </div>
 </x-slot:header>
@@ -205,78 +239,105 @@ new #[Layout('layouts::app')] class extends Component {
         ->all();
 @endphp
 
-<section class="mx-auto max-w-3xl space-y-8">
+<section class="space-y-8">
     <x-alert variant="info" :title="__('app.receipts.disclaimer_lead')">
         {{ __('app.receipts.disclaimer_body') }}
     </x-alert>
 
     <form wire:submit="save" class="space-y-5 border border-border bg-white p-5 sm:p-6">
-        <div class="grid gap-4 sm:grid-cols-2">
-            <label class="block text-sm font-medium text-content">
-                {{ __('app.receipts.field_date') }}
-                <input type="date" wire:model="date" class="{{ $fieldClass }}" required>
-                @error('date') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-            </label>
-            <x-select
-                :label="__('app.receipts.field_status')"
-                wire:model="status"
-                :options="$statusOptions"
-            />
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div class="grid w-full gap-3 sm:max-w-xs">
+                <x-select
+                    :label="__('app.receipts.field_status')"
+                    wire:model="status"
+                    :options="$statusOptions"
+                />
+            </div>
+            <p class="text-xs text-content-muted sm:pb-2">
+                {{ __('app.receipts.regime_at_save', ['regime' => $regime]) }}
+                @if($this->isEditing() && $progressiveNumber)
+                    · {{ __('app.receipts.field_progressive') }}: {{ $progressiveNumber }}/{{ $progressiveYear }}
+                @else
+                    · {{ __('app.receipts.progressive_on_save') }}
+                @endif
+            </p>
         </div>
-
-        <p class="text-xs text-content-muted">
-            {{ __('app.receipts.regime_at_save', ['regime' => $regime]) }}
-        </p>
 
         <div class="space-y-3">
             <div class="flex items-center justify-between gap-3">
                 <p class="text-sm font-medium text-content">{{ __('app.receipts.sales_title') }}</p>
-                <x-button type="button" :label="__('app.receipts.add_sale')" wire:click="addLine" variant="secondary" size="sm" />
+                @if(! $this->isEditing())
+                    <x-button type="button" :label="__('app.receipts.add_sale')" wire:click="addRow" variant="secondary" size="sm" />
+                @endif
             </div>
 
-            @error('lines') <span class="block text-xs text-danger">{{ $message }}</span> @enderror
+            @error('rows') <span class="block text-xs text-danger">{{ $message }}</span> @enderror
 
-            @foreach($lines as $index => $line)
-                <div wire:key="sale-{{ $index }}" @class([
-                    'grid gap-3 rounded-lg border border-border p-3',
-                    'sm:grid-cols-3' => $this->isRf19(),
-                    'sm:grid-cols-4' => ! $this->isRf19(),
-                ])>
-                    <label class="block text-sm font-medium text-content sm:col-span-2">
-                        {{ __('app.receipts.field_description') }}
-                        <input type="text" wire:model="lines.{{ $index }}.description" class="{{ $fieldClass }}" placeholder="{{ __('app.receipts.description_placeholder') }}">
-                        @error('lines.'.$index.'.description') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-                    </label>
-                    <label class="block text-sm font-medium text-content">
-                        {{ __('app.receipts.field_gross') }}
-                        <input type="text" wire:model.live="lines.{{ $index }}.gross_euros" class="{{ $fieldClass }}" inputmode="decimal" placeholder="0,00">
-                        @error('lines.'.$index.'.gross_euros') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
-                    </label>
-                    @if(! $this->isRf19())
-                        <x-select
-                            :label="__('app.receipts.field_vat_rate')"
-                            wire:model="lines.{{ $index }}.vat_rate"
-                            :options="$this->retailVatRates()"
-                        />
-                    @endif
-                    @if(count($lines) > 1)
-                        <div class="sm:col-span-full">
-                            <x-button type="button" :label="__('app.receipts.remove_sale')" wire:click="removeLine({{ $index }})" variant="ghost" size="sm" />
-                        </div>
-                    @endif
-                </div>
-            @endforeach
+            <div class="overflow-x-auto border border-border">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="border-b border-border bg-surface-muted text-content-muted">
+                        <tr>
+                            <th scope="col" class="px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_date') }}</th>
+                            <th scope="col" class="min-w-48 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_description') }}</th>
+                            <th scope="col" class="px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_total') }}</th>
+                            @if(! $this->isRf19())
+                                <th scope="col" class="min-w-36 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_vat_rate') }}</th>
+                            @endif
+                            <th scope="col" class="min-w-40 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_transaction') }}</th>
+                            <th scope="col" class="min-w-40 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_notes') }}</th>
+                            @if(! $this->isEditing())
+                                <th scope="col" class="w-14 px-3 py-2 text-xs font-medium"><span class="sr-only">{{ __('app.receipts.col_actions') }}</span></th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        @foreach($rows as $index => $row)
+                            <tr wire:key="receipt-row-{{ $index }}">
+                                <td class="px-3 py-3 align-top">
+                                    <input type="date" wire:model="rows.{{ $index }}.date" class="{{ $fieldClass }} mt-0" required>
+                                    @error('rows.'.$index.'.date') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                                </td>
+                                <td class="px-3 py-3 align-top">
+                                    <input type="text" wire:model="rows.{{ $index }}.description" class="{{ $fieldClass }} mt-0" placeholder="{{ __('app.receipts.description_placeholder') }}">
+                                    @error('rows.'.$index.'.description') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                                </td>
+                                <td class="px-3 py-3 align-top">
+                                    <input type="text" wire:model.live="rows.{{ $index }}.gross_euros" class="{{ $fieldClass }} mt-0" inputmode="decimal" placeholder="0,00">
+                                    @error('rows.'.$index.'.gross_euros') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                                </td>
+                                @if(! $this->isRf19())
+                                    <td class="px-3 py-3 align-top">
+                                        <x-select
+                                            wire:model="rows.{{ $index }}.vat_rate"
+                                            :options="$this->retailVatRates()"
+                                        />
+                                        @error('rows.'.$index.'.vat_rate') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                                    </td>
+                                @endif
+                                <td class="px-3 py-3 align-top">
+                                    <input type="text" wire:model="rows.{{ $index }}.transaction_number" class="{{ $fieldClass }} mt-0" placeholder="{{ __('app.receipts.transaction_placeholder') }}">
+                                    @error('rows.'.$index.'.transaction_number') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                                </td>
+                                <td class="px-3 py-3 align-top">
+                                    <input type="text" wire:model="rows.{{ $index }}.notes" class="{{ $fieldClass }} mt-0">
+                                    @error('rows.'.$index.'.notes') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
+                                </td>
+                                @if(! $this->isEditing())
+                                    <td class="px-3 py-3 align-top text-right">
+                                        <x-button type="button" :label="__('app.receipts.remove_sale')" wire:click="removeRow({{ $index }})" variant="ghost" size="sm" />
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="flex items-center justify-between rounded-lg bg-surface-muted px-4 py-3">
             <span class="text-sm font-medium text-content">{{ __('app.receipts.field_total') }}</span>
             <span class="text-base font-semibold tabular-nums text-content">{{ $this->currency($this->liveTotalCents()) }}</span>
         </div>
-
-        <label class="block text-sm font-medium text-content">
-            {{ __('app.receipts.field_notes') }}
-            <textarea wire:model="notes" rows="3" class="{{ $fieldClass }}"></textarea>
-        </label>
 
         <div class="flex flex-wrap gap-3">
             <x-button type="submit" :label="__('app.common.save')" size="cta" spinner="save" />

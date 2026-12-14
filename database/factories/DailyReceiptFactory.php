@@ -6,7 +6,6 @@ use App\Enums\DailyReceiptStatus;
 use App\Enums\FiscalRegime;
 use App\Enums\VatRate;
 use App\Models\DailyReceipt;
-use App\Models\DailyReceiptLine;
 use App\Support\VatSplit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,11 +18,23 @@ class DailyReceiptFactory extends Factory
 
     public function definition(): array
     {
+        $date = now()->toDateString();
+        $year = (int) now()->format('Y');
+        $gross = 12200;
+        $split = VatSplit::fromGross($gross, VatRate::R22);
+
         return [
-            'date' => now()->toDateString(),
+            'date' => $date,
+            'progressive_year' => $year,
+            'progressive_number' => fake()->unique()->numberBetween(1, 1_000_000),
             'status' => DailyReceiptStatus::Confirmed,
             'regime_at_save' => FiscalRegime::RF01,
-            'total_cents' => 0,
+            'description' => 'Abbonamento',
+            'vat_rate' => VatRate::R22,
+            'taxable_cents' => $split['taxable_cents'],
+            'vat_cents' => $split['vat_cents'],
+            'gross_cents' => $gross,
+            'transaction_number' => null,
             'notes' => null,
         ];
     }
@@ -46,39 +57,10 @@ class DailyReceiptFactory extends Factory
     {
         return $this->state(fn () => [
             'regime_at_save' => FiscalRegime::RF19,
-            'total_cents' => $totalCents,
-        ])->afterCreating(function (DailyReceipt $day) use ($totalCents) {
-            if ($day->lines()->exists()) {
-                return;
-            }
-
-            DailyReceiptLine::factory()->create([
-                'daily_receipt_id' => $day->id,
-                'position' => 0,
-                'description' => null,
-                'vat_rate' => null,
-                'gross_cents' => $totalCents,
-                'taxable_cents' => $totalCents,
-                'vat_cents' => 0,
-            ]);
-            $day->recalculateTotalFromLines();
-        });
-    }
-
-    public function withVatLines(int $gross22 = 12200): static
-    {
-        return $this->afterCreating(function (DailyReceipt $day) use ($gross22) {
-            $rate = VatRate::R22;
-            $split = VatSplit::fromGross($gross22, $rate);
-            DailyReceiptLine::factory()->create([
-                'daily_receipt_id' => $day->id,
-                'position' => 0,
-                'vat_rate' => $rate,
-                'gross_cents' => $gross22,
-                'taxable_cents' => $split['taxable_cents'],
-                'vat_cents' => $split['vat_cents'],
-            ]);
-            $day->recalculateTotalFromLines();
-        });
+            'vat_rate' => null,
+            'taxable_cents' => $totalCents,
+            'vat_cents' => 0,
+            'gross_cents' => $totalCents,
+        ]);
     }
 }

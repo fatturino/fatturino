@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Local daily receipts register under Tax: per-sale rows (RF01 with automatic VAT split, RF19 amount only), calculated day total, aggregated CSV export for the accountant. Does not send anything to the Italian Revenue Agency.
+- Local receipts register under Tax (flat register): one row per sale with automatic Fatturino progressive number, SaaS transaction number, notes; full-width form; detail CSV for the accountant (date, progressive, description, taxable, rate, VAT, total, transaction, notes). RF01 with automatic VAT split, RF19 amount only. Does not send anything to the Italian Revenue Agency.
 
 ## [0.1.2] - 2026-12-04
 

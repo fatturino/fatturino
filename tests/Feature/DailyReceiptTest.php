@@ -28,72 +28,76 @@ it('renders the receipts index with the local disclaimer', function () {
         ->assertDontSee(__('app.receipts.disclaimer_title'), false);
 });
 
-it('creates an RF01 day from sale lines and splits VAT from gross', function () {
-    $day = app(DailyReceiptWriter::class)->save(null, [
+it('creates an RF01 sale and splits VAT from gross with a progressive number', function () {
+    $sale = app(DailyReceiptWriter::class)->save(null, [
         'date' => '2026-12-01',
         'status' => 'confirmed',
         'regime' => 'RF01',
-        'notes' => 'Chiusura cassa',
-        'lines' => [
-            [
-                'description' => 'Caffè',
-                'vat_rate' => VatRate::R22->value,
-                'gross_cents' => 12200,
-            ],
-            [
-                'description' => 'Pane',
-                'vat_rate' => VatRate::R10->value,
-                'gross_cents' => 5500,
-            ],
-        ],
+        'description' => 'Licenza mensile',
+        'vat_rate' => VatRate::R22->value,
+        'gross_cents' => 12200,
+        'transaction_number' => 'stripe_1',
+        'notes' => 'SaaS A',
     ]);
 
-    expect($day->status)->toBe(DailyReceiptStatus::Confirmed)
-        ->and($day->regime_at_save)->toBe(FiscalRegime::RF01)
-        ->and($day->total_cents)->toBe(17700)
-        ->and($day->lines)->toHaveCount(2)
-        ->and($day->lines[0]->taxable_cents)->toBe(10000)
-        ->and($day->lines[0]->vat_cents)->toBe(2200)
-        ->and($day->lines[1]->gross_cents)->toBe(5500);
+    expect($sale->status)->toBe(DailyReceiptStatus::Confirmed)
+        ->and($sale->regime_at_save)->toBe(FiscalRegime::RF01)
+        ->and($sale->progressive_year)->toBe(2026)
+        ->and($sale->progressive_number)->toBe(1)
+        ->and($sale->gross_cents)->toBe(12200)
+        ->and($sale->taxable_cents)->toBe(10000)
+        ->and($sale->vat_cents)->toBe(2200)
+        ->and($sale->transaction_number)->toBe('stripe_1');
 });
 
-it('creates an RF19 day from sale lines without VAT rates', function () {
-    $day = app(DailyReceiptWriter::class)->save(null, [
+it('creates RF19 sales without VAT rates', function () {
+    $sale = app(DailyReceiptWriter::class)->save(null, [
         'date' => '2026-12-02',
         'status' => 'confirmed',
         'regime' => 'RF19',
+        'description' => 'Abbonamento',
+        'gross_cents' => 10000,
         'notes' => null,
-        'lines' => [
-            ['description' => 'Servizio A', 'gross_cents' => 10000],
-            ['description' => 'Servizio B', 'gross_cents' => 15000],
-        ],
     ]);
 
-    expect($day->regime_at_save)->toBe(FiscalRegime::RF19)
-        ->and($day->total_cents)->toBe(25000)
-        ->and($day->lines)->toHaveCount(2)
-        ->and($day->lines[0]->vat_rate)->toBeNull()
-        ->and($day->lines[0]->vat_cents)->toBe(0);
+    expect($sale->regime_at_save)->toBe(FiscalRegime::RF19)
+        ->and($sale->gross_cents)->toBe(10000)
+        ->and($sale->vat_rate)->toBeNull()
+        ->and($sale->vat_cents)->toBe(0)
+        ->and($sale->progressive_number)->toBe(1);
 });
 
-it('rejects a second closure on the same date', function () {
-    app(DailyReceiptWriter::class)->save(null, [
-        'date' => '2026-12-03',
-        'status' => 'draft',
-        'regime' => 'RF19',
-        'lines' => [
-            ['gross_cents' => 1000],
-        ],
-    ]);
-
-    expect(fn () => app(DailyReceiptWriter::class)->save(null, [
+it('assigns sequential progressive numbers even when SaaS transaction numbers collide', function () {
+    $first = app(DailyReceiptWriter::class)->save(null, [
         'date' => '2026-12-03',
         'status' => 'confirmed',
         'regime' => 'RF19',
-        'lines' => [
-            ['gross_cents' => 2000],
-        ],
-    ]))->toThrow(InvalidArgumentException::class);
+        'gross_cents' => 1000,
+        'transaction_number' => 'TX-100',
+    ]);
+
+    $second = app(DailyReceiptWriter::class)->save(null, [
+        'date' => '2026-12-04',
+        'status' => 'confirmed',
+        'regime' => 'RF19',
+        'gross_cents' => 2000,
+        'transaction_number' => 'TX-100',
+    ]);
+
+    expect($first->progressive_number)->toBe(1)
+        ->and($second->progressive_number)->toBe(2)
+        ->and($first->transaction_number)->toBe($second->transaction_number);
+});
+
+it('allows multiple sales on the same date', function () {
+    app(DailyReceiptWriter::class)->createMany([
+        ['date' => '2026-12-05', 'gross_cents' => 1000],
+        ['date' => '2026-12-05', 'gross_cents' => 2000],
+    ], 'confirmed', 'RF19');
+
+    expect(DailyReceipt::query()->whereDate('date', '2026-12-05')->count())->toBe(2)
+        ->and(DailyReceipt::query()->where('progressive_year', 2026)->pluck('progressive_number')->all())
+        ->toBe([1, 2]);
 });
 
 it('saves multiple RF01 sales from the Livewire form', function () {
@@ -105,25 +109,29 @@ it('saves multiple RF01 sales from the Livewire form', function () {
 
     Livewire::actingAs($user)
         ->test('pages::receipts.form')
-        ->set('date', '2026-12-10')
         ->set('status', 'confirmed')
-        ->set('lines.0.description', 'Vendita 1')
-        ->set('lines.0.vat_rate', VatRate::R22->value)
-        ->set('lines.0.gross_euros', '122,00')
-        ->call('addLine')
-        ->set('lines.1.description', 'Vendita 2')
-        ->set('lines.1.vat_rate', VatRate::R22->value)
-        ->set('lines.1.gross_euros', '61,00')
+        ->set('rows.0.date', '2026-12-10')
+        ->set('rows.0.description', 'Licenza mensile')
+        ->set('rows.0.vat_rate', VatRate::R22->value)
+        ->set('rows.0.gross_euros', '122,00')
+        ->set('rows.0.transaction_number', 'saas-a-1')
+        ->call('addRow')
+        ->set('rows.1.date', '2026-12-10')
+        ->set('rows.1.description', 'Abbonamento')
+        ->set('rows.1.vat_rate', VatRate::R22->value)
+        ->set('rows.1.gross_euros', '61,00')
+        ->set('rows.1.transaction_number', 'saas-b-1')
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect(route('receipts.index'));
 
-    $day = DailyReceipt::query()->whereDate('date', '2026-12-10')->first();
+    $sales = DailyReceipt::query()->orderBy('progressive_number')->get();
 
-    expect($day)->not->toBeNull()
-        ->and($day->total_cents)->toBe(18300)
-        ->and($day->lines)->toHaveCount(2)
-        ->and($day->regime_at_save)->toBe(FiscalRegime::RF01);
+    expect($sales)->toHaveCount(2)
+        ->and($sales[0]->progressive_number)->toBe(1)
+        ->and($sales[1]->progressive_number)->toBe(2)
+        ->and($sales->sum('gross_cents'))->toBe(18300)
+        ->and($sales[0]->regime_at_save)->toBe(FiscalRegime::RF01);
 });
 
 it('saves RF19 sales from the Livewire form without VAT columns', function () {
@@ -136,72 +144,66 @@ it('saves RF19 sales from the Livewire form without VAT columns', function () {
     Livewire::actingAs($user)
         ->test('pages::receipts.form')
         ->assertSet('regime', 'RF19')
-        ->set('date', '2026-12-11')
         ->set('status', 'confirmed')
-        ->set('lines.0.gross_euros', '100,00')
-        ->call('addLine')
-        ->set('lines.1.gross_euros', '50,50')
+        ->set('rows.0.date', '2026-12-11')
+        ->set('rows.0.gross_euros', '100,00')
+        ->call('addRow')
+        ->set('rows.1.date', '2026-12-11')
+        ->set('rows.1.gross_euros', '50,50')
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect(route('receipts.index'));
 
-    $day = DailyReceipt::query()->whereDate('date', '2026-12-11')->first();
-
-    expect($day)->not->toBeNull()
-        ->and($day->total_cents)->toBe(15050)
-        ->and($day->lines)->toHaveCount(2)
-        ->and($day->regime_at_save)->toBe(FiscalRegime::RF19);
+    expect(DailyReceipt::query()->sum('gross_cents'))->toBe(15050)
+        ->and(DailyReceipt::query()->count())->toBe(2)
+        ->and(DailyReceipt::query()->first()->regime_at_save)->toBe(FiscalRegime::RF19);
 });
 
-it('aggregates RF01 sales by VAT rate in the accountant CSV', function () {
-    $day = app(DailyReceiptWriter::class)->save(null, [
+it('exports one Excel row per sale with the detail columns', function () {
+    $first = app(DailyReceiptWriter::class)->save(null, [
         'date' => '2026-12-06',
         'status' => 'confirmed',
         'regime' => 'RF01',
-        'lines' => [
-            ['vat_rate' => VatRate::R22->value, 'gross_cents' => 12200],
-            ['vat_rate' => VatRate::R22->value, 'gross_cents' => 12200],
-            ['vat_rate' => VatRate::R10->value, 'gross_cents' => 5500],
-        ],
+        'description' => 'Licenza mensile',
+        'vat_rate' => VatRate::R22->value,
+        'gross_cents' => 12200,
+        'transaction_number' => 'A-1',
+        'notes' => 'nota',
     ]);
 
-    expect($day->total_cents)->toBe(29900);
-
-    DailyReceipt::factory()->rf19(25000)->create([
+    app(DailyReceiptWriter::class)->save(null, [
         'date' => '2026-12-07',
-        'status' => DailyReceiptStatus::Confirmed,
+        'status' => 'confirmed',
+        'regime' => 'RF19',
+        'description' => 'Abbonamento',
+        'gross_cents' => 25000,
+        'transaction_number' => 'B-1',
     ]);
 
     DailyReceipt::factory()->draft()->rf19(999)->create([
         'date' => '2026-12-08',
+        'progressive_year' => 2026,
+        'progressive_number' => 99,
     ]);
 
     $exporter = app(DailyReceiptCsvExporter::class);
-    $split22 = VatSplit::fromGross(24400, VatRate::R22);
-    $split10 = VatSplit::fromGross(5500, VatRate::R10);
+    $split = VatSplit::fromGross(12200, VatRate::R22);
 
-    $rf01Export = $exporter->export('2026-12-01', '2026-12-31', FiscalRegime::RF01, includeDrafts: false);
-    expect($rf01Export['filename'])->toBe('daily-receipts-2026-12-01_2026-12-31.csv')
-        ->and($rf01Export['content'])->toStartWith("\xEF\xBB\xBF")
-        ->and($rf01Export['content'])->toContain('data;aliquota_iva;imponibile;iva;totale_riga;note;stato')
-        ->and($rf01Export['content'])->toContain(sprintf(
-            '2026-12-06;R10;%s;%s;55,00',
-            number_format($split10['taxable_cents'] / 100, 2, ',', ''),
-            number_format($split10['vat_cents'] / 100, 2, ',', ''),
+    $export = $exporter->export('2026-12-01', '2026-12-31', includeDrafts: false);
+    expect($export['filename'])->toBe('daily-receipts-2026-12-01_2026-12-31.csv')
+        ->and($export['content'])->toStartWith("\xEF\xBB\xBF")
+        ->and($export['content'])->toContain('data;numero_progressivo;descrizione;imponibile;aliquota;importo_iva;totale;numero_transazione;note')
+        ->and($export['content'])->toContain(sprintf(
+            '2026-12-06;%d;"Licenza mensile";%s;R22;%s;122,00;A-1;nota',
+            $first->progressive_number,
+            number_format($split['taxable_cents'] / 100, 2, ',', ''),
+            number_format($split['vat_cents'] / 100, 2, ',', ''),
         ))
-        ->and($rf01Export['content'])->toContain(sprintf(
-            '2026-12-06;R22;%s;%s;244,00',
-            number_format($split22['taxable_cents'] / 100, 2, ',', ''),
-            number_format($split22['vat_cents'] / 100, 2, ',', ''),
-        ))
-        ->and($rf01Export['content'])->toContain('2026-12-07;;;')
-        ->and($rf01Export['content'])->not->toContain('2026-12-08');
+        ->and($export['content'])->toContain('2026-12-07;2;Abbonamento;;;;250,00;B-1;')
+        ->and($export['content'])->not->toContain('2026-12-08');
 
-    $rf19Export = $exporter->export('2026-12-01', '2026-12-31', FiscalRegime::RF19, includeDrafts: true);
-    expect($rf19Export['content'])->toContain('data;totale;note;stato')
-        ->and($rf19Export['content'])->toContain('2026-12-07;250,00')
-        ->and($rf19Export['content'])->toContain('2026-12-08;9,99')
-        ->and($rf19Export['content'])->not->toContain('aliquota_iva');
+    $withDrafts = $exporter->export('2026-12-01', '2026-12-31', includeDrafts: true);
+    expect($withDrafts['content'])->toContain('2026-12-08;99');
 });
 
 it('downloads the CSV export for authenticated users', function () {
@@ -211,10 +213,6 @@ it('downloads the CSV export for authenticated users', function () {
         'date' => now()->toDateString(),
         'status' => DailyReceiptStatus::Confirmed,
     ]);
-
-    $settings = app(CompanySettings::class);
-    $settings->company_fiscal_regime = 'RF19';
-    $settings->save();
 
     $this->actingAs($user)
         ->get(route('receipts.export', [

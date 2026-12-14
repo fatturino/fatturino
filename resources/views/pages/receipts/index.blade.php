@@ -47,11 +47,12 @@ new #[Layout('layouts::app')] class extends Component {
 
     public function confirm(int $id): void
     {
-        $day = DailyReceipt::query()->findOrFail($id);
-        if ($day->status === DailyReceiptStatus::Confirmed) {
+        $receipt = DailyReceipt::query()->findOrFail($id);
+        if ($receipt->status === DailyReceiptStatus::Confirmed) {
             return;
         }
-        $day->forceFill(['status' => DailyReceiptStatus::Confirmed])->save();
+
+        $receipt->forceFill(['status' => DailyReceiptStatus::Confirmed])->save();
         session()->flash('success', __('app.receipts.confirmed'));
     }
 
@@ -79,15 +80,17 @@ new #[Layout('layouts::app')] class extends Component {
     {
         $regime = FiscalRegime::tryFrom(app(CompanySettings::class)->company_fiscal_regime)
             ?? FiscalRegime::RF01;
-        $days = $this->query()
-            ->with('lines')
+
+        $receipts = $this->query()
             ->orderByDesc('date')
+            ->orderByDesc('progressive_number')
             ->orderByDesc('id')
             ->paginate(15);
-        $periodTotal = (int) $this->query()->sum('total_cents');
+
+        $periodTotal = (int) $this->query()->sum('gross_cents');
 
         return view('pages::receipts.index', [
-            'days' => $days,
+            'receipts' => $receipts,
             'periodTotal' => $periodTotal,
             'statuses' => DailyReceiptStatus::cases(),
             'currentRegime' => $regime,
@@ -161,36 +164,37 @@ new #[Layout('layouts::app')] class extends Component {
             <table class="min-w-full text-left text-sm">
                 <thead class="border-b border-border bg-surface-muted text-content-muted">
                     <tr>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_progressive') }}</th>
                         <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_date') }}</th>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_description') }}</th>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_transaction') }}</th>
                         <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_status') }}</th>
-                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_regime') }}</th>
                         <th scope="col" class="px-5 py-3 text-right text-xs font-medium">{{ __('app.receipts.col_total') }}</th>
                         <th scope="col" class="w-14 px-3 py-3 text-right text-xs font-medium"><span class="sr-only">{{ __('app.receipts.col_actions') }}</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
-                    @forelse($days as $day)
-                        <tr wire:key="receipts-{{ $day->id }}" class="hover:bg-surface-muted/70">
+                    @forelse($receipts as $receipt)
+                        <tr wire:key="receipts-{{ $receipt->id }}" class="hover:bg-surface-muted/70">
+                            <td class="px-5 py-4 align-top tabular-nums text-content-muted">{{ $receipt->progressive_number }}</td>
                             <td class="px-5 py-4 align-top">
-                                <x-app-link :href="route('receipts.edit', $day)" class="rounded font-medium text-content transition hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
-                                    {{ $day->date->format('d/m/Y') }}
+                                <x-app-link :href="route('receipts.edit', $receipt)" class="rounded font-medium text-content transition hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                                    {{ $receipt->date->format('d/m/Y') }}
                                 </x-app-link>
-                                <p class="mt-1 text-xs text-content-muted">
-                                    {{ $day->lines->count() }} {{ $day->lines->count() === 1 ? __('app.receipts.one_sale') : __('app.receipts.many_sales') }}
-                                </p>
                             </td>
+                            <td class="px-5 py-4 align-top text-content">{{ $receipt->description ?: '—' }}</td>
+                            <td class="px-5 py-4 align-top text-content-muted">{{ $receipt->transaction_number ?: '—' }}</td>
                             <td class="px-5 py-4 align-top whitespace-nowrap">
-                                <x-badge :value="$day->status->label()" :variant="$day->status->badgeVariant()" />
+                                <x-badge :value="$receipt->status->label()" :variant="$receipt->status->badgeVariant()" />
                             </td>
-                            <td class="px-5 py-4 align-top whitespace-nowrap text-content-muted">{{ $day->regime_at_save->value }}</td>
-                            <td class="px-5 py-4 align-top text-right font-semibold tabular-nums text-content">{{ $this->currency((int) $day->total_cents) }}</td>
+                            <td class="px-5 py-4 align-top text-right font-semibold tabular-nums text-content">{{ $this->currency((int) $receipt->gross_cents) }}</td>
                             <td class="px-3 py-4 align-top text-right">
-                                <x-receipts.daily-receipt-actions :day="$day" />
+                                <x-receipts.daily-receipt-actions :receipt="$receipt" />
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5">
+                            <td colspan="7">
                                 <x-empty-state
                                     :title="$hasFilters ? __('app.receipts.empty_filtered') : __('app.receipts.empty_title')"
                                     :body="$hasFilters ? null : __('app.receipts.empty_body')"
@@ -209,16 +213,21 @@ new #[Layout('layouts::app')] class extends Component {
         </div>
 
         <div class="space-y-3 lg:hidden">
-            @forelse($days as $day)
-                <article wire:key="receipts-mobile-{{ $day->id }}" class="border border-border bg-white p-4">
+            @forelse($receipts as $receipt)
+                <article wire:key="receipts-mobile-{{ $receipt->id }}" class="border border-border bg-white p-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <x-app-link :href="route('receipts.edit', $day)" class="font-medium text-content">
-                                {{ $day->date->format('d/m/Y') }}
+                            <x-app-link :href="route('receipts.edit', $receipt)" class="font-medium text-content">
+                                #{{ $receipt->progressive_number }} · {{ $receipt->date->format('d/m/Y') }}
                             </x-app-link>
-                            <p class="mt-1 text-xs text-content-muted">{{ $day->regime_at_save->value }} · {{ $day->status->label() }}</p>
+                            <p class="mt-1 text-xs text-content-muted">
+                                {{ $receipt->description ?: '—' }}
+                                @if($receipt->transaction_number)
+                                    · {{ $receipt->transaction_number }}
+                                @endif
+                            </p>
                         </div>
-                        <p class="font-semibold tabular-nums text-content">{{ $this->currency((int) $day->total_cents) }}</p>
+                        <p class="font-semibold tabular-nums text-content">{{ $this->currency((int) $receipt->gross_cents) }}</p>
                     </div>
                 </article>
             @empty
@@ -229,7 +238,7 @@ new #[Layout('layouts::app')] class extends Component {
             @endforelse
         </div>
 
-        <div>{{ $days->links() }}</div>
+        <div>{{ $receipts->links() }}</div>
     </div>
 
     <div class="border border-border bg-white p-5 sm:p-6">

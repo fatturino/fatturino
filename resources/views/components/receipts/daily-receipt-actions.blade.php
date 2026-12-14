@@ -1,10 +1,10 @@
 @props([
-    'day',
+    'receipt',
 ])
 
 @php
-    $canConfirm = $day->status === \App\Enums\DailyReceiptStatus::Draft;
-    $label = $day->date->format('d/m/Y');
+    $canConfirm = $receipt->status === \App\Enums\DailyReceiptStatus::Draft;
+    $label = '#'.$receipt->progressive_number.' · '.$receipt->date->format('d/m/Y');
 @endphp
 
 <div
@@ -73,7 +73,7 @@
             <div class="divide-y divide-border">
                 <div class="space-y-1 p-2.5">
                     <x-app-link
-                        :href="route('receipts.edit', $day)"
+                        :href="route('receipts.edit', $receipt)"
                         role="menuitem"
                         class="group flex items-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-content-muted hover:bg-primary-subtle hover:text-primary"
                         @click="open = false"
@@ -86,7 +86,7 @@
                         <button
                             type="button"
                             role="menuitem"
-                            @click="open = false; $wire.confirm({{ $day->id }})"
+                            @click="open = false; $wire.confirm({{ $receipt->id }})"
                             class="group flex w-full items-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-left text-sm font-medium text-content-muted hover:bg-primary-subtle hover:text-primary"
                         >
                             <x-icon name="o-check" class="size-5 shrink-0 opacity-40 group-hover:opacity-70" />
@@ -99,7 +99,7 @@
                     <button
                         type="button"
                         role="menuitem"
-                        @click="open = false; $dispatch('confirm-dialog', { message: @js(__('app.common.confirm_delete')), callback: () => $wire.delete({{ $day->id }}) })"
+                        @click="open = false; $dispatch('confirm-dialog', { message: @js(__('app.common.confirm_delete')), callback: () => $wire.delete({{ $receipt->id }}) })"
                         class="group flex w-full items-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-left text-sm font-medium text-danger hover:bg-danger/5"
                     >
                         <x-icon name="o-trash" class="size-5 shrink-0 opacity-50 group-hover:opacity-80" />

@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\FiscalRegime;
 use App\Services\DailyReceiptCsvExporter;
-use App\Settings\CompanySettings;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -18,16 +16,9 @@ class DailyReceiptExportController extends Controller
             'include_drafts' => ['sometimes', 'boolean'],
         ]);
 
-        $regime = FiscalRegime::tryFrom(app(CompanySettings::class)->company_fiscal_regime)
-            ?? FiscalRegime::RF01;
-        if (! in_array($regime, [FiscalRegime::RF01, FiscalRegime::RF19], true)) {
-            $regime = FiscalRegime::RF01;
-        }
-
         $export = $exporter->export(
             from: $validated['from'],
             to: $validated['to'],
-            formatRegime: $regime,
             includeDrafts: $request->boolean('include_drafts'),
         );
 
