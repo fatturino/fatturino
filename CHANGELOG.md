@@ -10,6 +10,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Aggiunto
+
+- Registro corrispettivi giornaliero locale sotto Fisco: vendite riga-per-riga (RF01 con split IVA automatico, RF19 solo importo), totale giorno calcolato, export CSV aggregato per il commercialista. Non invia nulla all’Agenzia delle Entrate.
+
 ## [0.1.2] - 2026-12-04
 
 ### Modificato

@@ -285,6 +285,10 @@ new #[Layout('layouts::app')] class extends Component {
 
 @php
     $fieldClass = 'input-field mt-1.5 block w-full';
+    $lineCategoryOptions = collect(\App\Enums\F24Category::cases())
+        ->reject(fn (\App\Enums\F24Category $category) => $category === \App\Enums\F24Category::Inps)
+        ->mapWithKeys(fn (\App\Enums\F24Category $category) => [$category->value => $category->label()])
+        ->all();
     $grouped = $this->lineIndexesBySection();
     $sections = [
         [
@@ -441,16 +445,11 @@ new #[Layout('layouts::app')] class extends Component {
                                         {{ __('app.f24.tribute_code') }}
                                         <input type="text" wire:model="lines.{{ $index }}.tribute_code" class="{{ $fieldClass }}" maxlength="16">
                                     </label>
-                                    <label class="block text-sm font-medium text-content">
-                                        {{ __('app.f24.filter_category') }}
-                                        <select wire:model="lines.{{ $index }}.category" class="{{ $fieldClass }}">
-                                            @foreach(\App\Enums\F24Category::cases() as $category)
-                                                @if($category !== \App\Enums\F24Category::Inps)
-                                                    <option value="{{ $category->value }}">{{ $category->label() }}</option>
-                                                @endif
-                                            @endforeach
-                                        </select>
-                                    </label>
+                                    <x-select
+                                        :label="__('app.f24.filter_category')"
+                                        wire:model="lines.{{ $index }}.category"
+                                        :options="$lineCategoryOptions"
+                                    />
                                     <label class="block text-sm font-medium text-content">
                                         {{ __('app.f24.reference_year') }}
                                         <input type="text" wire:model="lines.{{ $index }}.reference_year" class="{{ $fieldClass }}" maxlength="4">

@@ -1,0 +1,266 @@
+<?php
+
+use App\Enums\DailyReceiptStatus;
+use App\Enums\FiscalRegime;
+use App\Models\DailyReceipt;
+use App\Settings\CompanySettings;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+new #[Layout('layouts::app')] class extends Component {
+    use WithPagination;
+
+    public int $fiscalYear;
+
+    #[Url(as: 'status', except: '')]
+    public string $status = '';
+
+    public string $exportFrom = '';
+
+    public string $exportTo = '';
+
+    public bool $includeDrafts = false;
+
+    public function mount(): void
+    {
+        $this->fiscalYear = (int) session('fiscal_year', now()->year);
+        $this->exportFrom = now()->startOfMonth()->toDateString();
+        $this->exportTo = now()->toDateString();
+    }
+
+    public function updated(string $property): void
+    {
+        if ($property === 'status') {
+            $this->resetPage();
+        }
+    }
+
+    public function delete(int $id): void
+    {
+        DailyReceipt::query()->findOrFail($id)->delete();
+        session()->flash('success', __('app.receipts.deleted'));
+        $this->resetPage();
+    }
+
+    public function confirm(int $id): void
+    {
+        $day = DailyReceipt::query()->findOrFail($id);
+        if ($day->status === DailyReceiptStatus::Confirmed) {
+            return;
+        }
+
+        $day->forceFill(['status' => DailyReceiptStatus::Confirmed])->save();
+        session()->flash('success', __('app.receipts.confirmed'));
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset('status');
+        $this->resetPage();
+    }
+
+    public function currency(int $cents): string
+    {
+        return '€ '.number_format($cents / 100, 2, ',', '.');
+    }
+
+    public function exportUrl(): string
+    {
+        return route('receipts.export', [
+            'from' => $this->exportFrom,
+            'to' => $this->exportTo,
+            'include_drafts' => $this->includeDrafts ? 1 : 0,
+        ]);
+    }
+
+    public function render()
+    {
+        $regime = FiscalRegime::tryFrom(app(CompanySettings::class)->company_fiscal_regime)
+            ?? FiscalRegime::RF01;
+
+        $days = $this->query()
+            ->with('lines')
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->paginate(15);
+
+        $periodTotal = (int) $this->query()->sum('total_cents');
+
+        return view('pages::receipts.index', [
+            'days' => $days,
+            'periodTotal' => $periodTotal,
+            'statuses' => DailyReceiptStatus::cases(),
+            'currentRegime' => $regime,
+        ]);
+    }
+
+    private function query(): Builder
+    {
+        return DailyReceipt::query()
+            ->whereYear('date', $this->fiscalYear)
+            ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status));
+    }
+};
+?>
+
+<x-slot:header>
+    <div>
+        <p class="text-xs font-medium text-content-muted">{{ __('app.nav.tax') }}</p>
+        <h1 class="text-lg font-semibold text-content">{{ __('app.receipts.title') }}</h1>
+    </div>
+</x-slot:header>
+
+@php
+    $fieldClass = 'input-field mt-1.5 block w-full';
+    $hasFilters = $status !== '';
+    $statusFilterOptions = ['' => __('app.common.all')];
+    foreach ($statuses as $statusOption) {
+        $statusFilterOptions[$statusOption->value] = $statusOption->label();
+    }
+@endphp
+
+<section class="space-y-8">
+    <x-page-summary
+        :eyebrow="__('app.receipts.summary')"
+        :title="__('app.receipts.summary_for_year', ['year' => $fiscalYear])"
+        title-id="receipts-summary-title"
+        metrics-class="grid grid-cols-1 gap-px bg-border sm:grid-cols-2"
+    >
+        <x-slot:actions>
+            <x-button :label="__('app.receipts.new')" :link="route('receipts.create')" size="cta" class="shrink-0" />
+        </x-slot:actions>
+
+        <x-page-summary.stat :label="__('app.receipts.period_total')" :value="$this->currency($periodTotal)" />
+        <x-page-summary.stat
+            :label="__('app.receipts.current_regime')"
+            :value="$currentRegime->label()"
+        />
+    </x-page-summary>
+
+    <x-alert variant="info" :title="__('app.receipts.disclaimer_lead')">
+        {{ __('app.receipts.disclaimer_body') }}
+    </x-alert>
+
+    <div class="space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div class="grid w-full flex-1 gap-3 sm:max-w-xs">
+                <x-select
+                    :label="__('app.receipts.filter_status')"
+                    wire:model.live="status"
+                    :options="$statusFilterOptions"
+                />
+            </div>
+            @if($hasFilters)
+                <x-button :label="__('app.common.reset')" wire:click="resetFilters" variant="ghost" size="cta" />
+            @endif
+        </div>
+
+        <x-loading-banner target="status">{{ __('app.receipts.updating') }}</x-loading-banner>
+
+        <div class="hidden overflow-x-auto border-y border-border bg-white lg:block">
+            <table class="min-w-full text-left text-sm">
+                <thead class="border-b border-border bg-surface-muted text-content-muted">
+                    <tr>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_date') }}</th>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_status') }}</th>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.receipts.col_regime') }}</th>
+                        <th scope="col" class="px-5 py-3 text-right text-xs font-medium">{{ __('app.receipts.col_total') }}</th>
+                        <th scope="col" class="w-14 px-3 py-3 text-right text-xs font-medium"><span class="sr-only">{{ __('app.receipts.col_actions') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                    @forelse($days as $day)
+                        <tr wire:key="receipts-{{ $day->id }}" class="hover:bg-surface-muted/70">
+                            <td class="px-5 py-4 align-top">
+                                <x-app-link :href="route('receipts.edit', $day)" class="rounded font-medium text-content transition hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                                    {{ $day->date->format('d/m/Y') }}
+                                </x-app-link>
+                                <p class="mt-1 text-xs text-content-muted">
+                                    {{ $day->lines->count() }} {{ $day->lines->count() === 1 ? __('app.receipts.one_sale') : __('app.receipts.many_sales') }}
+                                </p>
+                            </td>
+                            <td class="px-5 py-4 align-top whitespace-nowrap">
+                                <x-badge :value="$day->status->label()" :variant="$day->status->badgeVariant()" />
+                            </td>
+                            <td class="px-5 py-4 align-top whitespace-nowrap text-content-muted">{{ $day->regime_at_save->value }}</td>
+                            <td class="px-5 py-4 align-top text-right font-semibold tabular-nums text-content">{{ $this->currency((int) $day->total_cents) }}</td>
+                            <td class="px-3 py-4 align-top text-right">
+                                <x-receipts.daily-receipt-actions :day="$day" />
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5">
+                                <x-empty-state
+                                    :title="$hasFilters ? __('app.receipts.empty_filtered') : __('app.receipts.empty_title')"
+                                    :body="$hasFilters ? null : __('app.receipts.empty_body')"
+                                >
+                                    @if(! $hasFilters)
+                                        <x-slot:actions>
+                                            <x-button :label="__('app.receipts.new')" :link="route('receipts.create')" size="cta" />
+                                        </x-slot:actions>
+                                    @endif
+                                </x-empty-state>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="space-y-3 lg:hidden">
+            @forelse($days as $day)
+                <article wire:key="receipts-mobile-{{ $day->id }}" class="border border-border bg-white p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <x-app-link :href="route('receipts.edit', $day)" class="font-medium text-content">
+                                {{ $day->date->format('d/m/Y') }}
+                            </x-app-link>
+                            <p class="mt-1 text-xs text-content-muted">{{ $day->regime_at_save->value }} · {{ $day->status->label() }}</p>
+                        </div>
+                        <p class="font-semibold tabular-nums text-content">{{ $this->currency((int) $day->total_cents) }}</p>
+                    </div>
+                </article>
+            @empty
+                <x-empty-state
+                    :title="$hasFilters ? __('app.receipts.empty_filtered') : __('app.receipts.empty_title')"
+                    :body="$hasFilters ? null : __('app.receipts.empty_body')"
+                />
+            @endforelse
+        </div>
+
+        <div>{{ $days->links() }}</div>
+    </div>
+
+    <div class="border border-border bg-white p-5 sm:p-6">
+        <p class="text-sm font-medium text-content">{{ __('app.receipts.export_title') }}</p>
+        <p class="mt-2 text-xs text-content-muted">{{ __('app.receipts.export_help') }}</p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+            <label class="block text-sm font-medium text-content">
+                {{ __('app.receipts.export_from') }}
+                <input type="date" wire:model="exportFrom" class="{{ $fieldClass }}">
+            </label>
+            <label class="block text-sm font-medium text-content">
+                {{ __('app.receipts.export_to') }}
+                <input type="date" wire:model="exportTo" class="{{ $fieldClass }}">
+            </label>
+            <label class="flex min-h-11 items-center gap-2 text-sm text-content lg:pb-2">
+                <input type="checkbox" wire:model="includeDrafts" class="rounded border-border">
+                {{ __('app.receipts.include_drafts') }}
+            </label>
+            <div>
+                <x-button
+                    :label="__('app.receipts.export_csv')"
+                    :link="$this->exportUrl()"
+                    download
+                    variant="secondary"
+                    size="cta"
+                    class="w-full sm:w-auto"
+                />
+            </div>
+        </div>
+    </div>
+</section>
