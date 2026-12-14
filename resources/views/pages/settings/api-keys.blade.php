@@ -16,6 +16,8 @@ new #[Layout('layouts::app')] class extends Component {
     /** @var array<string, bool> keyed by ApiAbility case name */
     public array $abilityToggles = [];
 
+    public bool $allAbilitiesEnabled = false;
+
     public bool $abilitiesModalOpen = false;
 
     public ?string $plainTextToken = null;
@@ -23,6 +25,18 @@ new #[Layout('layouts::app')] class extends Component {
     public function mount(): void
     {
         $this->resetAbilityToggles();
+    }
+
+    public function updatedAllAbilitiesEnabled(bool $enabled): void
+    {
+        foreach (ApiAbility::cases() as $ability) {
+            $this->abilityToggles[$ability->name] = $enabled;
+        }
+    }
+
+    public function updatedAbilityToggles(): void
+    {
+        $this->syncAllAbilitiesEnabled();
     }
 
     public function create(): void
@@ -94,6 +108,13 @@ new #[Layout('layouts::app')] class extends Component {
         $this->abilityToggles = collect(ApiAbility::cases())
             ->mapWithKeys(fn (ApiAbility $ability): array => [$ability->name => false])
             ->all();
+        $this->allAbilitiesEnabled = false;
+    }
+
+    private function syncAllAbilitiesEnabled(): void
+    {
+        $this->allAbilitiesEnabled = collect(ApiAbility::cases())
+            ->every(fn (ApiAbility $ability): bool => (bool) ($this->abilityToggles[$ability->name] ?? false));
     }
 
     public function dismissPlainTextToken(): void
@@ -190,6 +211,13 @@ new #[Layout('layouts::app')] class extends Component {
 
     <x-modal wire:model="abilitiesModalOpen" :title="__('app.api_keys.abilities_modal_title')">
         <p class="mb-4 text-sm text-content-muted">{{ __('app.api_keys.abilities_modal_subtitle') }}</p>
+        <div class="mb-4 border-b border-border pb-4">
+            <x-toggle
+                wire:model.live="allAbilitiesEnabled"
+                :label="__('app.api_keys.abilities_all')"
+                :hint="__('app.api_keys.abilities_all_hint')"
+            />
+        </div>
         <div class="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
             @foreach ($abilityOptions as $ability)
                 <div wire:key="ability-toggle-{{ $ability->name }}">

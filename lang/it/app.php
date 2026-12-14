@@ -1473,6 +1473,8 @@ return [
         'abilities_choose' => 'Scegli perimetro',
         'abilities_modal_title' => 'Perimetro della chiave',
         'abilities_modal_subtitle' => 'Accendi solo le actions necessarie. L’elenco crescerà con nuovi endpoint.',
+        'abilities_all' => 'Tutte le abilities',
+        'abilities_all_hint' => 'Accende o spegne tutto il perimetro in un colpo solo.',
         'abilities_modal_done' => 'Fatto',
         'fields' => [
             'name' => 'Nome',

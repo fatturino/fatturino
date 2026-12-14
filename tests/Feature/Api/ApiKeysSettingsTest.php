@@ -58,3 +58,29 @@ it('opens the abilities modal and keeps selected toggles', function () {
         ->assertSet('abilityToggles.'.ApiAbility::SalesInvoicesWrite->name, true)
         ->assertSee(ApiAbility::SalesInvoicesWrite->value);
 });
+
+it('enables and disables every ability with the master toggle', function () {
+    $user = User::factory()->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::settings.api-keys')
+        ->set('allAbilitiesEnabled', true)
+        ->assertSet('allAbilitiesEnabled', true);
+
+    foreach (ApiAbility::cases() as $ability) {
+        $component->assertSet('abilityToggles.'.$ability->name, true);
+    }
+
+    $component->set('allAbilitiesEnabled', false)->assertSet('allAbilitiesEnabled', false);
+
+    foreach (ApiAbility::cases() as $ability) {
+        $component->assertSet('abilityToggles.'.$ability->name, false);
+    }
+
+    $component
+        ->set('abilityToggles.'.ApiAbility::AtecoRead->name, true)
+        ->set('abilityToggles.'.ApiAbility::SalesInvoicesWrite->name, true)
+        ->assertSet('allAbilitiesEnabled', true)
+        ->set('abilityToggles.'.ApiAbility::AtecoRead->name, false)
+        ->assertSet('allAbilitiesEnabled', false);
+});

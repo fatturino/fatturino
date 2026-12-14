@@ -1418,6 +1418,8 @@ return [
         'abilities_choose' => 'Choose scope',
         'abilities_modal_title' => 'Key scope',
         'abilities_modal_subtitle' => 'Turn on only the actions you need. The list will grow with new endpoints.',
+        'abilities_all' => 'All abilities',
+        'abilities_all_hint' => 'Turn the whole scope on or off at once.',
         'abilities_modal_done' => 'Done',
         'fields' => [
             'name' => 'Name',
