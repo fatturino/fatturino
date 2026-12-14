@@ -2,6 +2,7 @@
 
 use App\Enums\ApiAbility;
 use App\Traits\Toast;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -42,18 +43,15 @@ new #[Layout('layouts::app')] class extends Component {
     public function create(): void
     {
         $abilities = $this->selectedAbilities();
-
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
-
         if ($abilities === []) {
             $this->addError('abilities', __('validation.required', ['attribute' => __('app.api_keys.fields.abilities')]));
 
             return;
         }
-
         foreach ($abilities as $ability) {
             if (! in_array($ability, ApiAbility::values(), true)) {
                 $this->addError('abilities', __('validation.in', ['attribute' => __('app.api_keys.fields.abilities')]));
@@ -61,24 +59,20 @@ new #[Layout('layouts::app')] class extends Component {
                 return;
             }
         }
-
         $user = Auth::user();
         if ($user === null) {
             $this->error(__('app.api_keys.errors.unauthenticated'));
 
             return;
         }
-
         $expiresAt = filled($validated['expires_at'] ?? null)
-            ? \Illuminate\Support\Carbon::parse($validated['expires_at'])->endOfDay()
+            ? Carbon::parse($validated['expires_at'])->endOfDay()
             : null;
-
         $newToken = $user->createApiToken(
             $validated['name'],
             $abilities,
             $expiresAt,
         );
-
         $this->plainTextToken = $newToken->plainTextToken;
         $this->reset(['name', 'expires_at']);
         $this->resetAbilityToggles();
@@ -130,7 +124,6 @@ new #[Layout('layouts::app')] class extends Component {
 
             return;
         }
-
         $token->delete();
         $this->success(__('app.api_keys.revoked'));
     }

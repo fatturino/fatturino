@@ -18,11 +18,13 @@ it('renders every destination in a task-oriented sidebar hierarchy', function ()
         ->toContain('>Dati azienda</span>')
         ->toContain('>Diagnostica</span>')
         ->toContain('>Connessioni MCP</span>')
+        ->toContain('>Chiavi API</span>')
         ->toContain('href="'.route('dashboard').'"')
         ->toContain('href="'.route('f24.index').'"')
         ->toContain('href="'.route('receipts.index').'"')
         ->toContain('href="'.route('contacts.index').'"')
         ->toContain('href="'.route('settings.mcp').'"')
+        ->toContain('href="'.route('settings.api-keys').'"')
         ->toContain('href="'.route('settings.advanced').'"');
 
     expect(substr_count($html, '<svg'))->toBe(18);
@@ -64,6 +66,7 @@ it('renders every sidebar label from the active locale', function () {
         ->toContain('>Customers &amp; suppliers</span>')
         ->toContain('>E-invoicing</span>')
         ->toContain('>MCP connections</span>')
+        ->toContain('>API keys</span>')
         ->toContain('>Diagnostics</span>')
         ->toContain('A product by')
         ->toContain('>codebits</a>')
