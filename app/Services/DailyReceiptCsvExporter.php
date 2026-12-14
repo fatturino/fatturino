@@ -57,7 +57,8 @@ class DailyReceiptCsvExporter
 
         return [
             'filename' => sprintf('daily-receipts-%s_%s.csv', $from, $to),
-            'content' => "\xEF\xBB\xBF".$this->toCsv($rows),
+            // BOM + sep=; so Excel keeps semicolon columns and does not split Italian decimals on comma.
+            'content' => "\xEF\xBB\xBF".'sep=;'."\n".$this->toCsv($rows),
         ];
     }
 
@@ -66,20 +67,21 @@ class DailyReceiptCsvExporter
      */
     private function toCsv(array $rows): string
     {
-        $handle = fopen('php://temp', 'r+');
-        if ($handle === false) {
-            return '';
-        }
+        $lines = [];
 
         foreach ($rows as $row) {
-            fputcsv($handle, $row, ';');
+            $lines[] = implode(';', array_map(
+                fn (string $value): string => $this->quoteField($value),
+                $row
+            ));
         }
 
-        rewind($handle);
-        $csv = stream_get_contents($handle) ?: '';
-        fclose($handle);
+        return implode("\n", $lines)."\n";
+    }
 
-        return $csv;
+    private function quoteField(string $value): string
+    {
+        return '"'.str_replace('"', '""', $value).'"';
     }
 
     private function formatEuros(int $cents): string
