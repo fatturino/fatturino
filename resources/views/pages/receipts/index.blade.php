@@ -18,22 +18,28 @@ new #[Layout('layouts::app')] class extends Component {
     #[Url(as: 'status', except: '')]
     public string $status = '';
 
-    public string $exportFrom = '';
+    #[Url(as: 'from', except: '')]
+    public string $dateFrom = '';
 
-    public string $exportTo = '';
-
-    public bool $includeDrafts = false;
+    #[Url(as: 'to', except: '')]
+    public string $dateTo = '';
 
     public function mount(): void
     {
         $this->fiscalYear = (int) session('fiscal_year', now()->year);
-        $this->exportFrom = now()->startOfMonth()->toDateString();
-        $this->exportTo = now()->toDateString();
+
+        if ($this->dateFrom === '') {
+            $this->dateFrom = now()->startOfMonth()->toDateString();
+        }
+
+        if ($this->dateTo === '') {
+            $this->dateTo = now()->toDateString();
+        }
     }
 
     public function updated(string $property): void
     {
-        if ($property === 'status') {
+        if (in_array($property, ['status', 'dateFrom', 'dateTo'], true)) {
             $this->resetPage();
         }
     }
@@ -59,6 +65,8 @@ new #[Layout('layouts::app')] class extends Component {
     public function resetFilters(): void
     {
         $this->reset('status');
+        $this->dateFrom = now()->startOfMonth()->toDateString();
+        $this->dateTo = now()->toDateString();
         $this->resetPage();
     }
 
@@ -69,11 +77,11 @@ new #[Layout('layouts::app')] class extends Component {
 
     public function exportUrl(): string
     {
-        return route('receipts.export', [
-            'from' => $this->exportFrom,
-            'to' => $this->exportTo,
-            'include_drafts' => $this->includeDrafts ? 1 : 0,
-        ]);
+        return route('receipts.export', array_filter([
+            'from' => $this->dateFrom,
+            'to' => $this->dateTo,
+            'status' => $this->status !== '' ? $this->status : null,
+        ], fn ($value) => $value !== null && $value !== ''));
     }
 
     public function render()
@@ -101,6 +109,8 @@ new #[Layout('layouts::app')] class extends Component {
     {
         return DailyReceipt::query()
             ->whereYear('date', $this->fiscalYear)
+            ->when($this->dateFrom !== '', fn (Builder $query) => $query->whereDate('date', '>=', $this->dateFrom))
+            ->when($this->dateTo !== '', fn (Builder $query) => $query->whereDate('date', '<=', $this->dateTo))
             ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status));
     }
 };
@@ -115,7 +125,9 @@ new #[Layout('layouts::app')] class extends Component {
 
 @php
     $fieldClass = 'input-field mt-1.5 block w-full';
-    $hasFilters = $status !== '';
+    $hasFilters = $status !== ''
+        || $dateFrom !== now()->startOfMonth()->toDateString()
+        || $dateTo !== now()->toDateString();
     $statusFilterOptions = ['' => __('app.common.all')];
     foreach ($statuses as $statusOption) {
         $statusFilterOptions[$statusOption->value] = $statusOption->label();
@@ -145,20 +157,40 @@ new #[Layout('layouts::app')] class extends Component {
     </x-alert>
 
     <div class="space-y-5">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div class="grid w-full flex-1 gap-3 sm:max-w-xs">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <div class="grid w-full flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <label class="block text-sm font-medium text-content">
+                    {{ __('app.receipts.filter_from') }}
+                    <input type="date" wire:model.live="dateFrom" class="{{ $fieldClass }}">
+                </label>
+                <label class="block text-sm font-medium text-content">
+                    {{ __('app.receipts.filter_to') }}
+                    <input type="date" wire:model.live="dateTo" class="{{ $fieldClass }}">
+                </label>
                 <x-select
                     :label="__('app.receipts.filter_status')"
                     wire:model.live="status"
                     :options="$statusFilterOptions"
                 />
+                <div class="flex flex-wrap items-end gap-2">
+                    <x-button
+                        :label="__('app.receipts.export_csv')"
+                        :link="$this->exportUrl()"
+                        download
+                        variant="secondary"
+                        size="cta"
+                        class="w-full sm:w-auto"
+                    />
+                    @if($hasFilters)
+                        <x-button :label="__('app.common.reset')" wire:click="resetFilters" variant="ghost" size="cta" />
+                    @endif
+                </div>
             </div>
-            @if($hasFilters)
-                <x-button :label="__('app.common.reset')" wire:click="resetFilters" variant="ghost" size="cta" />
-            @endif
         </div>
 
-        <x-loading-banner target="status">{{ __('app.receipts.updating') }}</x-loading-banner>
+        <p class="text-xs text-content-muted">{{ __('app.receipts.export_help') }}</p>
+
+        <x-loading-banner target="status,dateFrom,dateTo">{{ __('app.receipts.updating') }}</x-loading-banner>
 
         <div class="hidden overflow-x-auto border-y border-border bg-white lg:block">
             <table class="min-w-full text-left text-sm">
@@ -239,34 +271,5 @@ new #[Layout('layouts::app')] class extends Component {
         </div>
 
         <div>{{ $receipts->links() }}</div>
-    </div>
-
-    <div class="border border-border bg-white p-5 sm:p-6">
-        <p class="text-sm font-medium text-content">{{ __('app.receipts.export_title') }}</p>
-        <p class="mt-2 text-xs text-content-muted">{{ __('app.receipts.export_help') }}</p>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-            <label class="block text-sm font-medium text-content">
-                {{ __('app.receipts.export_from') }}
-                <input type="date" wire:model="exportFrom" class="{{ $fieldClass }}">
-            </label>
-            <label class="block text-sm font-medium text-content">
-                {{ __('app.receipts.export_to') }}
-                <input type="date" wire:model="exportTo" class="{{ $fieldClass }}">
-            </label>
-            <label class="flex min-h-11 items-center gap-2 text-sm text-content lg:pb-2">
-                <input type="checkbox" wire:model="includeDrafts" class="rounded border-border">
-                {{ __('app.receipts.include_drafts') }}
-            </label>
-            <div>
-                <x-button
-                    :label="__('app.receipts.export_csv')"
-                    :link="$this->exportUrl()"
-                    download
-                    variant="secondary"
-                    size="cta"
-                    class="w-full sm:w-auto"
-                />
-            </div>
-        </div>
     </div>
 </section>

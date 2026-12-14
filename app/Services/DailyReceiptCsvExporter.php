@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\DailyReceiptStatus;
 use App\Enums\FiscalRegime;
 use App\Models\DailyReceipt;
 
@@ -14,14 +13,14 @@ class DailyReceiptCsvExporter
     public function export(
         string $from,
         string $to,
-        bool $includeDrafts = false,
+        ?string $status = null,
     ): array {
         $receipts = DailyReceipt::query()
             ->whereDate('date', '>=', $from)
             ->whereDate('date', '<=', $to)
             ->when(
-                ! $includeDrafts,
-                fn ($query) => $query->where('status', DailyReceiptStatus::Confirmed->value)
+                filled($status),
+                fn ($query) => $query->where('status', $status)
             )
             ->orderBy('progressive_year')
             ->orderBy('progressive_number')

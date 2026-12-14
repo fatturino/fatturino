@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\DailyReceiptCsvExporter;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DailyReceiptExportController extends Controller
@@ -13,13 +14,13 @@ class DailyReceiptExportController extends Controller
         $validated = $request->validate([
             'from' => ['required', 'date'],
             'to' => ['required', 'date', 'after_or_equal:from'],
-            'include_drafts' => ['sometimes', 'boolean'],
+            'status' => ['sometimes', 'nullable', 'string', Rule::in(['draft', 'confirmed'])],
         ]);
 
         $export = $exporter->export(
             from: $validated['from'],
             to: $validated['to'],
-            includeDrafts: $request->boolean('include_drafts'),
+            status: $validated['status'] ?? null,
         );
 
         return response()->streamDownload(

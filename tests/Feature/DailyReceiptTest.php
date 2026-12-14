@@ -189,7 +189,7 @@ it('exports one Excel row per sale with the detail columns', function () {
     $exporter = app(DailyReceiptCsvExporter::class);
     $split = VatSplit::fromGross(12200, VatRate::R22);
 
-    $export = $exporter->export('2026-12-01', '2026-12-31', includeDrafts: false);
+    $export = $exporter->export('2026-12-01', '2026-12-31', status: 'confirmed');
     expect($export['filename'])->toBe('daily-receipts-2026-12-01_2026-12-31.csv')
         ->and($export['content'])->toStartWith("\xEF\xBB\xBF")
         ->and($export['content'])->toContain('data;numero_progressivo;descrizione;imponibile;aliquota;importo_iva;totale;numero_transazione;note')
@@ -202,8 +202,8 @@ it('exports one Excel row per sale with the detail columns', function () {
         ->and($export['content'])->toContain('2026-12-07;2;Abbonamento;;;;250,00;B-1;')
         ->and($export['content'])->not->toContain('2026-12-08');
 
-    $withDrafts = $exporter->export('2026-12-01', '2026-12-31', includeDrafts: true);
-    expect($withDrafts['content'])->toContain('2026-12-08;99');
+    $allStatuses = $exporter->export('2026-12-01', '2026-12-31');
+    expect($allStatuses['content'])->toContain('2026-12-08;99');
 });
 
 it('downloads the CSV export for authenticated users', function () {
