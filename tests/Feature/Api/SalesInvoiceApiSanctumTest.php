@@ -26,22 +26,3 @@ it('supports sales invoice api create with sanctum session authentication', func
     $response->assertJsonPath('message', 'Fattura creata.');
     expect($response->json('invoice_id'))->not->toBeNull();
 });
-
-function salesInvoiceApiPayload(int $contactId, int $sequenceId): array
-{
-    return [
-        'contact_id' => $contactId,
-        'sequence_id' => $sequenceId,
-        'date' => '2026-05-21',
-        'document_type' => 'TD01',
-        'vat_payability' => 'I',
-        'lines' => [
-            [
-                'description' => 'Linea API Sanctum',
-                'quantity' => 1,
-                'unit_price' => 100,
-                'vat_rate' => 'R22',
-            ],
-        ],
-    ];
-}

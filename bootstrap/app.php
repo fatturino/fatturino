@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnforceCloudEntitlement;
+use App\Http\Middleware\RequireApiAbility;
 use App\Http\Middleware\RequireCapability;
 use App\Http\Middleware\ShareSystemNotices;
 use App\Http\Middleware\ValidateOpenApiWebhook;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'capability' => RequireCapability::class,
+            'ability' => RequireApiAbility::class,
             'openapi.webhook' => ValidateOpenApiWebhook::class,
             'cloud.entitlement' => EnforceCloudEntitlement::class,
         ]);

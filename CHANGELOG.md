@@ -10,6 +10,11 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Aggiunto
+
+- Chiavi API Sanctum (Bearer) con prefisso `fatt_`, nome, scadenza e perimetro (abilities), gestibili da Impostazioni → Chiavi API.
+- Controllo abilities sugli endpoint `/api/v1` esistenti (`ateco:read`, `sales-invoices:write`); la sessione first-party resta senza checklist.
+
 ## [0.2.1] - 2026-12-16
 
 ### Risolto

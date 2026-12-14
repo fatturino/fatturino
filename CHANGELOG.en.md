@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Sanctum API keys (Bearer) with `fatt_` prefix, name, expiry, and abilities, managed under Settings → API keys.
+- Ability checks on existing `/api/v1` endpoints (`ateco:read`, `sales-invoices:write`); first-party session auth stays unrestricted by abilities.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed

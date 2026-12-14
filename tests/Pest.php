@@ -50,7 +50,21 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function salesInvoiceApiPayload(int $contactId, int $sequenceId): array
 {
-    // ..
+    return [
+        'contact_id' => $contactId,
+        'sequence_id' => $sequenceId,
+        'date' => '2026-05-21',
+        'document_type' => 'TD01',
+        'vat_payability' => 'I',
+        'lines' => [
+            [
+                'description' => 'Linea API Sanctum',
+                'quantity' => 1,
+                'unit_price' => 100,
+                'vat_rate' => 'R22',
+            ],
+        ],
+    ];
 }
