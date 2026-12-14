@@ -138,10 +138,12 @@ class DailyReceiptWriter
 
     private function nextProgressiveNumber(int $year): int
     {
+        // Postgres rejects FOR UPDATE with aggregates (MAX); lock the latest row instead.
         $max = DailyReceipt::query()
             ->where('progressive_year', $year)
+            ->orderByDesc('progressive_number')
             ->lockForUpdate()
-            ->max('progressive_number');
+            ->value('progressive_number');
 
         return ((int) $max) + 1;
     }

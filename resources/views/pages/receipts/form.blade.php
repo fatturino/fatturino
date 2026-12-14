@@ -233,10 +233,11 @@ new #[Layout('layouts::app')] class extends Component {
 </x-slot:header>
 
 @php
-    $fieldClass = 'input-field mt-1.5 block w-full';
+    $fieldClass = 'input-field block h-11 w-full';
     $statusOptions = collect(\App\Enums\DailyReceiptStatus::cases())
         ->mapWithKeys(fn (\App\Enums\DailyReceiptStatus $statusOption) => [$statusOption->value => $statusOption->label()])
         ->all();
+    $vatRateOptions = $this->retailVatRates();
 @endphp
 
 <section class="space-y-8">
@@ -277,53 +278,55 @@ new #[Layout('layouts::app')] class extends Component {
                 <table class="min-w-full text-left text-sm">
                     <thead class="border-b border-border bg-surface-muted text-content-muted">
                         <tr>
-                            <th scope="col" class="px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_date') }}</th>
-                            <th scope="col" class="min-w-48 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_description') }}</th>
-                            <th scope="col" class="px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_total') }}</th>
+                            <th scope="col" class="whitespace-nowrap px-3 py-2.5 text-xs font-medium">{{ __('app.receipts.col_date') }}</th>
+                            <th scope="col" class="min-w-48 px-3 py-2.5 text-xs font-medium">{{ __('app.receipts.col_description') }}</th>
+                            <th scope="col" class="min-w-28 whitespace-nowrap px-3 py-2.5 text-xs font-medium">{{ __('app.receipts.col_total') }}</th>
                             @if(! $this->isRf19())
-                                <th scope="col" class="min-w-36 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_vat_rate') }}</th>
+                                <th scope="col" class="min-w-44 px-3 py-2.5 text-xs font-medium">{{ __('app.receipts.col_vat_rate') }}</th>
                             @endif
-                            <th scope="col" class="min-w-40 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_transaction') }}</th>
-                            <th scope="col" class="min-w-40 px-3 py-2 text-xs font-medium">{{ __('app.receipts.col_notes') }}</th>
+                            <th scope="col" class="min-w-40 px-3 py-2.5 text-xs font-medium">{{ __('app.receipts.col_transaction') }}</th>
+                            <th scope="col" class="min-w-40 px-3 py-2.5 text-xs font-medium">{{ __('app.receipts.col_notes') }}</th>
                             @if(! $this->isEditing())
-                                <th scope="col" class="w-14 px-3 py-2 text-xs font-medium"><span class="sr-only">{{ __('app.receipts.col_actions') }}</span></th>
+                                <th scope="col" class="w-24 px-3 py-2.5 text-xs font-medium"><span class="sr-only">{{ __('app.receipts.col_actions') }}</span></th>
                             @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach($rows as $index => $row)
                             <tr wire:key="receipt-row-{{ $index }}">
-                                <td class="px-3 py-3 align-top">
-                                    <input type="date" wire:model="rows.{{ $index }}.date" class="{{ $fieldClass }} mt-0" required>
+                                <td class="px-3 py-2.5 align-middle">
+                                    <input type="date" wire:model="rows.{{ $index }}.date" class="{{ $fieldClass }}" required>
                                     @error('rows.'.$index.'.date') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                                 </td>
-                                <td class="px-3 py-3 align-top">
-                                    <input type="text" wire:model="rows.{{ $index }}.description" class="{{ $fieldClass }} mt-0" placeholder="{{ __('app.receipts.description_placeholder') }}">
+                                <td class="px-3 py-2.5 align-middle">
+                                    <input type="text" wire:model="rows.{{ $index }}.description" class="{{ $fieldClass }}" placeholder="{{ __('app.receipts.description_placeholder') }}">
                                     @error('rows.'.$index.'.description') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                                 </td>
-                                <td class="px-3 py-3 align-top">
-                                    <input type="text" wire:model.live="rows.{{ $index }}.gross_euros" class="{{ $fieldClass }} mt-0" inputmode="decimal" placeholder="0,00">
+                                <td class="px-3 py-2.5 align-middle">
+                                    <input type="text" wire:model.live="rows.{{ $index }}.gross_euros" class="{{ $fieldClass }}" inputmode="decimal" placeholder="0,00">
                                     @error('rows.'.$index.'.gross_euros') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                                 </td>
                                 @if(! $this->isRf19())
-                                    <td class="px-3 py-3 align-top">
-                                        <x-select
-                                            wire:model="rows.{{ $index }}.vat_rate"
-                                            :options="$this->retailVatRates()"
-                                        />
+                                    <td class="px-3 py-2.5 align-middle">
+                                        {{-- Native select in-table: x-select dropdown is clipped/stacked under sibling cells --}}
+                                        <select wire:model="rows.{{ $index }}.vat_rate" class="{{ $fieldClass }}">
+                                            @foreach($vatRateOptions as $rate)
+                                                <option value="{{ $rate['id'] }}">{{ $rate['name'] }}</option>
+                                            @endforeach
+                                        </select>
                                         @error('rows.'.$index.'.vat_rate') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                                     </td>
                                 @endif
-                                <td class="px-3 py-3 align-top">
-                                    <input type="text" wire:model="rows.{{ $index }}.transaction_number" class="{{ $fieldClass }} mt-0" placeholder="{{ __('app.receipts.transaction_placeholder') }}">
+                                <td class="px-3 py-2.5 align-middle">
+                                    <input type="text" wire:model="rows.{{ $index }}.transaction_number" class="{{ $fieldClass }}" placeholder="{{ __('app.receipts.transaction_placeholder') }}">
                                     @error('rows.'.$index.'.transaction_number') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                                 </td>
-                                <td class="px-3 py-3 align-top">
-                                    <input type="text" wire:model="rows.{{ $index }}.notes" class="{{ $fieldClass }} mt-0">
+                                <td class="px-3 py-2.5 align-middle">
+                                    <input type="text" wire:model="rows.{{ $index }}.notes" class="{{ $fieldClass }}">
                                     @error('rows.'.$index.'.notes') <span class="mt-1 block text-xs text-danger">{{ $message }}</span> @enderror
                                 </td>
                                 @if(! $this->isEditing())
-                                    <td class="px-3 py-3 align-top text-right">
+                                    <td class="px-3 py-2.5 align-middle text-right">
                                         <x-button type="button" :label="__('app.receipts.remove_sale')" wire:click="removeRow({{ $index }})" variant="ghost" size="sm" />
                                     </td>
                                 @endif
