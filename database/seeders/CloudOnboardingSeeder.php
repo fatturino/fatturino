@@ -62,12 +62,37 @@ class CloudOnboardingSeeder extends Seeder
         $company->company_country = (string) ($onboarding['company_country'] ?? 'IT');
         $company->company_pec = (string) ($onboarding['company_pec'] ?? '');
         $company->company_sdi_code = (string) ($onboarding['company_sdi_code'] ?? '0000000');
+        $company->company_ateco_codes = $this->atecoCodes($onboarding);
         $company->rf19_self_invoices_enabled = false;
         $company->save();
+        app()->forgetInstance(CompanySettings::class);
 
         $invoice = app(InvoiceSettings::class);
         $invoice->withholding_tax_enabled = (bool) ($onboarding['withholding_tax_enabled'] ?? false);
         $invoice->auto_stamp_duty = (bool) ($onboarding['auto_stamp_duty'] ?? false);
         $invoice->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $onboarding
+     * @return list<string>|null
+     */
+    private function atecoCodes(array $onboarding): ?array
+    {
+        $raw = $onboarding['company_ateco_codes'] ?? null;
+
+        if (! is_array($raw) || $raw === []) {
+            return null;
+        }
+
+        $codes = array_values(array_unique(array_filter(
+            array_map(
+                static fn (mixed $code): string => is_string($code) ? trim($code) : '',
+                $raw,
+            ),
+            static fn (string $code): bool => $code !== '',
+        )));
+
+        return $codes === [] ? null : $codes;
     }
 }

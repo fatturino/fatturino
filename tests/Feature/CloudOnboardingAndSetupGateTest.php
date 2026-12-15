@@ -82,6 +82,7 @@ it('seeds the admin user and company settings from tenant onboarding data', func
             'company_sdi_code' => 'ABC1234',
             'withholding_tax_enabled' => false,
             'auto_stamp_duty' => true,
+            'company_ateco_codes' => ['62.10.00', '62.20.10'],
         ],
         'tenant_admin_password' => 'password-setup',
     ]);
@@ -96,12 +97,18 @@ it('seeds the admin user and company settings from tenant onboarding data', func
             '--realpath' => true,
         ]);
 
+        // Tenant :memory: can share connection state with prior examples; start from an empty users table.
+        User::query()->delete();
+        app()->forgetInstance(CompanySettings::class);
+        app()->forgetInstance(InvoiceSettings::class);
+
         (new CloudOnboardingSeeder)->run();
 
         expect(User::query()->where('email', 'mario@example.test')->exists())->toBeTrue()
             ->and((bool) User::query()->where('email', 'mario@example.test')->value('is_admin'))->toBeTrue()
             ->and(app(CompanySettings::class)->company_name)->toBe('Rossi SRL')
             ->and(app(CompanySettings::class)->company_fiscal_regime)->toBe('RF19')
+            ->and(app(CompanySettings::class)->company_ateco_codes)->toBe(['62.10.00', '62.20.10'])
             ->and(app(InvoiceSettings::class)->auto_stamp_duty)->toBeTrue();
     } finally {
         tenancy()->end();
