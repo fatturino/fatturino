@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Tools;
 
+use App\Enums\ApiAbility;
+use App\Mcp\Concerns\RequiresMcpAbility;
 use App\Models\SelfInvoice;
 use App\Support\SelfInvoicePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,10 +18,12 @@ use Laravel\Mcp\Server\Tool;
 #[Description('Get one self-invoice (autofattura) by id, including line items. Amounts (totals and unit_price) are in euros.')]
 class GetSelfInvoiceTool extends Tool
 {
+    use RequiresMcpAbility;
+
     public function handle(Request $request): Response|ResponseFactory
     {
-        if ($request->user() === null) {
-            return Response::error('Authentication required.');
+        if ($denied = $this->ensureMcpAbility($request, ApiAbility::SelfInvoicesRead)) {
+            return $denied;
         }
 
         try {

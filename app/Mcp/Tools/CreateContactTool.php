@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Tools;
 
+use App\Enums\ApiAbility;
+use App\Mcp\Concerns\RequiresMcpAbility;
 use App\Models\Contact;
 use App\Rules\ItalianTaxCode;
 use App\Rules\ItalianVatNumber;
@@ -19,10 +21,12 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent(false)]
 class CreateContactTool extends Tool
 {
+    use RequiresMcpAbility;
+
     public function handle(Request $request): Response|ResponseFactory
     {
-        if ($request->user() === null) {
-            return Response::error('Authentication required.');
+        if ($denied = $this->ensureMcpAbility($request, ApiAbility::ContactsWrite)) {
+            return $denied;
         }
 
         try {

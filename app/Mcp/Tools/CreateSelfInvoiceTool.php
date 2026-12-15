@@ -3,6 +3,8 @@
 namespace App\Mcp\Tools;
 
 use App\Actions\SaveSelfInvoice;
+use App\Enums\ApiAbility;
+use App\Mcp\Concerns\RequiresMcpAbility;
 use App\Support\SelfInvoicePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -19,14 +21,16 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent(false)]
 class CreateSelfInvoiceTool extends Tool
 {
+    use RequiresMcpAbility;
+
     public function __construct(
         private readonly SaveSelfInvoice $saveSelfInvoice,
     ) {}
 
     public function handle(Request $request): Response|ResponseFactory
     {
-        if ($request->user() === null) {
-            return Response::error('Authentication required.');
+        if ($denied = $this->ensureMcpAbility($request, ApiAbility::SelfInvoicesWrite)) {
+            return $denied;
         }
 
         try {

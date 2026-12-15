@@ -6,6 +6,9 @@ use App\Auth\SanctumGuard;
 use App\Contracts\EnvironmentCapabilities;
 use App\Contracts\LoginCustomizer;
 use App\Contracts\SdiProvider;
+use App\Enums\ApiAbility;
+use App\Http\Controllers\Mcp\ApproveMcpAuthorizationController;
+use App\Http\Controllers\Mcp\McpAuthorizationController;
 use App\Mail\ScalewayTemTransport;
 use App\Services\DemoCapabilities;
 use App\Services\DemoLoginCustomizer;
@@ -22,6 +25,7 @@ use App\Settings\BackupSettings;
 use App\Settings\OpenApiSettings;
 use Illuminate\Auth\RequestGuard;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +34,11 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Server\Registrar as McpRegistrar;
+use Laravel\Passport\Http\Controllers\ApproveAuthorizationController;
+use Laravel\Passport\Http\Controllers\AuthorizationController;
 use Laravel\Passport\Passport;
+use Laravel\Sanctum\TransientToken;
 use Livewire\Blaze\Blaze;
 use PostHog\PostHog;
 
@@ -79,6 +87,25 @@ class AppServiceProvider extends ServiceProvider
         Passport::loadKeysFrom(storage_path());
         Passport::authorizationView(fn (array $parameters) => view('mcp.authorize', $parameters));
 
+        // Consent always shows ability switches; approve writes selected domain scopes.
+        $this->app->bind(AuthorizationController::class, McpAuthorizationController::class);
+        $this->app->bind(ApproveAuthorizationController::class, ApproveMcpAuthorizationController::class);
+        $this->app->when([
+            McpAuthorizationController::class,
+            ApproveMcpAuthorizationController::class,
+        ])->needs(StatefulGuard::class)->give(
+            fn () => Auth::guard(config('passport.guard', null))
+        );
+
+        // After laravel/mcp registers mcp:use, merge domain abilities as Passport scopes.
+        $this->app->booted(function (): void {
+            $scopes = McpRegistrar::ensureMcpScope();
+            foreach (ApiAbility::mcpCases() as $ability) {
+                $scopes[$ability->value] = $ability->label();
+            }
+            Passport::tokensCan($scopes);
+        });
+
         // Sanctum PAT on User alongside Passport: custom guard recognizes HasSanctumApiTokens.
         Auth::resolved(function ($auth): void {
             $auth->extend('sanctum', function ($app, string $name, array $config) use ($auth) {
@@ -97,6 +124,22 @@ class AppServiceProvider extends ServiceProvider
 
                 return $guard;
             });
+        });
+
+        RateLimiter::for('api', function (Request $request) {
+            $user = $request->user();
+            if ($user !== null && method_exists($user, 'currentSanctumAccessToken')) {
+                $token = $user->currentSanctumAccessToken();
+                if ($token !== null && ! $token instanceof TransientToken && isset($token->id)) {
+                    return Limit::perMinute(120)->by('api_token:'.$token->id);
+                }
+            }
+
+            if ($user !== null) {
+                return Limit::perMinute(120)->by('api_user:'.$user->getAuthIdentifier());
+            }
+
+            return Limit::perMinute(30)->by($request->ip());
         });
 
         RateLimiter::for('mcp', function (Request $request) {

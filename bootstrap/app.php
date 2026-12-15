@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             EnsureFrontendRequestsAreStateful::class,
         ]);
+        $middleware->throttleApi();
         $middleware->web(append: [
             EnforceCloudEntitlement::class,
             ShareSystemNotices::class,

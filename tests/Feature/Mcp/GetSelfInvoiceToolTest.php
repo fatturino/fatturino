@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ApiAbility;
 use App\Enums\InvoiceStatus;
 use App\Mcp\Servers\FatturinoServer;
 use App\Mcp\Tools\GetSelfInvoiceTool;
@@ -9,6 +10,7 @@ use App\Models\User;
 
 it('returns self invoice detail with lines in euros', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::SelfInvoicesRead]);
     $contact = Contact::factory()->create(['name' => 'Fornitore Dettaglio']);
 
     $invoice = SelfInvoice::factory()->create([
@@ -56,6 +58,7 @@ it('returns self invoice detail with lines in euros', function () {
 
 it('returns a tool error when self invoice is missing', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::SelfInvoicesRead]);
 
     FatturinoServer::actingAs($user)->tool(GetSelfInvoiceTool::class, [
         'id' => 999999,
