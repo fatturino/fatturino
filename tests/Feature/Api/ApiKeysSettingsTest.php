@@ -77,9 +77,11 @@ it('enables and disables every ability with the master toggle', function () {
         $component->assertSet('abilityToggles.'.$ability->name, false);
     }
 
+    foreach (ApiAbility::cases() as $ability) {
+        $component->set('abilityToggles.'.$ability->name, true);
+    }
+
     $component
-        ->set('abilityToggles.'.ApiAbility::AtecoRead->name, true)
-        ->set('abilityToggles.'.ApiAbility::SalesInvoicesWrite->name, true)
         ->assertSet('allAbilitiesEnabled', true)
         ->set('abilityToggles.'.ApiAbility::AtecoRead->name, false)
         ->assertSet('allAbilitiesEnabled', false);

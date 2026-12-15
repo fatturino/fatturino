@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Sanctum API keys (Bearer) with `fatt_` prefix, name, expiry, and abilities, managed under Settings → API keys.
-- Ability checks on existing `/api/v1` endpoints (`ateco:read`, `sales-invoices:write`); first-party session auth stays unrestricted by abilities.
+- Ability checks on `/api/v1` endpoints; first-party session auth stays unrestricted by abilities.
+- REST MCP-parity endpoints: contact search/create (`contacts:read` / `contacts:write`) and self-invoice list/get/create-draft (`self-invoices:read` / `self-invoices:write`), alongside `ateco:read` and `sales-invoices:write`.
 
 ## [0.2.1] - 2026-12-16
 

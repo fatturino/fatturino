@@ -1491,7 +1491,11 @@ return [
         ],
         'abilities' => [
             'ateco_read' => 'Cerca codici ATECO',
+            'contacts_read' => 'Cerca contatti',
+            'contacts_write' => 'Crea contatti fornitore',
             'sales_invoices_write' => 'Crea fatture di vendita',
+            'self_invoices_read' => 'Elenca e visualizza autofatture',
+            'self_invoices_write' => 'Crea autofatture in bozza',
         ],
         'errors' => [
             'unauthenticated' => 'Devi essere autenticato.',

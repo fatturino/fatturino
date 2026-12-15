@@ -3,7 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Actions\SaveSelfInvoice;
-use App\Models\FiscalDocument;
+use App\Support\SelfInvoicePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
@@ -51,7 +51,7 @@ class CreateSelfInvoiceTool extends Tool
             return Response::error(collect($exception->errors())->flatten()->implode(' '));
         }
 
-        return Response::structured($this->serializeInvoice($invoice));
+        return Response::structured(SelfInvoicePresenter::created($invoice));
     }
 
     /**
@@ -91,26 +91,6 @@ class CreateSelfInvoiceTool extends Tool
                 ]))
                 ->min(1)
                 ->required(),
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    private function serializeInvoice(FiscalDocument $invoice): array
-    {
-        return [
-            'id' => $invoice->id,
-            'number' => $invoice->number,
-            'status' => $invoice->status?->value ?? (string) $invoice->status,
-            'type' => $invoice->type,
-            'document_type' => $invoice->document_type,
-            'date' => $invoice->date?->toDateString(),
-            'contact_id' => $invoice->contact_id,
-            'related_invoice_number' => $invoice->related_invoice_number,
-            'related_invoice_date' => $invoice->related_invoice_date?->toDateString(),
-            'total_net' => $invoice->total_net,
-            'total_vat' => $invoice->total_vat,
-            'total_gross' => $invoice->total_gross,
-            'sdi_sent' => false,
         ];
     }
 }

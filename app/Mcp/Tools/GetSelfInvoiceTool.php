@@ -2,8 +2,8 @@
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\Support\SelfInvoiceMcpPresenter;
 use App\Models\SelfInvoice;
+use App\Support\SelfInvoicePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +38,7 @@ class GetSelfInvoiceTool extends Tool
             return Response::error('Self-invoice not found.');
         }
 
-        return Response::structured(SelfInvoiceMcpPresenter::detail($invoice));
+        return Response::structured(SelfInvoicePresenter::detail($invoice));
     }
 
     /**

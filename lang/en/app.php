@@ -1436,7 +1436,11 @@ return [
         ],
         'abilities' => [
             'ateco_read' => 'Search ATECO codes',
+            'contacts_read' => 'Search contacts',
+            'contacts_write' => 'Create supplier contacts',
             'sales_invoices_write' => 'Create sales invoices',
+            'self_invoices_read' => 'List and view self-invoices',
+            'self_invoices_write' => 'Create draft self-invoices',
         ],
         'errors' => [
             'unauthenticated' => 'You must be signed in.',

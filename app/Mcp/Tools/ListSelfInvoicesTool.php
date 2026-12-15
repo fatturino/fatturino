@@ -3,8 +3,8 @@
 namespace App\Mcp\Tools;
 
 use App\Enums\InvoiceStatus;
-use App\Mcp\Support\SelfInvoiceMcpPresenter;
 use App\Models\SelfInvoice;
+use App\Support\SelfInvoicePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
@@ -76,7 +76,7 @@ class ListSelfInvoicesTool extends Tool
         return Response::structured([
             'year' => $year,
             'self_invoices' => $invoices
-                ->map(fn (SelfInvoice $invoice): array => SelfInvoiceMcpPresenter::header($invoice))
+                ->map(fn (SelfInvoice $invoice): array => SelfInvoicePresenter::header($invoice))
                 ->all(),
         ]);
     }

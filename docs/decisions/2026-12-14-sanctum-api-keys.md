@@ -20,8 +20,11 @@ MCP already uses Passport OAuth (browser consent). Sanctum was already guarding
 - Enforce abilities with `ability:` middleware on API routes. Session /
   TransientToken first-party auth keeps full access (no ability checklist).
 - Manage keys in settings UI (`settings.api-keys`), secret shown once at create.
-- UI lists only abilities wired to live endpoints (`ateco:read`,
-  `sales-invoices:write`). Broader domain map stays roadmap, not selectable yet.
+- UI lists only abilities wired to live endpoints. Current REST surface (MCP
+  parity plus prior endpoints): `ateco:read`, `contacts:read`,
+  `contacts:write`, `sales-invoices:write`, `self-invoices:read`,
+  `self-invoices:write`. Broader domain map (other document types, SDI, email)
+  stays roadmap, not selectable yet.
 
 ## Consequences
 
