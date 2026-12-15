@@ -25,6 +25,14 @@ MCP already uses Passport OAuth (browser consent). Sanctum was already guarding
   `contacts:write`, `sales-invoices:write`, `self-invoices:read`,
   `self-invoices:write`. Broader domain map (other document types, SDI, email)
   stays roadmap, not selectable yet.
+- **MCP ↔ REST ability parity:** domain capabilities exposed via MCP tools and
+  via `/api/v1` stay in lockstep. Adding or changing a machine-facing ability
+  on one channel requires the matching surface on the other in the same change
+  (same domain action, draft-only / no-SDI rules included). Auth stacks stay
+  separate (Passport `mcp:use` vs Sanctum `ApiAbility`); parity is about what
+  the product can do, not identical token scopes. Endpoints that exist only for
+  first-party UI (e.g. `ateco:read`) or REST-only history may sit outside MCP
+  until deliberately promoted.
 
 ## Consequences
 
@@ -32,6 +40,8 @@ MCP already uses Passport OAuth (browser consent). Sanctum was already guarding
   `token_prefix` default `fatt_`; plain token has no `id|` prefix).
 - New ADR-related docs: this record; MCP ADR remains authoritative for OAuth.
 - Expanding `/api/v1` requires new `ApiAbility` cases, route middleware, UI
-  checkboxes, and tests in the same change.
+  checkboxes, and tests in the same change; if the ability is domain MCP
+  territory, add or update the MCP tool in the same change (and the reverse).
 - Cloud tenancy continues to wrap the `api` middleware group; no fiscal-domain
   Cloud gates introduced.
+- Operational note: [docs/agent-memory/mcp-rest-ability-parity.md](../agent-memory/mcp-rest-ability-parity.md).
