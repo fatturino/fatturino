@@ -12,7 +12,7 @@ Thank you for improving Fatturino. This project handles Italian electronic-invoi
 
 ## Local setup
 
-Use PHP 8.2 or newer, Composer 2, Bun 1.3 or newer, and SQLite, PostgreSQL, or MySQL. Bun is the only supported frontend package manager.
+Use PHP 8.3 or newer, Composer 2, Bun 1.3 or newer, and SQLite, PostgreSQL, or MySQL. Bun is the only supported frontend package manager.
 
 ```sh
 composer install

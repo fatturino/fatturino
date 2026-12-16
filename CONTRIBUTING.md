@@ -12,7 +12,7 @@ Grazie per voler migliorare Fatturino. Il progetto gestisce dati di fatturazione
 
 ## Configurazione locale
 
-Usa PHP 8.2 o superiore, Composer 2, Bun 1.3 o superiore e SQLite, PostgreSQL o MySQL. Bun è l'unico package manager frontend supportato.
+Usa PHP 8.3 o superiore, Composer 2, Bun 1.3 o superiore e SQLite, PostgreSQL o MySQL. Bun è l'unico package manager frontend supportato.
 
 ```sh
 composer install
