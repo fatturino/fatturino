@@ -14,6 +14,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 - Registro corrispettivi locale sotto Fisco (registro piatto): una riga per vendita con progressivo Fatturino automatico, n. transazione SaaS, note; form a tutta larghezza; CSV dettaglio per il commercialista (data, progressivo, descrizione, imponibile, aliquota, IVA, totale, transazione, note). RF01 con split IVA automatico, RF19 solo importo. Non invia nulla all’Agenzia delle Entrate.
 
+### Modificato
+
+- Aggiornamento a Laravel 13 (PHP 8.3+): middleware anti-forgery, serializzazione sessione JSON e cache senza unserializzazione di classi arbitrarie. Al deploy le sessioni esistenti richiedono un nuovo login.
+
 ## [0.1.2] - 2026-12-04
 
 ### Modificato

@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [
             EnforceCloudEntitlement::class,
         ]);
-        $middleware->validateCsrfTokens(except: [
+        $middleware->preventRequestForgery(except: [
             'api/v1/openapi/webhook',
         ]);
         // Trust all proxies — required for correct URL generation behind reverse proxy (Uncloud/Caddy)

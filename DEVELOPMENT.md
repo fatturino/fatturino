@@ -4,7 +4,7 @@
 
 ## Toolchain
 
-Usa PHP 8.2 o superiore, Composer 2, Bun 1.3 o superiore e SQLite, PostgreSQL o MySQL. Bun è il package manager frontend supportato; [`bun.lock`](bun.lock) è autorevole. Non creare un lockfile npm.
+Usa PHP 8.3 o superiore, Composer 2, Bun 1.3 o superiore e SQLite, PostgreSQL o MySQL. Bun è il package manager frontend supportato; [`bun.lock`](bun.lock) è autorevole. Non creare un lockfile npm.
 
 ## Installazione ed esecuzione
 
@@ -58,7 +58,7 @@ Prima di ogni `git push`, se il range include path app/frontend (o `scripts/`, l
 
 ## Architettura
 
-Laravel 12 e Livewire 4 implementano l'applicazione. I controller validano l'input HTTP e delegano i flussi documentali a classi action e service. PostgreSQL, sessioni, cache e queue predefiniti supportano la topologia Docker AIO. XML fiscali e PDF di cortesia finali sono snapshot immutabili sul disco documenti configurato. I callback SDI sono autenticati bearer, rate limited, limitati nella dimensione del body, validati JSON e processati tramite record di inbound log.
+Laravel 13 e Livewire 4 implementano l'applicazione. I controller validano l'input HTTP e delegano i flussi documentali a classi action e service. PostgreSQL, sessioni, cache e queue predefiniti supportano la topologia Docker AIO. XML fiscali e PDF di cortesia finali sono snapshot immutabili sul disco documenti configurato. I callback SDI sono autenticati bearer, rate limited, limitati nella dimensione del body, validati JSON e processati tramite record di inbound log.
 
 Directory principali: `app/` codice applicativo, `resources/` asset Blade/Livewire, `routes/` entry point HTTP e console, `database/` schema/impostazioni/seeder, `tests/` test Pest, `docker/` bootstrap container e `docs/decisions/` ADR.
 

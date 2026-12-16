@@ -50,7 +50,7 @@ La demo contiene dati fittizi, non richiede registrazione e viene ripristinata p
 
 | Layer           | Tecnologia                                  |
 | --------------- | ------------------------------------------- |
-| **Backend**     | Laravel 12, PHP 8.2+                        |
+| **Backend**     | Laravel 13, PHP 8.3+                        |
 | **Interfaccia** | Laravel Livewire 4 + componenti Blade       |
 | **Frontend**    | Vite 7, Tailwind CSS 4, Bun                 |
 | **Test**        | Pest                                        |
@@ -146,7 +146,7 @@ Consulta la [guida Docker completa](docker/README.md) prima di esporre l'istanza
 
 ### Architettura e limiti
 
-L'applicazione usa Laravel 12 e Livewire 4. I controller validano l'input HTTP e delegano i flussi fiscali a servizi e action; XML e PDF finali sono snapshot immutabili sul disco `documents`. L'immagine AIO include NGINX, PHP-FPM, queue worker, scheduler e PostgreSQL: è adatta al self-hosting semplice, ma costituisce un singolo failure domain. Per il cloud imposta `DOCUMENTS_DISK=s3` e credenziali S3 a privilegio minimo.
+L'applicazione usa Laravel 13 e Livewire 4. I controller validano l'input HTTP e delegano i flussi fiscali a servizi e action; XML e PDF finali sono snapshot immutabili sul disco `documents`. L'immagine AIO include NGINX, PHP-FPM, queue worker, scheduler e PostgreSQL: è adatta al self-hosting semplice, ma costituisce un singolo failure domain. Per il cloud imposta `DOCUMENTS_DISK=s3` e credenziali S3 a privilegio minimo.
 
 Le integrazioni SDI richiedono un account OpenAPI e configurazione esplicita. Fatturino non sostituisce consulenza fiscale, conservazione digitale a norma, monitoraggio infrastrutturale, backup verificati o una valutazione legale della configurazione dell'istanza.
 
