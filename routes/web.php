@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AtecoSearchController;
 use App\Http\Controllers\BackupDownloadController;
 use App\Http\Controllers\BackupFilesDownloadController;
 use App\Http\Controllers\CompanySettingsController;
@@ -175,6 +176,9 @@ Route::middleware('auth')->group(function () {
 
     // Settings
     Route::livewire('/company-settings', 'pages::settings.company')->name('settings.company')->defaults('title', 'Dati Azienda');
+    Route::get('/company-settings/ateco/search', AtecoSearchController::class)
+        ->middleware('throttle:60,1')
+        ->name('settings.company.ateco.search');
     Route::get('/company-settings/logo', [CompanySettingsController::class, 'logo'])->name('settings.company.logo');
     Route::put('/company-settings', [CompanySettingsController::class, 'update'])->middleware('capability:edit-company-settings')->name('settings.company.update');
     Route::livewire('/invoice-settings', 'pages::settings.invoice')->name('settings.invoice')->defaults('title', 'Impostazioni Fatture');

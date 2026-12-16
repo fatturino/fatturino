@@ -10,6 +10,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Risolto
+
+- La ricerca dei codici ATECO in Impostazioni azienda non restituisce più 401: usa la sessione web autenticata invece di Sanctum SPA.
+
 ## [0.2.0] - 2026-12-16
 
 ### Aggiunto
