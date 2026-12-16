@@ -4,6 +4,7 @@ use App\Http\Controllers\BackupDownloadController;
 use App\Http\Controllers\BackupFilesDownloadController;
 use App\Http\Controllers\CompanySettingsController;
 use App\Http\Controllers\CreditNotesController;
+use App\Http\Controllers\DailyReceiptExportController;
 use App\Http\Controllers\EmailSettingsController;
 use App\Http\Controllers\F24AttachmentController;
 use App\Http\Controllers\InvoiceSettingsController;
@@ -158,6 +159,16 @@ Route::middleware('auth')->group(function () {
         ->defaults('title', 'Modifica versamento F24')
         ->defaults('breadcrumbs', [['label' => 'Versamenti F24', 'url' => '/f24'], ['label' => 'Modifica']]);
     Route::get('/f24/attachment', F24AttachmentController::class)->name('f24.attachment');
+
+    // Daily receipts register (local tracking + CSV export)
+    Route::livewire('/receipts', 'pages::receipts.index')->name('receipts.index');
+    Route::livewire('/receipts/create', 'pages::receipts.form')->name('receipts.create')
+        ->defaults('title', 'Nuova chiusura corrispettivi')
+        ->defaults('breadcrumbs', [['label' => 'Corrispettivi', 'url' => '/receipts'], ['label' => 'Nuova']]);
+    Route::get('/receipts/export', DailyReceiptExportController::class)->name('receipts.export');
+    Route::livewire('/receipts/{dailyReceipt}/edit', 'pages::receipts.form')->name('receipts.edit')
+        ->defaults('title', 'Modifica chiusura corrispettivi')
+        ->defaults('breadcrumbs', [['label' => 'Corrispettivi', 'url' => '/receipts'], ['label' => 'Modifica']]);
 
     // Sequences
     Route::livewire('/sequences', 'pages::settings.sequences')->name('sequences.index')->defaults('title', 'Sequenze');

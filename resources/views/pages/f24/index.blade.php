@@ -144,8 +144,18 @@ new #[Layout('layouts::app')] class extends Component {
 </x-slot:header>
 
 @php
-    $fieldClass = 'input-field mt-1.5 block w-full';
     $hasFilters = $status !== '' || $category !== '';
+    $statusFilterOptions = ['' => __('app.common.all')];
+    foreach ($statuses as $statusOption) {
+        if ($statusOption === \App\Enums\F24PaymentStatus::Draft) {
+            continue;
+        }
+        $statusFilterOptions[$statusOption->value] = $statusOption->label();
+    }
+    $categoryFilterOptions = ['' => __('app.common.all')];
+    foreach ($categories as $categoryOption) {
+        $categoryFilterOptions[$categoryOption->value] = $categoryOption->label();
+    }
 @endphp
 
 <section class="space-y-5">
@@ -190,26 +200,16 @@ new #[Layout('layouts::app')] class extends Component {
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div class="grid w-full flex-1 gap-3 sm:grid-cols-2">
-            <label class="block text-sm font-medium text-content">
-                {{ __('app.f24.filter_status') }}
-                <select wire:model.live="status" class="{{ $fieldClass }}">
-                    <option value="">{{ __('app.common.all') }}</option>
-                    @foreach($statuses as $statusOption)
-                        @if($statusOption !== \App\Enums\F24PaymentStatus::Draft)
-                            <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
-                        @endif
-                    @endforeach
-                </select>
-            </label>
-            <label class="block text-sm font-medium text-content">
-                {{ __('app.f24.filter_category') }}
-                <select wire:model.live="category" class="{{ $fieldClass }}">
-                    <option value="">{{ __('app.common.all') }}</option>
-                    @foreach($categories as $categoryOption)
-                        <option value="{{ $categoryOption->value }}">{{ $categoryOption->label() }}</option>
-                    @endforeach
-                </select>
-            </label>
+            <x-select
+                :label="__('app.f24.filter_status')"
+                wire:model.live="status"
+                :options="$statusFilterOptions"
+            />
+            <x-select
+                :label="__('app.f24.filter_category')"
+                wire:model.live="category"
+                :options="$categoryFilterOptions"
+            />
         </div>
         @if($hasFilters)
             <x-button :label="__('app.common.reset')" wire:click="resetFilters" variant="ghost" size="cta" />

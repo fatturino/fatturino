@@ -10,6 +10,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Aggiunto
+
+- Registro corrispettivi locale sotto Fisco (registro piatto): una riga per vendita con progressivo Fatturino automatico, n. transazione SaaS, note; form a tutta larghezza; CSV dettaglio per il commercialista (data, progressivo, descrizione, imponibile, aliquota, IVA, totale, transazione, note). RF01 con split IVA automatico, RF19 solo importo. Non invia nulla all’Agenzia delle Entrate.
+
 ## [0.1.2] - 2026-12-04
 
 ### Modificato
