@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
 ### Fixed
 
 - ATECO code search in Company settings no longer returns 401: it uses the authenticated web session instead of Sanctum SPA cookie auth.
