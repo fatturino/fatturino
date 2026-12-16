@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    config()->set('sdi.driver', 'openapi_legacy');
+
     $settings = app(CompanySettings::class);
     $settings->company_name = 'Test Company SRL';
     $settings->company_vat_number = '12345678903';

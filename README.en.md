@@ -52,7 +52,7 @@ Pre-populated data, no registration required, automatic periodic reset.
 
 | Layer       | Technology                                |
 | ----------- | ----------------------------------------- |
-| **Backend** | Laravel 12, PHP 8.2+                      |
+| **Backend** | Laravel 13, PHP 8.3+                      |
 | **UI**      | Livewire 4 + Blade components             |
 | **Frontend**| Vite 7, Tailwind CSS 4, Bun               |
 | **Testing** | Pest                                      |
@@ -144,7 +144,7 @@ Full guide: **[docker/README.en.md](docker/README.en.md)**
 
 ### Architecture and limitations
 
-Laravel 12 and Livewire 4 power the application. HTTP controllers validate input and delegate fiscal workflows to actions and services. Final XML and PDFs are immutable snapshots on the configured `documents` disk. Cloud deployments must use `DOCUMENTS_DISK=s3` with least-privilege credentials.
+Laravel 13 and Livewire 4 power the application. HTTP controllers validate input and delegate fiscal workflows to actions and services. Final XML and PDFs are immutable snapshots on the configured `documents` disk. Cloud deployments must use `DOCUMENTS_DISK=s3` with least-privilege credentials.
 
 Fatturino does not replace tax advice, legally compliant digital preservation, infrastructure monitoring, tested backups, or legal review of an instance configuration.
 
