@@ -202,7 +202,7 @@ new #[Layout('layouts::app')] class extends Component {
                         this.loading = true;
                         this.open = true;
                         try {
-                            const response = await fetch('/api/v1/ateco/search?q=' + encodeURIComponent(this.query.trim()), {
+                            const response = await fetch(@js(route('settings.company.ateco.search')) + '?q=' + encodeURIComponent(this.query.trim()), {
                                 credentials: 'same-origin',
                                 signal: this.controller.signal,
                                 headers: { Accept: 'application/json' },

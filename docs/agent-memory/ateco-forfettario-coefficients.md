@@ -17,7 +17,7 @@ On each `Sottocategoria` leaf the JSON field `coefficienti_redditivita` holds on
 
 Helpers: `AtecoCode::coefficienti($codice)` (list) and `AtecoCode::coefficiente($codice)` (single value or `null` if missing/ambiguous). Non-leaf codes aggregate unique values from descendant leaves.
 
-Search API (`GET /api/v1/ateco/search`) returns `coefficienti` and `coefficiente` alongside `code` / `description` (title only). Company settings search results and selected ATECO chips show the percentage(s) so flat-rate users always see the coefficient next to each code.
+Company settings UI search uses the authenticated web route `GET /company-settings/ateco/search` (session `auth`), so the Alpine picker does not depend on Sanctum SPA stateful domains. Token/API clients keep `GET /api/v1/ateco/search` behind `auth:sanctum`. Both endpoints return `coefficienti` and `coefficiente` alongside `code` / `description` (title only). Selected ATECO chips show the percentage(s) so flat-rate users always see the coefficient next to each code.
 
 ## Provenance
 
