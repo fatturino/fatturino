@@ -27,7 +27,7 @@ it('renders every destination in a task-oriented sidebar hierarchy', function ()
         ->toContain('href="'.route('settings.api-keys').'"')
         ->toContain('href="'.route('settings.advanced').'"');
 
-    expect(substr_count($html, '<svg'))->toBe(18);
+    expect(substr_count($html, '<svg'))->toBe(19);
     expect(strpos($html, '>Documenti</p>'))
         ->toBeLessThan(strpos($html, '>Fisco</p>'))
         ->toBeLessThan(strpos($html, '>Dati</p>'))
