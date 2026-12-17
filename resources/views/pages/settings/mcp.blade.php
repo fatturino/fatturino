@@ -47,7 +47,7 @@ new #[Layout('layouts::app')] class extends Component {
 <section class="space-y-6">
     <x-settings.panel title="Come collegare un agent" subtitle="L’agent apre il browser su questa istanza. Approvi tu l’accesso: non si incollano token a mano.">
         <p class="text-sm leading-6 text-content-muted">
-            Configura il client MCP con l’URL qui sotto. Al primo uso ti chiederà di autorizzare e ti mostrerà chi sta chiedendo l’accesso.
+            Configura il client MCP con l’URL qui sotto. Al primo uso ti chiederà di autorizzare, di scegliere i tool consentiti (come le abilities delle chiavi API) e ti mostrerà chi sta chiedendo l’accesso. Per cambiare i permessi, revoca e ri-autorizza.
         </p>
         <p class="mt-3 font-mono text-sm text-content break-all">{{ $mcpUrl }}</p>
     </x-settings.panel>
@@ -55,14 +55,14 @@ new #[Layout('layouts::app')] class extends Component {
     <x-settings.panel flush>
         <div class="border-b border-border-light p-5">
             <h2 class="text-base font-bold text-content">Accessi autorizzati</h2>
-            <p class="mt-1 text-sm text-content-muted">Revoca subito un agent se non lo riconosci più.</p>
+            <p class="mt-1 text-sm text-content-muted">Revoca subito un agent se non lo riconosci più. I token con solo <span class="font-mono">mcp:use</span> (senza abilities di dominio) non espongono tool: ri-autorizza scegliendo almeno un permesso.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="border-b border-border bg-surface-muted text-content-muted">
                     <tr>
                         <th class="px-4 py-3 text-xs font-medium">Client</th>
-                        <th class="px-4 py-3 text-xs font-medium">Scope</th>
+                        <th class="px-4 py-3 text-xs font-medium">Permessi</th>
                         <th class="px-4 py-3 text-xs font-medium">Creato</th>
                         <th class="px-4 py-3 text-xs font-medium">Scade</th>
                         <th class="px-4 py-3 text-xs font-medium"></th>
@@ -76,7 +76,17 @@ new #[Layout('layouts::app')] class extends Component {
                                 <p class="font-mono text-xs text-content-muted">{{ $token->id }}</p>
                             </td>
                             <td class="px-4 py-3 text-content-muted">
-                                {{ collect($token->scopes ?? [])->implode(', ') ?: '—' }}
+                                @php
+                                    $scopes = collect($token->scopes ?? []);
+                                    $abilities = $scopes
+                                        ->reject(fn ($scope) => $scope === 'mcp:use')
+                                        ->values();
+                                @endphp
+                                @if ($abilities->isEmpty())
+                                    <span class="text-danger">Nessun tool (ri-autorizza)</span>
+                                @else
+                                    {{ $abilities->implode(', ') }}
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-content-muted">
                                 {{ optional($token->created_at)->format('d/m/Y H:i') }}

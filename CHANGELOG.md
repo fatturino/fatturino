@@ -10,6 +10,18 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ## [Unreleased]
 
+### Aggiunto
+
+- Chiavi API Sanctum (Bearer) con prefisso `fatt_`, nome, scadenza e perimetro (abilities), gestibili da Impostazioni → Chiavi API.
+- Controllo abilities sugli endpoint `/api/v1`; la sessione first-party resta senza checklist.
+- Endpoint REST a parità MCP: cerca/crea contatti (`contacts:read` / `contacts:write`) e lista/dettaglio/crea-bozza autofatture (`self-invoices:read` / `self-invoices:write`), oltre a `ateco:read` e `sales-invoices:write`.
+- Al consenso OAuth MCP si scelgono le abilities di dominio (come le chiavi API); i tool sono filtrati di conseguenza.
+- Rate limit su `/api/v1` (120 req/min per token/utente; 30/min per IP non autenticato).
+
+### Modificato
+
+- I token MCP con solo `mcp:use` non espongono più tool: serve ri-autorizzare scegliendo almeno un permesso.
+
 ## [0.2.1] - 2026-12-16
 
 ### Risolto
