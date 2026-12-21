@@ -644,7 +644,7 @@
     {{-- ── Footer disclaimer ───────────────────────────────────────── --}}
     @if ($showSdiDisclaimer || isset($proformaDisclaimer))
         <div class="disclaimer">
-            {{ $proformaDisclaimer ?? __('app.pdf.sdi_disclaimer') }}
+            {{ $proformaDisclaimer ?? ($sdiDisclaimer ?? __('app.pdf.sdi_disclaimer')) }}
         </div>
     @endif
 

@@ -6,6 +6,7 @@ use App\Models\CreditNote;
 use App\Models\FiscalDocument;
 use App\Models\ProformaInvoice;
 use App\Settings\CompanySettings;
+use App\Support\VatNormativeReferences;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfInstance;
 
@@ -31,6 +32,7 @@ class CourtesyPdfService
             'vatSummary' => $invoice->getVatSummary(),
             'documentTitle' => __('app.pdf.courtesy_title'),
             'showSdiDisclaimer' => true,
+            'sdiDisclaimer' => VatNormativeReferences::sdiDisclaimer($invoice->date),
         ];
 
         return Pdf::loadView('pdf.courtesy-invoice', $data)->setPaper('a4');
@@ -51,7 +53,7 @@ class CourtesyPdfService
             'vatSummary' => $invoice->getVatSummary(),
             'documentTitle' => __('app.pdf.proforma_title'),
             'showSdiDisclaimer' => false,
-            'proformaDisclaimer' => __('app.pdf.proforma_disclaimer'),
+            'proformaDisclaimer' => VatNormativeReferences::proformaDisclaimer($invoice->date),
         ];
 
         return Pdf::loadView('pdf.courtesy-invoice', $data)->setPaper('a4');
@@ -72,6 +74,7 @@ class CourtesyPdfService
             'vatSummary' => $creditNote->getVatSummary(),
             'documentTitle' => __('app.pdf.credit_note_title'),
             'showSdiDisclaimer' => true,
+            'sdiDisclaimer' => VatNormativeReferences::sdiDisclaimer($creditNote->date),
         ];
 
         return Pdf::loadView('pdf.courtesy-invoice', $data)->setPaper('a4');

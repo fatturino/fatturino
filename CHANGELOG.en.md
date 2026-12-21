@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Date-aware VAT legal wording from **1 January 2027** (Testo Unico IVA D.Lgs. 10/2026 and forfettario D.Lgs. 117/2026): stamp duty, RF19 notes, XML `RiferimentoNormativo`, Natura labels, and courtesy/proforma PDF disclaimers via `VatNormativeReferences`.
 - MCP tokens with only `mcp:use` no longer expose tools: re-authorize and select at least one ability.
 
 ### Security

@@ -2,13 +2,17 @@
 
 namespace App\Support;
 
+use DateTimeInterface;
+
 class FiscalRegimePolicy
 {
     public const FORFETTARIO_VAT_RATE = 'N2.2';
 
-    public const FORFETTARIO_VAT_NOTICE = "Operazione in franchigia da IVA ai sensi dell'art. 1, commi 54-89, Legge 190/2014";
+    /** @deprecated Use VatNormativeReferences::forfettarioVatNotice() with document date */
+    public const FORFETTARIO_VAT_NOTICE = VatNormativeReferences::FORFETTARIO_VAT_NOTICE_LEGACY;
 
-    public const FORFETTARIO_WITHHOLDING_NOTICE = "Compenso non soggetto a ritenuta d'acconto ai sensi dell'art. 1, comma 67, Legge 190/2014";
+    /** @deprecated Use VatNormativeReferences::forfettarioWithholdingNotice() with document date */
+    public const FORFETTARIO_WITHHOLDING_NOTICE = VatNormativeReferences::FORFETTARIO_WITHHOLDING_NOTICE_LEGACY;
 
     public const STAMP_DUTY_DESCRIPTION = 'Marca da bollo';
 
@@ -18,7 +22,8 @@ class FiscalRegimePolicy
 
     public const STAMP_DUTY_VAT_RATE = 'N1';
 
-    public const STAMP_DUTY_REFERENCE = 'Escluso art. 15 DPR 633/72';
+    /** @deprecated Use VatNormativeReferences::stampDutyReference() with document date */
+    public const STAMP_DUTY_REFERENCE = VatNormativeReferences::STAMP_DUTY_REFERENCE_LEGACY;
 
     public static function supportsWithholdingTax(?string $fiscalRegime): bool
     {
@@ -54,7 +59,10 @@ class FiscalRegimePolicy
         $payload['withholding_tax_percent'] = null;
         $payload['split_payment'] = false;
         $payload['vat_payability'] = 'I';
-        $payload['notes'] = self::appendForfettarioLegalNotices($payload['notes'] ?? null);
+        $payload['notes'] = self::appendForfettarioLegalNotices(
+            $payload['notes'] ?? null,
+            $payload['date'] ?? null,
+        );
 
         return $payload;
     }
@@ -108,14 +116,22 @@ class FiscalRegimePolicy
         }, $lines);
     }
 
-    public static function appendForfettarioLegalNotices(?string $notes): string
-    {
+    public static function appendForfettarioLegalNotices(
+        ?string $notes,
+        DateTimeInterface|string|null $documentDate = null,
+    ): string {
         $base = trim((string) $notes);
         $lines = $base === '' ? [] : preg_split('/\r\n|\r|\n/', $base);
         $lines = array_values(array_filter(array_map('trim', $lines), fn (string $line): bool => $line !== ''));
 
-        self::appendMissingNoticeLine($lines, self::FORFETTARIO_VAT_NOTICE);
-        self::appendMissingNoticeLine($lines, self::FORFETTARIO_WITHHOLDING_NOTICE);
+        $known = array_map('mb_strtolower', VatNormativeReferences::forfettarioNoticeVariants());
+        $lines = array_values(array_filter(
+            $lines,
+            fn (string $line): bool => ! in_array(mb_strtolower($line), $known, true),
+        ));
+
+        self::appendMissingNoticeLine($lines, VatNormativeReferences::forfettarioVatNotice($documentDate));
+        self::appendMissingNoticeLine($lines, VatNormativeReferences::forfettarioWithholdingNotice($documentDate));
 
         return implode("\n", $lines);
     }
@@ -137,11 +153,13 @@ class FiscalRegimePolicy
         );
     }
 
-    public static function vatSummaryReference(?string $vatNature): string
-    {
+    public static function vatSummaryReference(
+        ?string $vatNature,
+        DateTimeInterface|string|null $documentDate = null,
+    ): string {
         return $vatNature === self::STAMP_DUTY_VAT_RATE
-            ? self::STAMP_DUTY_REFERENCE
-            : self::FORFETTARIO_VAT_NOTICE;
+            ? VatNormativeReferences::stampDutyReference($documentDate)
+            : VatNormativeReferences::forfettarioVatNotice($documentDate);
     }
 
     private static function appendMissingNoticeLine(array &$lines, string $notice): void

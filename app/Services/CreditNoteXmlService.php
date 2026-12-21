@@ -261,7 +261,7 @@ class CreditNoteXmlService
                 $data['nature'],
                 $this->companySettings->company_fiscal_regime
             )) {
-                $total->setReference(FiscalRegimePolicy::vatSummaryReference($data['nature']));
+                $total->setReference(FiscalRegimePolicy::vatSummaryReference($data['nature'], $creditNote->date));
             }
             $total->setTaxType(new VatEligibility($vatEligibility));
 

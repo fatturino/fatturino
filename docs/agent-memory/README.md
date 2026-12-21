@@ -8,3 +8,4 @@ Stable project knowledge for agents and humans reviewing Fatturino. Prefer updat
 | [mcp-rest-ability-parity.md](mcp-rest-ability-parity.md) | MCP tools and `/api/v1` abilities stay in lockstep |
 | [ateco-forfettario-coefficients.md](ateco-forfettario-coefficients.md) | ATECO 2025 JSON catalog + forfettario coefficients (no DB migrate) |
 | [release-changelog-discipline.md](release-changelog-discipline.md) | Keep `[Unreleased]` on main; bump relocates notes at release |
+| [vat-normative-references-2027.md](vat-normative-references-2027.md) | Date-aware TU IVA/TUIR diciture from 2027-01-01; watch N6.5/6.6/6.8 |
