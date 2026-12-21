@@ -12,14 +12,18 @@
     @vite('resources/css/fatturino.css')
 </head>
 <body class="bg-canvas font-sans text-content antialiased">
-@php($redirectUri = request()->query('redirect_uri', $client->redirect_uris[0] ?? null))
+@php
+    $redirectUri = request()->query('redirect_uri', $client->redirect_uris[0] ?? null);
+    $mcpAbilities = $mcpAbilities ?? \App\Enums\ApiAbility::mcpCases();
+    $preselectedAbilities = $preselectedAbilities ?? [];
+@endphp
 <main class="flex min-h-dvh items-center justify-center bg-app-background px-4 py-8">
     <div class="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-elevated)]">
         <div class="border-b border-border px-6 py-5 sm:px-8">
             <img src="{{ asset('brand/logo-dark.svg') }}" alt="Fatturino" class="h-8 w-auto">
             <h1 class="mt-6 text-2xl font-semibold tracking-tight text-content">Autorizza un agent AI</h1>
             <p class="mt-2 text-sm leading-6 text-content-muted">
-                Un client esterno chiede di usare i tool MCP di questa istanza (contatti fornitore, lettura autofatture e creazione bozze, senza invio SDI).
+                Un client esterno chiede di usare i tool MCP di questa istanza. Scegli quali operazioni consentire (senza invio SDI).
             </p>
         </div>
 
@@ -51,16 +55,43 @@
             </div>
 
             <div class="rounded-lg border border-border p-4">
-                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">Permessi richiesti</p>
-                @if (count($scopes) > 0)
-                    <ul class="mt-3 space-y-2">
-                        @foreach ($scopes as $scope)
-                            <li class="text-sm text-content">{{ $scope->description ?: $scope->id }}</li>
-                        @endforeach
-                    </ul>
-                @else
-                    <p class="mt-3 text-sm text-content">Accesso ai tool MCP di Fatturino (`mcp:use`).</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">Tool disponibili</p>
+                <p class="mt-2 text-sm text-content-muted">Seleziona almeno un’operazione. Potrai cambiare i permessi ri-autorizzando il client.</p>
+
+                @if ($errors->any())
+                    <p class="mt-3 text-sm text-danger" role="alert">{{ $errors->first() }}</p>
                 @endif
+
+                <div class="mt-4 space-y-3" id="abilityList">
+                    <label class="flex cursor-pointer items-start justify-between gap-3 border-b border-border pb-3">
+                        <span>
+                            <span class="block text-sm font-medium text-content">Tutti i tool MCP</span>
+                            <span class="mt-0.5 block text-xs text-content-muted">Attiva o disattiva tutte le operazioni sotto</span>
+                        </span>
+                        <input
+                            type="checkbox"
+                            id="abilitySelectAll"
+                            class="mt-1 size-4 rounded border-border text-primary focus:ring-primary/20"
+                        >
+                    </label>
+
+                    @foreach ($mcpAbilities as $ability)
+                        <label class="flex cursor-pointer items-start justify-between gap-3">
+                            <span>
+                                <span class="block text-sm font-medium text-content">{{ $ability->label() }}</span>
+                                <span class="mt-0.5 block font-mono text-xs text-content-muted">{{ $ability->value }}</span>
+                            </span>
+                            <input
+                                type="checkbox"
+                                name="scopes[]"
+                                value="{{ $ability->value }}"
+                                form="authorizeForm"
+                                class="ability-checkbox mt-1 size-4 rounded border-border text-primary focus:ring-primary/20"
+                                @checked(in_array($ability->value, $preselectedAbilities, true) || old('scopes') && in_array($ability->value, (array) old('scopes'), true))
+                            >
+                        </label>
+                    @endforeach
+                </div>
             </div>
         </div>
 
@@ -87,16 +118,45 @@
     </div>
 </main>
 <script>
-    document.getElementById('authorizeForm')?.addEventListener('submit', function () {
-        const button = document.getElementById('authorizeButton');
-        const label = document.getElementById('authorizeText');
-        if (button) {
-            button.disabled = true;
+    (function () {
+        const form = document.getElementById('authorizeForm');
+        const selectAll = document.getElementById('abilitySelectAll');
+        const boxes = () => Array.from(document.querySelectorAll('.ability-checkbox'));
+
+        function syncSelectAll() {
+            const all = boxes();
+            if (!selectAll || all.length === 0) {
+                return;
+            }
+            selectAll.checked = all.every((box) => box.checked);
+            selectAll.indeterminate = !selectAll.checked && all.some((box) => box.checked);
         }
-        if (label) {
-            label.textContent = 'Autorizzazione in corso…';
-        }
-    });
+
+        selectAll?.addEventListener('change', function () {
+            boxes().forEach((box) => {
+                box.checked = selectAll.checked;
+            });
+        });
+
+        boxes().forEach((box) => box.addEventListener('change', syncSelectAll));
+        syncSelectAll();
+
+        form?.addEventListener('submit', function (event) {
+            if (!boxes().some((box) => box.checked)) {
+                event.preventDefault();
+                alert('Seleziona almeno un tool MCP.');
+                return;
+            }
+            const button = document.getElementById('authorizeButton');
+            const label = document.getElementById('authorizeText');
+            if (button) {
+                button.disabled = true;
+            }
+            if (label) {
+                label.textContent = 'Autorizzazione in corso…';
+            }
+        });
+    })();
 </script>
 </body>
 </html>

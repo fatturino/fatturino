@@ -1,6 +1,11 @@
 <?php
 
+use App\Enums\ApiAbility;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Mcp\Server\Registrar as McpRegistrar;
+use Laravel\Passport\Passport;
 use Tests\TestCase;
 
 /*
@@ -50,7 +55,43 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function salesInvoiceApiPayload(int $contactId, int $sequenceId): array
 {
-    // ..
+    return [
+        'contact_id' => $contactId,
+        'sequence_id' => $sequenceId,
+        'date' => '2026-05-21',
+        'document_type' => 'TD01',
+        'vat_payability' => 'I',
+        'lines' => [
+            [
+                'description' => 'Linea API Sanctum',
+                'quantity' => 1,
+                'unit_price' => 100,
+                'vat_rate' => 'R22',
+            ],
+        ],
+    ];
+}
+
+/**
+ * Authenticate for MCP tool tests with Passport scopes (mcp:use + domain abilities).
+ *
+ * @param  list<ApiAbility|string>|null  $abilities  Domain abilities; null = all MCP abilities
+ */
+function mcpActingAs(User $user, ?array $abilities = null): Authenticatable
+{
+    $domain = $abilities === null
+        ? ApiAbility::mcpValues()
+        : array_map(
+            static fn (ApiAbility|string $ability): string => $ability instanceof ApiAbility
+                ? $ability->value
+                : $ability,
+            $abilities,
+        );
+
+    return Passport::actingAs($user, array_values(array_unique([
+        McpRegistrar::OAUTH_SCOPE,
+        ...$domain,
+    ])));
 }

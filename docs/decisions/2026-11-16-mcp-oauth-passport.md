@@ -46,3 +46,6 @@ by Laravel Passport OAuth 2.1 (PKCE, dynamic client registration via
   can revoke access without rotating a pasted PAT.
 - Expanding MCP beyond draft autofatture requires new tools and renewed review;
   SDI send stays out of MCP by design for this decision.
+- Domain capabilities on MCP and `/api/v1` stay in lockstep (same product
+  abilities; separate auth). See Sanctum API keys ADR and
+  [mcp-rest-ability-parity](../agent-memory/mcp-rest-ability-parity.md).

@@ -2,9 +2,11 @@
 
 namespace App\Mcp\Tools;
 
+use App\Enums\ApiAbility;
 use App\Enums\InvoiceStatus;
-use App\Mcp\Support\SelfInvoiceMcpPresenter;
+use App\Mcp\Concerns\RequiresMcpAbility;
 use App\Models\SelfInvoice;
+use App\Support\SelfInvoicePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
@@ -18,10 +20,12 @@ use Laravel\Mcp\Server\Tool;
 #[Description('List self-invoices (autofatture). Filter by year, status, document_type, contact_id, or search (number / contact name). Amounts are in euros. Does not include line items — use get_self_invoice for detail.')]
 class ListSelfInvoicesTool extends Tool
 {
+    use RequiresMcpAbility;
+
     public function handle(Request $request): Response|ResponseFactory
     {
-        if ($request->user() === null) {
-            return Response::error('Authentication required.');
+        if ($denied = $this->ensureMcpAbility($request, ApiAbility::SelfInvoicesRead)) {
+            return $denied;
         }
 
         try {
@@ -76,7 +80,7 @@ class ListSelfInvoicesTool extends Tool
         return Response::structured([
             'year' => $year,
             'self_invoices' => $invoices
-                ->map(fn (SelfInvoice $invoice): array => SelfInvoiceMcpPresenter::header($invoice))
+                ->map(fn (SelfInvoice $invoice): array => SelfInvoicePresenter::header($invoice))
                 ->all(),
         ]);
     }

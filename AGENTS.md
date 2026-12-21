@@ -8,6 +8,10 @@ Before changing Cloud/tenancy/self-hosted boundaries, read:
 
 - [docs/agent-memory/cloud-boundary-discipline.md](docs/agent-memory/cloud-boundary-discipline.md) — Cloud gates stay at edges; fiscal domain stays Cloud-agnostic; PR review smell and test safety net
 
+Before adding or changing MCP tools or `/api/v1` integration abilities, read:
+
+- [docs/agent-memory/mcp-rest-ability-parity.md](docs/agent-memory/mcp-rest-ability-parity.md) — MCP and REST domain abilities stay in lockstep
+
 On `main` (dev), keep `[Unreleased]` current in both changelogs when shipping meaningful changes:
 
 - [docs/agent-memory/release-changelog-discipline.md](docs/agent-memory/release-changelog-discipline.md) — Unreleased on main; bump only moves notes at release

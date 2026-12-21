@@ -14,7 +14,7 @@
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
-        "posthog-js": "^1.447.4"
+        "posthog-js": "^1.465.1"
     },
     "overrides": {
         "fflate": "0.4.9",

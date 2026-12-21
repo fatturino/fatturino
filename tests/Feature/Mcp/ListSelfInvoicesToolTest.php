@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ApiAbility;
 use App\Enums\InvoiceStatus;
 use App\Mcp\Servers\FatturinoServer;
 use App\Mcp\Tools\ListSelfInvoicesTool;
@@ -9,6 +10,7 @@ use App\Models\User;
 
 it('lists self invoices for the current year', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::SelfInvoicesRead]);
     $contact = Contact::factory()->create(['name' => 'Fornitore Lista']);
 
     $current = SelfInvoice::factory()->create([
@@ -44,6 +46,7 @@ it('lists self invoices for the current year', function () {
 
 it('filters self invoices by status and search', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::SelfInvoicesRead]);
     $contact = Contact::factory()->create(['name' => 'Acme Search']);
 
     SelfInvoice::factory()->create([
@@ -71,6 +74,7 @@ it('filters self invoices by status and search', function () {
 
 it('respects the limit parameter', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::SelfInvoicesRead]);
     $contact = Contact::factory()->create();
 
     SelfInvoice::factory()->count(3)->create([
