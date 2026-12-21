@@ -21,6 +21,7 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ### Modificato
 
+- Dashboard (pagina Oggi + componenti, incluso modal solleciti Alpine) usa `__()` / cataloghi IT+EN: con lingua English i testi della dashboard non restano più in italiano.
 - Fondazione i18n: italiano come lingua fonte (`APP_LOCALE=it` in `.env.example`), catalogo EN allineato alle chiavi IT, inventario residuo in `docs/agent-memory/i18n-foundation.md`.
 - I token MCP con solo `mcp:use` non espongono più tool: serve ri-autorizzare scegliendo almeno un permesso.
 

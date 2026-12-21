@@ -18,9 +18,31 @@ it('renders the authenticated dashboard as a Livewire page', function () {
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSeeLivewire('pages::dashboard')
-        ->assertSee('Oggi')
-        ->assertSee('Aggiornato ora')
+        ->assertSee(__('app.dashboard.page_title'))
+        ->assertSee(__('app.dashboard.updated_now'))
         ->assertDontSee('data-page=', false);
+});
+
+it('renders dashboard chrome in English when the locale is en', function () {
+    $previousLocale = app()->getLocale();
+    app()->setLocale('en');
+
+    try {
+        $user = User::factory()->create();
+
+        $this->actingAs($user);
+
+        Livewire::test('pages::dashboard')
+            ->assertSee(__('app.dashboard.heading'))
+            ->assertSee(__('app.dashboard.kpi_revenue'))
+            ->assertSee(__('app.dashboard.attention_title'))
+            ->assertSee(__('app.dashboard.due_dates_title'))
+            ->assertSee(__('app.dashboard.recent_title'))
+            ->assertDontSee('Panoramica finanziaria')
+            ->assertDontSee('Richiede attenzione');
+    } finally {
+        app()->setLocale($previousLocale);
+    }
 });
 
 it('requires authentication for the dashboard', function () {
@@ -362,9 +384,9 @@ it('keeps dashboard actions consultative for a closed fiscal year', function () 
     $this->actingAs($user)->withSession(['fiscal_year' => $year]);
 
     Livewire::test('pages::dashboard')
-        ->assertSee("Visualizzazione in sola lettura per l'anno fiscale {$year}.", false)
-        ->assertDontSee('Nuova fattura')
-        ->assertSee('Solleciti da preparare');
+        ->assertSee(__('app.dashboard.readonly_banner', ['year' => $year]))
+        ->assertDontSee(__('app.dashboard.new_invoice'))
+        ->assertSee(__('app.dashboard.reminders_title'));
 });
 
 it('shows fiscal and collection information for VAT accounting regimes', function () {
@@ -410,8 +432,8 @@ it('provides accessible text alternatives for the revenue comparison', function 
 
     Livewire::test('pages::dashboard')
         ->assertSee('id="revenue-chart-description"', false)
-        ->assertSee("Valori mensili del fatturato al netto dell'IVA", false)
-        ->assertSee('scope="col">Mese', false);
+        ->assertSee(__('app.dashboard.revenue_chart_caption'))
+        ->assertSee('scope="col">'.e(__('app.dashboard.col_month')), false);
 });
 
 it('announces dashboard refresh state and keeps KPI metadata separated', function () {

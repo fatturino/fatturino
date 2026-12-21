@@ -29,7 +29,11 @@ it('applies the preferred locale on authenticated web requests', function () {
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('Today')
+        ->assertSee('Financial overview')
+        ->assertSee('Needs attention')
+        ->assertDontSee('Panoramica finanziaria');
 
     expect(app()->getLocale())->toBe('en');
 });

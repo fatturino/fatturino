@@ -46,7 +46,7 @@
 
     if ($isCurrentYear && $projectionTotal !== null) {
         $series[] = [
-            'name' => 'Previsione',
+            'name' => __('app.dashboard.forecast'),
             'data' => $forecast,
             'showSymbol' => false,
             'connectNulls' => true,
@@ -71,37 +71,37 @@
     <div class="dashboard-module-inner p-5">
     <div class="flex items-center justify-between gap-3">
         <div>
-            <h2 class="font-semibold text-content">Andamento fatturato</h2>
-            <p class="mt-1 text-sm text-content-muted">Confronto mensile al netto dell'IVA</p>
+            <h2 class="font-semibold text-content">{{ __('app.dashboard.revenue_chart_title') }}</h2>
+            <p class="mt-1 text-sm text-content-muted">{{ __('app.dashboard.revenue_chart_subtitle') }}</p>
         </div>
         <span class="text-sm font-semibold text-content-muted">{{ $fiscalYear }}</span>
     </div>
 
     @if($isCurrentYear && $projectionTotal !== null)
         <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <p class="text-content"><span class="text-content-muted">Fatturati</span> <span class="font-semibold tabular-nums">{{ $formatCurrency($revenueYtd ?? $revenueProjection['consolidated']) }}</span></p>
-            <p class="text-content"><span class="text-content-muted">Proiezione anno</span> <span class="font-semibold tabular-nums text-primary">{{ $formatCurrency($projectionTotal) }}</span></p>
+            <p class="text-content"><span class="text-content-muted">{{ __('app.dashboard.revenue_billed') }}</span> <span class="font-semibold tabular-nums">{{ $formatCurrency($revenueYtd ?? $revenueProjection['consolidated']) }}</span></p>
+            <p class="text-content"><span class="text-content-muted">{{ __('app.dashboard.revenue_projection_year') }}</span> <span class="font-semibold tabular-nums text-primary">{{ $formatCurrency($projectionTotal) }}</span></p>
         </div>
     @endif
 
     @if($hasData)
         <chart:line :series="$series" :categories="$labels" height="280" smooth />
         <p id="revenue-chart-description" class="sr-only">
-            Il grafico confronta il fatturato mensile al netto dell'IVA per {{ $fiscalYear }} e {{ $fiscalYear - 1 }}.
+            {{ __('app.dashboard.revenue_chart_sr', ['year' => $fiscalYear, 'previous' => $fiscalYear - 1]) }}
             @if($isCurrentYear && $projectionTotal !== null)
-                Include la previsione per i mesi restanti.
+                {{ __('app.dashboard.revenue_chart_sr_forecast') }}
             @endif
         </p>
         <div class="sr-only">
             <table aria-describedby="revenue-chart-description">
-                <caption>Valori mensili del fatturato al netto dell'IVA</caption>
+                <caption>{{ __('app.dashboard.revenue_chart_caption') }}</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Mese</th>
+                        <th scope="col">{{ __('app.dashboard.col_month') }}</th>
                         <th scope="col">{{ $fiscalYear }}</th>
                         <th scope="col">{{ $fiscalYear - 1 }}</th>
                         @if($isCurrentYear && $projectionTotal !== null)
-                            <th scope="col">Previsione</th>
+                            <th scope="col">{{ __('app.dashboard.forecast') }}</th>
                         @endif
                     </tr>
                 </thead>
@@ -109,10 +109,10 @@
                     @foreach($labels as $index => $label)
                         <tr>
                             <th scope="row">{{ $label }}</th>
-                            <td>{{ ($actual[$index] ?? null) === null ? 'Non disponibile' : '€ '.number_format($actual[$index], 2, ',', '.') }}</td>
-                            <td>{{ ($previous[$index] ?? null) === null ? 'Non disponibile' : '€ '.number_format($previous[$index], 2, ',', '.') }}</td>
+                            <td>{{ ($actual[$index] ?? null) === null ? __('app.dashboard.unavailable') : '€ '.number_format($actual[$index], 2, ',', '.') }}</td>
+                            <td>{{ ($previous[$index] ?? null) === null ? __('app.dashboard.unavailable') : '€ '.number_format($previous[$index], 2, ',', '.') }}</td>
                             @if($isCurrentYear && $projectionTotal !== null)
-                                <td>{{ ($forecast[$index] ?? null) === null ? 'Non disponibile' : '€ '.number_format($forecast[$index], 2, ',', '.') }}</td>
+                                <td>{{ ($forecast[$index] ?? null) === null ? __('app.dashboard.unavailable') : '€ '.number_format($forecast[$index], 2, ',', '.') }}</td>
                             @endif
                         </tr>
                     @endforeach
@@ -120,7 +120,7 @@
             </table>
         </div>
     @else
-        <p class="py-12 text-center text-sm text-content-muted">Nessun fatturato disponibile per il confronto.</p>
+        <p class="py-12 text-center text-sm text-content-muted">{{ __('app.dashboard.revenue_empty') }}</p>
     @endif
     </div>
 </article>

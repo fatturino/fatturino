@@ -16,12 +16,12 @@ Durable rules and residual inventory for Fatturino localization (European expans
 | Area | Status |
 | --- | --- |
 | Catalogs | `lang/it/` and `lang/en/` (`app`, `auth`, `pagination`, `passwords`, `validation`) plus `lang/vendor/fe-openapi/` |
-| `lang/it/app.php` | ~1164 leaf keys |
+| `lang/it/app.php` | ~1300+ leaf keys (incl. current dashboard page keys under `app.dashboard.*`) |
 | `lang/en/app.php` | All IT keys present; ~13 EN-only orphans under `proforma.*` / `dashboard.payments_overdue` (harmless; do not delete without a usage audit) |
-| `__()` usage | ~550 call sites; shell nav, F24, receipts, API keys, many enums/status labels already wired |
+| `__()` usage | Shell nav, dashboard page + components (incl. payment-reminder Alpine island), F24, receipts, API keys, many enums/status labels |
 | Runtime switching | Per-user `preferred_locale` via `SetLocale` middleware; default still env/config |
 | Switcher UI | Company menu (`shell/user-menu`) → `POST locale.update` |
-| Frontend JS bundle | No UI strings (`resources/js/posthog.js` only); Alpine copy lives inside Blade |
+| Frontend JS bundle | No UI strings (`resources/js/posthog.js` only); Alpine copy lives inside Blade (`@js(__())` for dashboard reminders) |
 
 ## Residual inventory (extract in later PRs)
 
@@ -49,9 +49,9 @@ Highest concentration: `resources/views/components/documents/document-action-cen
 
 Also check: `resources/views/mcp/authorize.blade.php`, parts of `settings/openapi.blade.php`, `settings/sequences.blade.php`, `invoice-form/action-bar.blade.php`.
 
-### P3 — Livewire page SFCs still without `__()` (13)
+### P3 — Livewire page SFCs still without `__()` (12)
 
-Under `resources/views/pages/`:
+Under `resources/views/pages/` (dashboard done — `pages/dashboard.blade.php` + `components/dashboard/*`):
 
 - `documents/sales/form.blade.php`
 - `documents/purchase/form.blade.php`
@@ -79,7 +79,7 @@ Already partly translated: `InvoiceStatus`, `SdiStatus`, `PaymentStatus`, `Profo
 
 ### P6 — Sweep leftovers
 
-Dashboard copy gaps, remaining Blade literals, mail branding already mostly under `app.email.*`.
+Remaining Blade literals outside dashboard, mail branding already mostly under `app.email.*`.
 
 ## How to extend safely
 
@@ -93,4 +93,4 @@ Dashboard copy gaps, remaining Blade literals, mail branding already mostly unde
 
 - Locale config: `config/app.php` (`locale`, `fallback_locale`, `available_locales`)
 - Middleware: `App\Http\Middleware\SetLocale`
-- Locale-aware UI smoke: `tests/Feature/SidebarTest.php`, `tests/Feature/UserMenuTest.php`, `tests/Feature/LocalePreferenceTest.php`
+- Locale-aware UI smoke: `tests/Feature/SidebarTest.php`, `tests/Feature/UserMenuTest.php`, `tests/Feature/LocalePreferenceTest.php`, `tests/Feature/DashboardTest.php` (EN chrome)
