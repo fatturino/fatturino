@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - MCP tokens with only `mcp:use` no longer expose tools: re-authorize and select at least one ability.
 
+### Security
+
+- Bumped `phpseclib/phpseclib` (4.0.4 → 4.0.5) to address recent advisories (SFTP, AES-GCM, ReDoS, and related).
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed

@@ -22,6 +22,10 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 - I token MCP con solo `mcp:use` non espongono più tool: serve ri-autorizzare scegliendo almeno un permesso.
 
+### Sicurezza
+
+- Aggiornato `phpseclib/phpseclib` (4.0.4 → 4.0.5) per chiudere advisory recenti (SFTP, AES-GCM, ReDoS e altro).
+
 ## [0.2.1] - 2026-12-16
 
 ### Risolto
