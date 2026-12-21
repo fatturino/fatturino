@@ -73,7 +73,7 @@ new #[Layout('layouts::app')] class extends Component {
         $payload['fund_vat_rate'] = filled($payload['fund_vat_rate']) ? VatRate::from($payload['fund_vat_rate']) : null;
         $settings->fill($payload);
         $settings->save();
-        session()->flash('success', 'Impostazioni fatture salvate.');
+        session()->flash('success', __('app.settings.invoice.saved'));
     }
 
     protected function rules(): array
@@ -120,12 +120,12 @@ new #[Layout('layouts::app')] class extends Component {
 
     private function ensureAllowed(): void
     {
-        abort_unless(app(EnvironmentCapabilities::class)->can('edit-invoice-settings'), 403, 'Operazione non consentita in questa modalità.');
+        abort_unless(app(EnvironmentCapabilities::class)->can('edit-invoice-settings'), 403, __('app.flash.capability_denied'));
     }
 };
 ?>
 
-<x-slot:header><div><p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">Configurazione</p><h1 class="text-lg font-bold text-content">Impostazioni fatture</h1></div></x-slot:header>
+<x-slot:header><div><p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">{{ __('app.settings.invoice.page_eyebrow') }}</p><h1 class="text-lg font-bold text-content">{{ __('app.settings.invoice.page_title') }}</h1></div></x-slot:header>
 
 @php($canEdit = app(EnvironmentCapabilities::class)->can('edit-invoice-settings'))
 
@@ -136,73 +136,73 @@ new #[Layout('layouts::app')] class extends Component {
         @endif
 
         <fieldset @disabled(! $canEdit) class="grid gap-6 lg:grid-cols-2" @class(['select-none opacity-70' => ! $canEdit])>
-            <x-settings.panel title="Predefiniti">
+            <x-settings.panel :title="__('app.settings.invoice.defaults_section')">
                 <div class="space-y-4">
-                    <x-select label="Aliquota IVA" wire:model="default_vat_rate" :disabled="! $canEdit" :options="$this->vatRates()" />
+                    <x-select :label="__('app.settings.invoice.default_vat_rate')" wire:model="default_vat_rate" :disabled="! $canEdit" :options="$this->vatRates()" />
                 </div>
             </x-settings.panel>
 
             @if(! $this->isRf19())
-                <x-settings.panel title="Ritenuta d'acconto">
+                <x-settings.panel :title="__('app.settings.invoice.withholding_section')">
                     <div class="space-y-4">
-                        <x-toggle wire:model.live="withholding_tax_enabled" :disabled="! $canEdit" label="Abilita ritenuta" />
+                        <x-toggle wire:model.live="withholding_tax_enabled" :disabled="! $canEdit" :label="__('app.settings.invoice.withholding_enable')" />
                         @if($withholding_tax_enabled)
-                            <x-settings.input wire:model="withholding_tax_percent" :disabled="! $canEdit" type="number" label="Percentuale" />
+                            <x-settings.input wire:model="withholding_tax_percent" :disabled="! $canEdit" type="number" :label="__('app.settings.invoice.percent_label')" />
                         @endif
                     </div>
                 </x-settings.panel>
             @endif
 
-            <x-settings.panel title="Cassa previdenziale">
+            <x-settings.panel :title="__('app.settings.invoice.fund_section')">
                 <div class="space-y-4">
-                    <x-toggle wire:model.live="fund_enabled" :disabled="! $canEdit" label="Abilita cassa" />
+                    <x-toggle wire:model.live="fund_enabled" :disabled="! $canEdit" :label="__('app.settings.invoice.fund_enable')" />
                     @if($fund_enabled)
                         <div class="space-y-4 border-t border-border-light pt-4">
-                            <x-select label="Tipo" wire:model="fund_type" :disabled="! $canEdit" :options="$this->fundTypes()" />
-                            <x-settings.input wire:model="fund_percent" :disabled="! $canEdit" type="number" label="Percentuale" />
-                            <x-select label="IVA rivalsa" wire:model="fund_vat_rate" :disabled="! $canEdit" :options="$this->vatRates()" />
-                            <x-toggle wire:model="fund_has_deduction" :disabled="! $canEdit" label="Rivalsa con deduzione" />
+                            <x-select :label="__('app.settings.invoice.fund_type_label')" wire:model="fund_type" :disabled="! $canEdit" :options="$this->fundTypes()" />
+                            <x-settings.input wire:model="fund_percent" :disabled="! $canEdit" type="number" :label="__('app.settings.invoice.percent_label')" />
+                            <x-select :label="__('app.settings.invoice.fund_vat_label')" wire:model="fund_vat_rate" :disabled="! $canEdit" :options="$this->vatRates()" />
+                            <x-toggle wire:model="fund_has_deduction" :disabled="! $canEdit" :label="__('app.settings.invoice.fund_deduction')" />
                         </div>
                     @endif
                 </div>
             </x-settings.panel>
 
-            <x-settings.panel title="Bollo virtuale">
+            <x-settings.panel :title="__('app.settings.invoice.stamp_duty_section')">
                 <div class="space-y-4">
-                    <x-toggle wire:model.live="auto_stamp_duty" :disabled="! $canEdit" label="Applica automaticamente (€2,00)" />
+                    <x-toggle wire:model.live="auto_stamp_duty" :disabled="! $canEdit" :label="__('app.settings.invoice.stamp_auto')" />
                     @if($auto_stamp_duty)
                         <div class="border-t border-border-light pt-4">
-                            <x-settings.input wire:model="stamp_duty_threshold" :disabled="! $canEdit" type="number" label="Soglia imponibile (€)" />
+                            <x-settings.input wire:model="stamp_duty_threshold" :disabled="! $canEdit" type="number" :label="__('app.settings.invoice.stamp_threshold')" />
                         </div>
                     @endif
                 </div>
             </x-settings.panel>
 
-            <x-settings.panel title="Pagamenti">
+            <x-settings.panel :title="__('app.settings.invoice.payments_section')">
                 <div class="space-y-4">
-                    <x-select label="Metodo" wire:model="default_payment_method" :disabled="! $canEdit" :options="$this->paymentMethods()" />
-                    <x-select label="Termini" wire:model="default_payment_terms" :disabled="! $canEdit" :options="$this->paymentTerms()" />
-                    <x-settings.input wire:model="default_bank_name" :disabled="! $canEdit" label="Banca" />
-                    <x-settings.input wire:model="default_bank_iban" :disabled="! $canEdit" label="IBAN" />
+                    <x-select :label="__('app.settings.invoice.payment_method_label')" wire:model="default_payment_method" :disabled="! $canEdit" :options="$this->paymentMethods()" />
+                    <x-select :label="__('app.settings.invoice.payment_terms_label')" wire:model="default_payment_terms" :disabled="! $canEdit" :options="$this->paymentTerms()" />
+                    <x-settings.input wire:model="default_bank_name" :disabled="! $canEdit" :label="__('app.settings.invoice.default_bank_name')" />
+                    <x-settings.input wire:model="default_bank_iban" :disabled="! $canEdit" :label="__('app.settings.invoice.default_iban')" />
                 </div>
             </x-settings.panel>
 
-            <x-settings.panel title="IVA e note">
+            <x-settings.panel :title="__('app.settings.invoice.vat_and_notes')">
                 <div class="space-y-4">
-                    <x-select label="Esigibilità" wire:model="default_vat_payability" :disabled="$this->isRf19() || ! $canEdit" :options="$this->vatPayabilityOptions()" />
+                    <x-select :label="__('app.settings.invoice.vat_payability_label')" wire:model="default_vat_payability" :disabled="$this->isRf19() || ! $canEdit" :options="$this->vatPayabilityOptions()" />
                     @if(! $this->isRf19())
-                        <x-toggle wire:model="default_split_payment" :disabled="! $canEdit" label="Split payment predefinito" />
+                        <x-toggle wire:model="default_split_payment" :disabled="! $canEdit" :label="__('app.settings.invoice.split_payment_default')" />
                     @endif
-                    <x-textarea wire:model="default_notes" :disabled="! $canEdit" label="Note" :rows="3" />
+                    <x-textarea wire:model="default_notes" :disabled="! $canEdit" :label="__('app.settings.invoice.notes_label')" :rows="3" />
                 </div>
             </x-settings.panel>
         </fieldset>
 
         <div class="flex flex-col-reverse gap-3 border-t border-border-light pt-5 sm:flex-row sm:items-center">
             @if($canEdit)
-                <x-button type="submit" label="Salva impostazioni" size="cta" spinner="save" />
+                <x-button type="submit" :label="__('app.settings.invoice.save_settings')" size="cta" spinner="save" />
             @else
-                <p class="text-sm text-content-muted">Configurazione in sola lettura.</p>
+                <p class="text-sm text-content-muted">{{ __('app.settings.invoice.readonly_configuration') }}</p>
             @endif
         </div>
     </form>

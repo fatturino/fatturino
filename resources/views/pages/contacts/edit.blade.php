@@ -42,7 +42,7 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(): mixed
     {
         $this->contact->update($this->validate());
-        session()->flash('success', 'Contatto aggiornato.');
+        session()->flash('success', __('app.contacts.contact_updated'));
 
         return $this->redirectRoute('contacts.index', navigate: true);
     }
@@ -59,6 +59,6 @@ new #[Layout('layouts::app')] class extends Component {
 };
 ?>
 
-<x-slot:header><div><p class="text-xs font-medium text-content-muted">Anagrafiche</p><h1 class="text-lg font-semibold text-content">Modifica contatto</h1></div></x-slot:header>
+<x-slot:header><div><p class="text-xs font-medium text-content-muted">{{ __('app.contacts.registry_eyebrow') }}</p><h1 class="text-lg font-semibold text-content">{{ __('app.contacts.edit_page_title') }}</h1></div></x-slot:header>
 
-<x-contacts.form submit-label="Salva contatto" />
+<x-contacts.form :submit-label="__('app.contacts.save_button')" />

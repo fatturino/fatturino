@@ -172,7 +172,7 @@ it('includes fund contribution and its VAT in the proforma preview', function ()
         ->set('fund_enabled', true)
         ->set('fund_percent', '4.00')
         ->set('fund_vat_rate', 'R22')
-        ->assertSee('Cassa previdenziale')
+        ->assertSee(__('app.invoices.fund_label'))
         ->assertSee('€ 4,00')
         ->assertSee('€ 126,88');
 });
@@ -190,6 +190,6 @@ it('renders converted and historical proformas as read-only', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::documents.proforma.form', ['proformaInvoice' => $invoice])
-        ->assertSee('Questa proforma non è più modificabile.')
-        ->assertDontSee('Aggiorna proforma');
+        ->assertSee(__('app.proforma.not_editable'))
+        ->assertDontSee(__('app.documents.form.proforma.update'));
 });

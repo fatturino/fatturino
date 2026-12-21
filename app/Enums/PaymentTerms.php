@@ -11,9 +11,9 @@ enum PaymentTerms: string
     public function label(): string
     {
         return match ($this) {
-            self::TP01 => 'A rate',
-            self::TP02 => 'Pagamento completo',
-            self::TP03 => 'Anticipo',
+            self::TP01 => __('app.enums.payment_terms.TP01'),
+            self::TP02 => __('app.enums.payment_terms.TP02'),
+            self::TP03 => __('app.enums.payment_terms.TP03'),
         };
     }
 

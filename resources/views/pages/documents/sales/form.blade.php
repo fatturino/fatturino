@@ -80,7 +80,7 @@ new #[Layout('layouts::app')] class extends Component {
             ->map(fn (Contact $c) => [
                 'id' => $c->id,
                 'name' => $c->name,
-                'subtitle' => $c->vat_number ? 'P.IVA '.$c->vat_number : null,
+                'subtitle' => $c->vat_number ? __('app.documents.form.vat_subtitle', ['number' => $c->vat_number]) : null,
             ])->toArray();
         $this->notes = $settings->default_notes ?? '';
         $this->payment_method = (string) ($settings->default_payment_method ?? '');
@@ -174,7 +174,7 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(SaveSalesInvoice $saveSalesInvoice): mixed
     {
         if ($this->readOnly) {
-            $this->addError('invoice', 'Questa fattura non è modificabile.');
+            $this->addError('invoice', __('app.invoices.not_editable'));
 
             return null;
         }
@@ -185,7 +185,7 @@ new #[Layout('layouts::app')] class extends Component {
             app(DocumentEventRecorder::class)->created($invoice);
         }
         app(PostHogTelemetryService::class)->capture($this->invoice ? 'sales_invoice_updated' : 'sales_invoice_created', app(PostHogTelemetryService::class)->documentProperties($invoice), auth()->user());
-        session()->flash('success', $this->invoice ? 'Fattura aggiornata.' : 'Fattura creata.');
+        session()->flash('success', $this->invoice ? __('app.invoices.updated') : __('app.invoices.created'));
 
         return $this->redirectRoute('sell-invoices.index', navigate: true);
     }
@@ -276,13 +276,13 @@ new #[Layout('layouts::app')] class extends Component {
 
 <x-slot:header>
     <div>
-        <p class="text-xs font-medium text-content-muted">Vendite</p>
-        <h1 class="text-lg font-semibold text-content">{{ $invoice ? 'Modifica fattura' : 'Nuova fattura' }}</h1>
+        <p class="text-xs font-medium text-content-muted">{{ __('app.documents.form.sales.eyebrow') }}</p>
+        <h1 class="text-lg font-semibold text-content">{{ $invoice ? __('app.documents.form.sales.header_edit') : __('app.documents.form.sales.header_new') }}</h1>
     </div>
 </x-slot:header>
 
 @php
-    $editorStatus = $invoice?->status?->label() ?? 'Bozza';
+    $editorStatus = $invoice?->status?->label() ?? __('app.invoices.invoice_status_draft');
 @endphp
 
 <section class="mx-auto max-w-7xl space-y-6 pb-24">
@@ -290,7 +290,7 @@ new #[Layout('layouts::app')] class extends Component {
         <div class="rounded-md border border-success/20 bg-success-bg p-4 text-sm text-success">{{ session('success') }}</div>
     @endif
     @if($this->readOnly)
-        <div class="rounded-md border border-warning/20 bg-warning-bg p-4 text-sm text-warning">Questa fattura non è più modificabile.</div>
+        <div class="rounded-md border border-warning/20 bg-warning-bg p-4 text-sm text-warning">{{ __('app.invoices.not_editable') }}</div>
     @endif
     <x-documents.sdi-submission-warning :submission="$invoice?->activeSdiSubmission" />
     @error('invoice')<div class="rounded-md border border-danger/20 bg-danger-bg p-4 text-sm text-danger">{{ $message }}</div>@enderror
@@ -299,42 +299,42 @@ new #[Layout('layouts::app')] class extends Component {
         <div class="space-y-6">
             <article class="rounded-xl border border-border bg-white p-5 sm:p-6">
                 <div class="flex items-start justify-between gap-4">
-                    <div><h2 class="text-base font-semibold text-content">Dati fattura</h2><p class="mt-1 text-sm text-content-muted">Cliente, numero e condizioni del documento.</p></div>
+                    <div><h2 class="text-base font-semibold text-content">{{ __('app.documents.form.sales.section_title') }}</h2><p class="mt-1 text-sm text-content-muted">{{ __('app.documents.form.sales.section_subtitle') }}</p></div>
                     <x-badge :value="$editorStatus" variant="neutral" />
                 </div>
 
-                <div class="tabs tabs-border mt-5 border-b border-border" role="tablist" aria-label="Sezioni fattura">
-                    @foreach(['data' => 'Dati fattura', 'payment' => 'Pagamento', 'notes' => 'Note'] as $key => $label)
+                <div class="tabs tabs-border mt-5 border-b border-border" role="tablist" aria-label="{{ __('app.documents.form.sales.tabs_aria') }}">
+                    @foreach(['data' => __('app.documents.form.sales.tab_data'), 'payment' => __('app.documents.form.tab_payment'), 'notes' => __('app.documents.form.tab_notes')] as $key => $label)
                         <button id="sales-tab-{{ $key }}" type="button" role="tab" @click="selectTab('{{ $key }}')" @keydown.right.prevent="moveTab(1)" @keydown.left.prevent="moveTab(-1)" @keydown.home.prevent="selectTab('data')" @keydown.end.prevent="selectTab(tabs[tabs.length - 1])" :aria-selected="tab === '{{ $key }}'" :tabindex="tab === '{{ $key }}' ? 0 : -1" aria-controls="sales-panel-{{ $key }}" :class="tab === '{{ $key }}' ? 'border-primary text-primary' : 'border-transparent text-content-muted hover:text-content'" class="-mb-px border-b-2 px-3 py-3 text-sm font-medium transition-colors">{{ $label }}</button>
                     @endforeach
-                    @if($invoice)<button id="sales-tab-history" type="button" role="tab" @click="selectTab('history')" @keydown.right.prevent="moveTab(1)" @keydown.left.prevent="moveTab(-1)" @keydown.home.prevent="selectTab('data')" @keydown.end.prevent="selectTab(tabs[tabs.length - 1])" :aria-selected="tab === 'history'" :tabindex="tab === 'history' ? 0 : -1" aria-controls="sales-panel-history" :class="tab === 'history' ? 'border-primary text-primary' : 'border-transparent text-content-muted hover:text-content'" class="-mb-px border-b-2 px-3 py-3 text-sm font-medium transition-colors">Storico</button>@endif
+                    @if($invoice)<button id="sales-tab-history" type="button" role="tab" @click="selectTab('history')" @keydown.right.prevent="moveTab(1)" @keydown.left.prevent="moveTab(-1)" @keydown.home.prevent="selectTab('data')" @keydown.end.prevent="selectTab(tabs[tabs.length - 1])" :aria-selected="tab === 'history'" :tabindex="tab === 'history' ? 0 : -1" aria-controls="sales-panel-history" :class="tab === 'history' ? 'border-primary text-primary' : 'border-transparent text-content-muted hover:text-content'" class="-mb-px border-b-2 px-3 py-3 text-sm font-medium transition-colors">{{ __('app.documents.form.tab_history') }}</button>@endif
                 </div>
 
                 <section id="sales-panel-data" role="tabpanel" aria-labelledby="sales-tab-data" x-show="tab === 'data'" class="pt-5">
                     <x-documents.invoice-form.data-fields>
-                        <label class="text-sm font-semibold">Cliente *<x-select wire:model="contact_id" :disabled="$this->readOnly" :options="$contactOptions" searchable searchPlaceholder="Cerca per nome o P.IVA" />@error('contact_id')<span class="text-xs text-danger">{{ $message }}</span>@enderror</label>
-                        <div class="text-sm font-semibold">Numero<div class="mt-1 h-11 rounded-md border border-border-light bg-surface-muted px-3 py-3 text-sm font-normal">{{ $numberPreview ?? 'Configura il sezionale predefinito' }}</div></div>
-                        <x-date-picker label="Data" wire:model.live="date" :required="true" :disabled="$this->readOnly" />
-                        <x-date-picker label="Scadenza" wire:model="due_date" :disabled="$this->readOnly" />
-                        <label class="text-sm font-semibold">Tipo documento *<x-select wire:model="document_type" :disabled="$this->readOnly" :options="SalesDocumentType::options()" /></label>
+                        <label class="text-sm font-semibold">{{ __('app.invoices.customer') }} *<x-select wire:model="contact_id" :disabled="$this->readOnly" :options="$contactOptions" searchable :searchPlaceholder="__('app.documents.form.search_contact')" />@error('contact_id')<span class="text-xs text-danger">{{ $message }}</span>@enderror</label>
+                        <div class="text-sm font-semibold">{{ __('app.invoices.number') }}<div class="mt-1 h-11 rounded-md border border-border-light bg-surface-muted px-3 py-3 text-sm font-normal">{{ $numberPreview ?? __('app.documents.form.configure_sequence') }}</div></div>
+                        <x-date-picker :label="__('app.invoices.date')" wire:model.live="date" :required="true" :disabled="$this->readOnly" />
+                        <x-date-picker :label="__('app.invoices.due_date')" wire:model="due_date" :disabled="$this->readOnly" />
+                        <label class="text-sm font-semibold">{{ __('app.invoices.document_type') }} *<x-select wire:model="document_type" :disabled="$this->readOnly" :options="SalesDocumentType::options()" /></label>
                     </x-documents.invoice-form.data-fields>
                 </section>
 
-                <section id="sales-panel-payment" role="tabpanel" aria-labelledby="sales-tab-payment" x-show="tab === 'payment'" x-cloak class="pt-5"><div class="grid gap-4 sm:grid-cols-2"><label class="text-sm font-semibold">Metodo pagamento<x-select wire:model="payment_method" :disabled="$this->readOnly" :options="PaymentMethod::options()" placeholder="Seleziona..." /></label><label class="text-sm font-semibold">Termini pagamento<x-select wire:model="payment_terms" :disabled="$this->readOnly" :options="PaymentTerms::options()" placeholder="Seleziona..." /></label><label class="text-sm font-semibold">Banca<input wire:model="bank_name" @disabled($this->readOnly) class="mt-1 h-11 w-full rounded-md border border-border px-3 text-sm"></label><label class="text-sm font-semibold">IBAN<input wire:model="bank_iban" @disabled($this->readOnly) class="mt-1 h-11 w-full rounded-md border border-border px-3 text-sm"></label></div></section>
+                <section id="sales-panel-payment" role="tabpanel" aria-labelledby="sales-tab-payment" x-show="tab === 'payment'" x-cloak class="pt-5"><div class="grid gap-4 sm:grid-cols-2"><label class="text-sm font-semibold">{{ __('app.invoices.payment_method_label') }}<x-select wire:model="payment_method" :disabled="$this->readOnly" :options="PaymentMethod::options()" :placeholder="__('app.common.select')" /></label><label class="text-sm font-semibold">{{ __('app.invoices.payment_terms_label') }}<x-select wire:model="payment_terms" :disabled="$this->readOnly" :options="PaymentTerms::options()" :placeholder="__('app.common.select')" /></label><label class="text-sm font-semibold">{{ __('app.invoices.bank_name_label') }}<input wire:model="bank_name" @disabled($this->readOnly) class="mt-1 h-11 w-full rounded-md border border-border px-3 text-sm"></label><label class="text-sm font-semibold">{{ __('app.invoices.bank_iban_label') }}<input wire:model="bank_iban" @disabled($this->readOnly) class="mt-1 h-11 w-full rounded-md border border-border px-3 text-sm"></label></div></section>
 
-                <section id="sales-panel-notes" role="tabpanel" aria-labelledby="sales-tab-notes" x-show="tab === 'notes'" x-cloak class="pt-5"><label class="text-sm font-semibold">Note<textarea wire:model="notes" @disabled($this->readOnly) rows="5" class="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm"></textarea></label></section>
+                <section id="sales-panel-notes" role="tabpanel" aria-labelledby="sales-tab-notes" x-show="tab === 'notes'" x-cloak class="pt-5"><label class="text-sm font-semibold">{{ __('app.invoices.notes_label') }}<textarea wire:model="notes" @disabled($this->readOnly) rows="5" class="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm"></textarea></label></section>
 
                 @if($invoice)<section id="sales-panel-history" role="tabpanel" aria-labelledby="sales-tab-history" x-show="tab === 'history'" x-cloak class="pt-5"><x-documents.document-history :events="$invoice->events" /></section>@endif
             </article>
 
-            <x-documents.invoice-form.lines title="Righe fattura" :read-only="$this->readOnly">
+            <x-documents.invoice-form.lines :title="__('app.documents.form.sales.lines_title')" :read-only="$this->readOnly">
                 @foreach($lines as $index => $line)<x-documents.invoice-form.line :line="$line" :index="$index" :lines-count="count($lines)" :read-only="$this->readOnly" :line-total="$this->lineTotal($line)" :has-discount="true" :vat-disabled="$this->isRf19()" />@endforeach
             </x-documents.invoice-form.lines>
         </div>
 
         <aside class="space-y-4">
-            <x-documents.invoice-form.totals :net-total="$this->netTotal" :vat-total="$this->vatTotal" :net-due="$this->netDue" :fund-amount="$fund_enabled ? $this->fundAmount : 0" :fund-percent="$fund_enabled ? $fund_percent : null" :stamp-duty-amount="$stamp_duty_applied ? $this->stampDutyAmount : 0" :stamp-duty-label="'Bollo '.($stamp_duty_charged_to_customer ? 'a carico cliente' : 'a carico cedente')" :withholding-amount="$this->withholdingAmount" :withholding-percent="$withholding_tax_enabled ? $withholding_tax_percent : null" :split-payment-amount="$this->splitPaymentAmount" />
-            <x-documents.invoice-form.action-bar variant="sales-editor" cancel-route="sell-invoices.index" :submit-label="$invoice ? 'Aggiorna fattura' : 'Crea fattura'" :read-only="$this->readOnly" :net-due="$this->netDue" />
+            <x-documents.invoice-form.totals :net-total="$this->netTotal" :vat-total="$this->vatTotal" :net-due="$this->netDue" :fund-amount="$fund_enabled ? $this->fundAmount : 0" :fund-percent="$fund_enabled ? $fund_percent : null" :stamp-duty-amount="$stamp_duty_applied ? $this->stampDutyAmount : 0" :stamp-duty-label="__('app.documents.form.stamp_duty_prefix', ['party' => $stamp_duty_charged_to_customer ? __('app.documents.form.stamp_duty_on_customer') : __('app.documents.form.stamp_duty_on_supplier')])" :withholding-amount="$this->withholdingAmount" :withholding-percent="$withholding_tax_enabled ? $withholding_tax_percent : null" :split-payment-amount="$this->splitPaymentAmount" />
+            <x-documents.invoice-form.action-bar variant="sales-editor" cancel-route="sell-invoices.index" :submit-label="$invoice ? __('app.documents.form.sales.update') : __('app.documents.form.sales.create')" :read-only="$this->readOnly" :net-due="$this->netDue" />
             <x-documents.invoice-form.fiscal-options variant="sales-editor" :read-only="$this->readOnly" :is-rf19="$this->isRf19()" :withholding="true" :fund="true" :stamp-duty="true" :split-payment="true" :stamp-duty-charged-to-customer="true" :withholding-enabled="$withholding_tax_enabled" :withholding-percent="$withholding_tax_percent" :fund-enabled="$fund_enabled" :fund-percent="$fund_percent" :stamp-duty-applied="$stamp_duty_applied" :stamp-duty-charged-to-customer="$stamp_duty_charged_to_customer" :split-payment-enabled="$split_payment" />
         </aside>
     </form>

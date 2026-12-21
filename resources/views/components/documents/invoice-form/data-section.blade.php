@@ -1,4 +1,8 @@
-@props(['title' => 'Dati documento', 'variant' => 'default'])
+@props(['title' => null, 'variant' => 'default'])
+
+@php
+    $title ??= __('app.documents.form.document_data_title');
+@endphp
 
 @if(in_array($variant, ['editor', 'sales-editor'], true))
     <section {{ $attributes->merge(['class' => '']) }}>

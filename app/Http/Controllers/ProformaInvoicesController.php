@@ -87,7 +87,7 @@ class ProformaInvoicesController extends Controller
 
         if (! $invoice) {
             return back()->withErrors([
-                'invoice' => 'Impossibile completare l’operazione. Verifica che la proforma sia convertibile e che la fattura selezionata appartenga allo stesso cliente e non sia già collegata.',
+                'invoice' => __('app.proforma.convert_or_link_failed'),
             ]);
         }
 
@@ -95,8 +95,8 @@ class ProformaInvoicesController extends Controller
             ->with('toast', [
                 'type' => 'success',
                 'message' => $mode === 'link'
-                    ? "Proforma collegata alla fattura #{$invoice->number}."
-                    : "Proforma convertita in fattura #{$invoice->number}.",
+                    ? __('app.proforma.linked_success', ['number' => $invoice->number])
+                    : __('app.proforma.converted_success', ['number' => $invoice->number]),
             ]);
     }
 
@@ -129,7 +129,7 @@ class ProformaInvoicesController extends Controller
             $request,
             $proformaInvoice,
             $mailer,
-            'Il cliente non ha un indirizzo email configurato.'
+            __('app.flash.customer_email_missing')
         );
     }
 

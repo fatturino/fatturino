@@ -18,6 +18,14 @@
                 <path d="M30 0 V40 M0 20 H60" stroke="#C8102E" stroke-width="7"/>
             </svg>
             @break
+        @case('de')
+            {{-- Germany --}}
+            <svg viewBox="0 0 60 40" class="size-5" xmlns="http://www.w3.org/2000/svg">
+                <rect width="60" height="13.34" fill="#000"/>
+                <rect y="13.34" width="60" height="13.33" fill="#D00"/>
+                <rect y="26.67" width="60" height="13.33" fill="#FFCE00"/>
+            </svg>
+            @break
         @default
             {{-- Italy --}}
             <svg viewBox="0 0 60 40" class="size-5" xmlns="http://www.w3.org/2000/svg">

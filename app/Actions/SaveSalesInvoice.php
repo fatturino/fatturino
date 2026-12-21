@@ -105,11 +105,11 @@ class SaveSalesInvoice
     private function ensureEditable(SalesInvoice $invoice): void
     {
         if (! $invoice->isSdiEditable()) {
-            throw ValidationException::withMessages(['invoice' => 'Questa fattura non è più modificabile.']);
+            throw ValidationException::withMessages(['invoice' => __('app.invoices.not_editable')]);
         }
 
         if ($invoice->date?->year < now()->year) {
-            throw ValidationException::withMessages(['invoice' => 'Le fatture degli anni precedenti non sono modificabili.']);
+            throw ValidationException::withMessages(['invoice' => __('app.invoices.prior_year_locked')]);
         }
     }
 

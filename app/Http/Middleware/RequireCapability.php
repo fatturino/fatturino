@@ -16,7 +16,7 @@ class RequireCapability
     public function handle(Request $request, Closure $next, string $capability): Response
     {
         if ($this->capabilities->cannot($capability)) {
-            abort(403, 'Operazione non consentita in questa modalità.');
+            abort(403, __('app.flash.capability_denied'));
         }
 
         return $next($request);

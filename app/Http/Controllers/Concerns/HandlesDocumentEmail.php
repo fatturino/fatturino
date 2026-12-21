@@ -52,12 +52,12 @@ trait HandlesDocumentEmail
             report($e);
 
             if (! $request->expectsJson()) {
-                return back()->withErrors(['action' => 'Invio email non riuscito. Riprova più tardi.']);
+                return back()->withErrors(['action' => __('app.flash.email_send_failed')]);
             }
 
             return response()->json([
                 'success' => false,
-                'error' => 'Invio email non riuscito. Riprova più tardi.',
+                'error' => __('app.flash.email_send_failed'),
             ], 500);
         }
 
@@ -70,15 +70,15 @@ trait HandlesDocumentEmail
         if (! $request->expectsJson()) {
             return back()->with('toast', [
                 'type' => 'success',
-                'title' => 'Operazione completata',
-                'message' => 'Email accodata correttamente.',
+                'title' => __('app.flash.operation_completed'),
+                'message' => __('app.flash.email_queued'),
                 'duration' => 4500,
             ]);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Email accodata correttamente.',
+            'message' => __('app.flash.email_queued'),
         ]);
     }
 

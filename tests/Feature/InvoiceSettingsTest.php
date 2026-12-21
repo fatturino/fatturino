@@ -20,10 +20,10 @@ test('invoice settings render editable controls and non-rf19 options when permit
     app(CompanySettings::class)->fill(['company_fiscal_regime' => 'RF01'])->save();
 
     Livewire::test('pages::settings.invoice')
-        ->assertSee("Ritenuta d'acconto")
-        ->assertSee('Split payment predefinito')
-        ->assertSee('Salva impostazioni')
-        ->assertDontSee('Configurazione in sola lettura.');
+        ->assertSee(__('app.settings.invoice.withholding_section'))
+        ->assertSee(__('app.settings.invoice.split_payment_default'))
+        ->assertSee(__('app.settings.invoice.save_settings'))
+        ->assertDontSee(__('app.settings.invoice.readonly_configuration'));
 });
 
 test('invoice settings hide restricted options for rf19 and render read only state in demo mode', function () {
@@ -31,10 +31,10 @@ test('invoice settings hide restricted options for rf19 and render read only sta
     app(CompanySettings::class)->fill(['company_fiscal_regime' => 'RF19'])->save();
 
     Livewire::test('pages::settings.invoice')
-        ->assertDontSee('Ritenuta d\'acconto')
-        ->assertDontSee('Split payment predefinito')
-        ->assertSee('Configurazione in sola lettura.')
-        ->assertDontSee('Salva impostazioni');
+        ->assertDontSee(__('app.settings.invoice.withholding_section'))
+        ->assertDontSee(__('app.settings.invoice.split_payment_default'))
+        ->assertSee(__('app.settings.invoice.readonly_configuration'))
+        ->assertDontSee(__('app.settings.invoice.save_settings'));
 });
 
 test('invoice settings have all default fields', function () {

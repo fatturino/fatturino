@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>Autorizza accesso MCP - {{ config('app.name', 'Fatturino') }}</title>
+    <title>{{ __('app.mcp.authorize.html_title') }} - {{ config('app.name', 'Fatturino') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=outfit:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -21,15 +21,15 @@
     <div class="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-elevated)]">
         <div class="border-b border-border px-6 py-5 sm:px-8">
             <img src="{{ asset('brand/logo-dark.svg') }}" alt="Fatturino" class="h-8 w-auto">
-            <h1 class="mt-6 text-2xl font-semibold tracking-tight text-content">Autorizza un agent AI</h1>
+            <h1 class="mt-6 text-2xl font-semibold tracking-tight text-content">{{ __('app.mcp.authorize.page_title') }}</h1>
             <p class="mt-2 text-sm leading-6 text-content-muted">
-                Un client esterno chiede di usare i tool MCP di questa istanza. Scegli quali operazioni consentire (senza invio SDI).
+                {{ __('app.mcp.authorize.lead') }}
             </p>
         </div>
 
         <div class="space-y-4 px-6 py-5 sm:px-8">
             <div class="rounded-lg border border-border bg-surface-muted p-4">
-                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">Chi chiede l’accesso</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">{{ __('app.mcp.authorize.requester_label') }}</p>
                 <p class="mt-2 text-base font-semibold text-content">{{ $client->name }}</p>
                 @if ($client->client_uri ?? null)
                     <x-app-link
@@ -44,19 +44,19 @@
                 @endif
                 @if ($redirectUri)
                     <p class="mt-3 text-xs leading-5 text-content-muted break-all">
-                        Dopo l’approvazione tornerà a: <span class="font-medium text-content">{{ $redirectUri }}</span>
+                        {{ __('app.mcp.authorize.redirect_after') }} <span class="font-medium text-content">{{ $redirectUri }}</span>
                     </p>
                 @endif
             </div>
 
             <div class="rounded-lg border border-border p-4">
-                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">Sei connesso come</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">{{ __('app.mcp.authorize.connected_as_label') }}</p>
                 <p class="mt-2 font-medium text-content">{{ $user->email }}</p>
             </div>
 
             <div class="rounded-lg border border-border p-4">
-                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">Tool disponibili</p>
-                <p class="mt-2 text-sm text-content-muted">Seleziona almeno un’operazione. Potrai cambiare i permessi ri-autorizzando il client.</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">{{ __('app.mcp.authorize.tools_label') }}</p>
+                <p class="mt-2 text-sm text-content-muted">{{ __('app.mcp.authorize.tools_hint') }}</p>
 
                 @if ($errors->any())
                     <p class="mt-3 text-sm text-danger" role="alert">{{ $errors->first() }}</p>
@@ -65,8 +65,8 @@
                 <div class="mt-4 space-y-3" id="abilityList">
                     <label class="flex cursor-pointer items-start justify-between gap-3 border-b border-border pb-3">
                         <span>
-                            <span class="block text-sm font-medium text-content">Tutti i tool MCP</span>
-                            <span class="mt-0.5 block text-xs text-content-muted">Attiva o disattiva tutte le operazioni sotto</span>
+                            <span class="block text-sm font-medium text-content">{{ __('app.mcp.authorize.select_all_title') }}</span>
+                            <span class="mt-0.5 block text-xs text-content-muted">{{ __('app.mcp.authorize.select_all_hint') }}</span>
                         </span>
                         <input
                             type="checkbox"
@@ -102,7 +102,7 @@
                 <input type="hidden" name="client_id" value="{{ $client->id }}">
                 <input type="hidden" name="auth_token" value="{{ $authToken }}">
                 <button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-lg border border-border bg-white px-5 text-sm font-semibold text-content transition hover:bg-surface-muted focus:outline-none focus:ring-3 focus:ring-primary/15">
-                    Rifiuta
+                    {{ __('app.mcp.authorize.reject') }}
                 </button>
             </form>
 
@@ -111,7 +111,7 @@
                 <input type="hidden" name="client_id" value="{{ $client->id }}">
                 <input type="hidden" name="auth_token" value="{{ $authToken }}">
                 <button type="submit" id="authorizeButton" class="inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-3 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60">
-                    <span id="authorizeText">Approva</span>
+                    <span id="authorizeText">{{ __('app.mcp.authorize.approve') }}</span>
                 </button>
             </form>
         </div>
@@ -122,6 +122,10 @@
         const form = document.getElementById('authorizeForm');
         const selectAll = document.getElementById('abilitySelectAll');
         const boxes = () => Array.from(document.querySelectorAll('.ability-checkbox'));
+        const i18n = @json([
+            'alert_select_one' => __('app.mcp.authorize.alert_select_one'),
+            'authorizing' => __('app.mcp.authorize.authorizing'),
+        ]);
 
         function syncSelectAll() {
             const all = boxes();
@@ -144,7 +148,7 @@
         form?.addEventListener('submit', function (event) {
             if (!boxes().some((box) => box.checked)) {
                 event.preventDefault();
-                alert('Seleziona almeno un tool MCP.');
+                alert(i18n.alert_select_one);
                 return;
             }
             const button = document.getElementById('authorizeButton');
@@ -153,7 +157,7 @@
                 button.disabled = true;
             }
             if (label) {
-                label.textContent = 'Autorizzazione in corso…';
+                label.textContent = i18n.authorizing;
             }
         });
     })();

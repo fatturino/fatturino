@@ -20,7 +20,7 @@ class SavePurchaseInvoice
             /** @var PurchaseInvoice $locked */
             $locked = (new PurchaseInvoice)->newFromBuilder($record->getAttributes());
             if (! $locked->isSdiEditable() || $locked->date?->year < now()->year) {
-                throw ValidationException::withMessages(['invoice' => 'Questa fattura non è più modificabile.']);
+                throw ValidationException::withMessages(['invoice' => __('app.purchase_invoices.not_editable')]);
             }
 
             return $this->mutationService->update($locked, [

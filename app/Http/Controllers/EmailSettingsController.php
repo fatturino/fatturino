@@ -70,12 +70,12 @@ class EmailSettingsController extends Controller
                 throw new \RuntimeException($error);
             }
 
-            return back()->with('success', 'Connessione email riuscita.');
+            return back()->with('success', __('app.settings.email.connection_success'));
         } catch (\Throwable $exception) {
             report($exception);
             Log::warning('Email connection test failed', ['exception' => $exception::class]);
 
-            return back()->withErrors(['smtp' => 'Connessione email non riuscita. Verifica la configurazione e riprova.']);
+            return back()->withErrors(['smtp' => __('app.settings.email.connection_error')]);
         }
     }
 }

@@ -13,12 +13,24 @@
             'occurred_at' => $event->occurred_at?->format('d/m/Y H:i'),
         ];
     })->values();
+    $historyCopy = [
+        'statusLabels' => __('app.documents.history.status'),
+        'eventDetailFallback' => __('app.documents.history.event_detail_fallback'),
+        'labelError' => __('app.documents.history.label_error'),
+        'labelErrorCode' => __('app.documents.history.label_error_code'),
+        'sdiFailureHint' => __('app.documents.history.sdi_failure_hint'),
+    ];
 @endphp
 
 <div
     x-data="{
         open: false,
         selected: null,
+        statusLabels: @js($historyCopy['statusLabels']),
+        eventDetailFallback: @js($historyCopy['eventDetailFallback']),
+        labelError: @js($historyCopy['labelError']),
+        labelErrorCode: @js($historyCopy['labelErrorCode']),
+        sdiFailureHint: @js($historyCopy['sdiFailureHint']),
         openEvent(event) {
             this.selected = event;
             this.open = true;
@@ -29,18 +41,13 @@
             this.selected = null;
         },
         statusLabel(status) {
-            return {
-                success: 'Completato',
-                failed: 'Fallito',
-                queued: 'In coda',
-                received: 'Ricevuto',
-            }[status] ?? (status || 'Registrato');
+            return this.statusLabels[status] ?? (status || this.statusLabels.registered);
         },
         isSdiFailure(event) {
             return event?.channel === 'sdi' && event?.status === 'failed';
         },
         errorLabel(event) {
-            return this.isSdiFailure(event) ? 'Codice errore' : 'Errore';
+            return this.isSdiFailure(event) ? this.labelErrorCode : this.labelError;
         },
     }"
     x-effect="document.documentElement.classList.toggle('modal-open', open)"
@@ -60,7 +67,7 @@
             @endif
         </button>
     @empty
-        <p class="text-sm text-content-muted">Nessun evento registrato.</p>
+        <p class="text-sm text-content-muted">{{ __('app.documents.history.empty') }}</p>
     @endforelse
 
     <template x-teleport="body">
@@ -77,7 +84,7 @@
             <div class="modal-panel modal-panel--md rounded-xl bg-white p-6 shadow-[var(--shadow-modal)]">
                 <div class="mb-5 flex items-start justify-between gap-4">
                     <div>
-                        <h2 id="document-history-title" class="text-lg font-bold text-content" x-text="selected?.title ?? 'Dettaglio evento'"></h2>
+                        <h2 id="document-history-title" class="text-lg font-bold text-content" x-text="selected?.title ?? eventDetailFallback"></h2>
                         <p class="mt-1 text-sm text-content-muted" x-text="selected?.occurred_at ?? ''"></p>
                     </div>
                     <button
@@ -85,7 +92,7 @@
                         x-ref="historyClose"
                         class="rounded-md p-1 text-content-muted hover:bg-surface-muted"
                         @click="close()"
-                        aria-label="Chiudi"
+                        aria-label="{{ __('app.common.close') }}"
                     >
                         <x-icon name="o-x-mark" class="size-5" />
                     </button>
@@ -93,11 +100,11 @@
 
                 <dl class="space-y-4 text-sm">
                     <div>
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-content-muted">Stato</dt>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-content-muted">{{ __('app.documents.history.label_status') }}</dt>
                         <dd class="mt-1 font-medium text-content" x-text="statusLabel(selected?.status)"></dd>
                     </div>
                     <div x-show="selected?.message">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-content-muted">Dettaglio</dt>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-content-muted">{{ __('app.documents.history.label_detail') }}</dt>
                         <dd class="mt-1 whitespace-pre-line leading-6 text-content" x-text="selected?.message"></dd>
                     </div>
                     <div x-show="selected?.error_message">
@@ -110,11 +117,11 @@
                     x-show="isSdiFailure(selected)"
                     class="mt-5 rounded-lg border border-warning/30 bg-warning-bg p-3 text-sm text-warning"
                 >
-                    Correggi i dati segnalati, poi reinvia il documento allo SDI. Se il messaggio parla di credito, verifica prima il servizio del provider.
+                    <span x-text="sdiFailureHint"></span>
                 </p>
 
                 <div class="mt-6 flex justify-end">
-                    <button type="button" class="btn-ghost" @click="close()">Chiudi</button>
+                    <button type="button" class="btn-ghost" @click="close()">{{ __('app.common.close') }}</button>
                 </div>
             </div>
         </div>

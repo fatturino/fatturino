@@ -40,11 +40,14 @@ it('renders a language submenu trigger and locale options with flags', function 
         ->toContain('action="'.route('locale.update').'"')
         ->toContain('name="locale" value="it"')
         ->toContain('name="locale" value="en"')
+        ->toContain('name="locale" value="de"')
         ->toContain(__('app.locale.it'))
         ->toContain(__('app.locale.en'))
+        ->toContain(__('app.locale.de'))
         ->toContain('aria-current="true"')
         ->toContain('#009246') // Italy flag green
-        ->toContain('#012169'); // UK flag blue
+        ->toContain('#012169') // UK flag blue
+        ->toContain('#FFCE00'); // Germany flag gold
 });
 
 it('renders language labels from the active locale', function () {
@@ -57,6 +60,20 @@ it('renders language labels from the active locale', function () {
         ->toContain('Settings')
         ->toContain('Log out')
         ->toContain('Open company menu')
+        ->not->toContain('app.locale.')
+        ->not->toContain('app.nav.');
+});
+
+it('renders German chrome labels when the locale is de', function () {
+    app()->setLocale('de');
+
+    $html = Blade::render('<x-shell.user-menu />');
+
+    expect($html)
+        ->toContain('Sprache')
+        ->toContain('Einstellungen')
+        ->toContain('Abmelden')
+        ->toContain('Deutsch')
         ->not->toContain('app.locale.')
         ->not->toContain('app.nav.');
 });

@@ -57,7 +57,7 @@ class ServicesController extends Controller
                 'success' => true,
             ], $request->user());
 
-            return back()->with('success', 'Connessione S3 riuscita.');
+            return back()->with('success', __('app.settings.services.backup.connection_success'));
         } catch (\Throwable $exception) {
             report($exception);
             Log::warning('S3 connection test failed', ['exception' => $exception::class]);
@@ -66,7 +66,7 @@ class ServicesController extends Controller
                 'success' => false,
             ], $request->user());
 
-            return back()->withErrors(['s3' => 'Connessione S3 non riuscita. Verifica la configurazione e riprova.']);
+            return back()->withErrors(['s3' => __('app.settings.services.backup.connection_error')]);
         }
     }
 }

@@ -15,13 +15,13 @@ enum SalesDocumentType: string
     public function label(): string
     {
         return match ($this) {
-            self::TD01 => 'Fattura',
-            self::TD02 => 'Acconto/anticipo su fattura',
-            self::TD03 => 'Acconto/anticipo su parcella',
-            self::TD04 => 'Nota di Credito',
-            self::TD06 => 'Parcella',
-            self::TD24 => 'Fattura differita',
-            self::TD25 => 'Fattura differita (art. 21, c. 6, lett. a)',
+            self::TD01 => __('app.enums.sales_document_type.TD01'),
+            self::TD02 => __('app.enums.sales_document_type.TD02'),
+            self::TD03 => __('app.enums.sales_document_type.TD03'),
+            self::TD04 => __('app.enums.sales_document_type.TD04'),
+            self::TD06 => __('app.enums.sales_document_type.TD06'),
+            self::TD24 => __('app.enums.sales_document_type.TD24'),
+            self::TD25 => __('app.enums.sales_document_type.TD25'),
         };
     }
 

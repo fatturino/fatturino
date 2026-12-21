@@ -37,7 +37,7 @@ class SaveCreditNote
             /** @var CreditNote $locked */
             $locked = (new CreditNote)->newFromBuilder($record->getAttributes());
             if (! $locked->isSdiEditable() || $locked->date?->year < now()->year) {
-                throw ValidationException::withMessages(['creditNote' => 'Questa nota di credito non è più modificabile.']);
+                throw ValidationException::withMessages(['creditNote' => __('app.credit_notes.not_editable')]);
             }
 
             [$header, $lines] = $this->prepare($payload, $locked->sequence_id);
