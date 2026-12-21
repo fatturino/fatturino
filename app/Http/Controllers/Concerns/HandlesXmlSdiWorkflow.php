@@ -59,14 +59,14 @@ trait HandlesXmlSdiWorkflow
 
         $validationResult = $xmlWorkflow->validate($xml);
         if (! $validationResult['valid']) {
-            $errors = $validationResult['errors'] ?? ['Validazione XML fallita.'];
+            $errors = $validationResult['errors'] ?? [__('app.flash.xml_validation_failed')];
             app(DocumentEventRecorder::class)->xmlValidated($document, false, implode(' ', $errors));
 
             if (! request()->expectsJson()) {
                 return back()->withErrors(['action' => implode(' ', $errors)]);
             }
 
-            return $this->workflowErrorResponse($document, 'Validazione XML fallita.', $errors);
+            return $this->workflowErrorResponse($document, __('app.flash.xml_validation_failed'), $errors);
         }
 
         $wasRegeneration = $document->status === InvoiceStatus::XmlValidated
@@ -80,7 +80,7 @@ trait HandlesXmlSdiWorkflow
                 replace: $wasRegeneration,
             );
         } catch (Throwable $exception) {
-            $message = 'XML valido ma non archiviabile: invio SDI bloccato finché lo storage documentale non è disponibile.';
+            $message = __('app.flash.xml_not_archivable_valid');
             Log::error('Unable to persist validated XML snapshot', [
                 'fiscal_document_id' => $document->id,
                 'exception' => $exception,
@@ -96,14 +96,14 @@ trait HandlesXmlSdiWorkflow
         $document->update(['status' => InvoiceStatus::XmlValidated, 'xml_path' => $xmlPath]);
         $document->refresh();
         $successMessage = $wasRegeneration
-            ? 'XML rigenerato e validato con successo.'
-            : 'XML validato con successo.';
+            ? __('app.flash.xml_regenerated_success')
+            : __('app.invoices.xml_validated_success');
         app(DocumentEventRecorder::class)->xmlValidated($document, true, $successMessage);
 
         if (! request()->expectsJson()) {
             return back()->with('toast', [
                 'type' => 'success',
-                'title' => 'Operazione completata',
+                'title' => __('app.flash.operation_completed'),
                 'message' => $successMessage,
                 'duration' => 4500,
             ]);
@@ -149,7 +149,7 @@ trait HandlesXmlSdiWorkflow
                 $document->update(['xml_path' => $xmlPath]);
             }
         } catch (Throwable $exception) {
-            $message = 'XML non archiviabile: invio SDI bloccato finché lo storage documentale non è disponibile.';
+            $message = __('app.flash.xml_not_archivable');
             Log::error('Unable to retrieve or persist XML snapshot before SDI submission', [
                 'fiscal_document_id' => $document->id,
                 'exception' => $exception,
@@ -170,7 +170,7 @@ trait HandlesXmlSdiWorkflow
         $acquired = app(SdiSubmissionService::class)->acquireForSend($fiscalDocument, $xml);
 
         if ($acquired instanceof SdiOutboundSubmission === false) {
-            $errorMessage = $acquired['error_message'] ?? 'Invio allo SDI fallito.';
+            $errorMessage = $acquired['error_message'] ?? __('app.flash.sdi_send_failed');
 
             if (request()->expectsJson()) {
                 return $this->workflowErrorResponse($document, $errorMessage);
@@ -179,7 +179,7 @@ trait HandlesXmlSdiWorkflow
             return back()->withErrors(['action' => $errorMessage]);
         }
 
-        $queuedMessage = 'Invio allo SDI accodato.';
+        $queuedMessage = __('app.flash.sdi_queued');
 
         $this->runSdiSideEffect('record queued document event', function () use ($document, $acquired, $queuedMessage) {
             app(DocumentEventRecorder::class)->sdiQueued($document, $acquired->id, $queuedMessage);
@@ -197,7 +197,7 @@ trait HandlesXmlSdiWorkflow
         if (! request()->expectsJson()) {
             return back()->with('toast', [
                 'type' => 'success',
-                'title' => 'Operazione accodata',
+                'title' => __('app.flash.operation_queued'),
                 'message' => $queuedMessage,
                 'duration' => 4500,
             ]);

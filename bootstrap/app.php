@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnforceCloudEntitlement;
 use App\Http\Middleware\RequireApiAbility;
 use App\Http\Middleware\RequireCapability;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ShareSystemNotices;
 use App\Http\Middleware\ValidateOpenApiWebhook;
 use App\Services\PostHogTelemetryService;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->throttleApi();
         $middleware->web(append: [
+            SetLocale::class,
             EnforceCloudEntitlement::class,
             ShareSystemNotices::class,
         ]);

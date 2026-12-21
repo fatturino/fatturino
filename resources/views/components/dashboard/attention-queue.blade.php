@@ -4,10 +4,10 @@
     <div class="dashboard-module-inner p-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-                <h2 class="font-semibold text-content">Richiede attenzione</h2>
-                <p class="mt-1 max-w-2xl text-sm leading-6 text-content-muted">Prima le scadenze e le azioni che possono bloccare l’incasso.</p>
+                <h2 class="font-semibold text-content">{{ __('app.dashboard.attention_title') }}</h2>
+                <p class="mt-1 max-w-2xl text-sm leading-6 text-content-muted">{{ __('app.dashboard.attention_subtitle') }}</p>
             </div>
-            <x-badge :value="($urgencyCount ?? count($items)) . ' urgenze'" variant="primary" />
+            <x-badge :value="trans_choice('app.dashboard.urgency_badge', $urgencyCount ?? count($items), ['count' => $urgencyCount ?? count($items)])" variant="primary" />
         </div>
 
         <div class="dashboard-attention-list mt-5">
@@ -61,16 +61,16 @@
 
             @if($items === [] && ! ($firstDueDate['is_urgent'] ?? false))
                 <div class="py-6 text-center">
-                    <p class="font-semibold text-content">Nessuna priorità urgente</p>
+                    <p class="font-semibold text-content">{{ __('app.dashboard.attention_empty_title') }}</p>
                     <p class="mx-auto mt-1 max-w-sm text-sm leading-6 text-content-muted">
-                        {{ $firstDueDate ? 'La prossima scadenza è riportata qui sotto.' : 'Gli incassi aperti e i documenti da inviare compariranno qui.' }}
+                        {{ $firstDueDate ? __('app.dashboard.attention_empty_with_due') : __('app.dashboard.attention_empty_body') }}
                     </p>
                 </div>
             @endif
 
             @if($firstDueDate)
                 <div class="pt-1">
-                    <p class="mb-2 text-xs font-semibold text-content-secondary">{{ $firstDueDate['is_urgent'] ? 'Scadenza urgente' : 'Prossima scadenza' }}</p>
+                    <p class="mb-2 text-xs font-semibold text-content-secondary">{{ $firstDueDate['is_urgent'] ? __('app.dashboard.urgent_due') : __('app.dashboard.next_due') }}</p>
                     <x-dashboard.due-date-row :invoice="$firstDueDate" />
                 </div>
             @endif

@@ -8,10 +8,14 @@ use App\Settings\InvoiceSettings;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class extends Component {
+new #[Layout('layouts::guest')] class extends Component {
+    public function title(): string
+    {
+        return __('app.setup.page_title');
+    }
+
     public int $step = 1;
 
     public string $name = '';
@@ -170,11 +174,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 
 @php
     $inputBase = 'block h-12 w-full rounded-lg border bg-white px-4 text-sm text-content transition-[border-color,box-shadow] duration-150 placeholder:text-content-muted/70 hover:border-border-strong focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15';
-    $stepTitles = [
-        1 => ['eyebrow' => 'Passo 1 di 3', 'title' => 'Crea il tuo account', 'subtitle' => "Sarà l'amministratore di questa installazione di Fatturino."],
-        2 => ['eyebrow' => 'Passo 2 di 3', 'title' => 'Dati della tua azienda', 'subtitle' => 'Servono per intestare correttamente le fatture elettroniche.'],
-        3 => ['eyebrow' => 'Passo 3 di 3', 'title' => 'Indirizzo e fatturazione', 'subtitle' => 'Completa i dati fiscali e le preferenze di emissione.'],
-    ];
+    $stepTitles = __('app.setup.steps');
 @endphp
 
 <main class="flex min-h-dvh items-center bg-app-background px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
@@ -182,8 +182,8 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
         <section class="px-6 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-14">
             <img src="{{ asset('brand/logo-dark.svg') }}" alt="Fatturino" class="h-8 w-auto sm:h-9">
 
-            <div class="mt-8 flex gap-2 sm:mt-10" role="list" aria-label="Avanzamento setup">
-                @foreach (['Account', 'Azienda', 'Fatturazione'] as $index => $label)
+            <div class="mt-8 flex gap-2 sm:mt-10" role="list" aria-label="{{ __('app.setup.progress_aria') }}">
+                @foreach (__('app.setup.step_labels') as $index => $label)
                     <div
                         role="listitem"
                         @class([
@@ -205,17 +205,17 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 
             @if ($errors->any())
                 <div class="mt-6 rounded-lg border border-danger/20 bg-danger-bg px-4 py-3 text-sm leading-5 text-danger" role="alert" tabindex="-1" aria-labelledby="setup-error-title">
-                    <p id="setup-error-title" class="font-semibold">Controlla i campi evidenziati</p>
-                    <p class="mt-1">Correggi i dati obbligatori e riprova.</p>
+                    <p id="setup-error-title" class="font-semibold">{{ __('app.setup.errors_title') }}</p>
+                    <p class="mt-1">{{ __('app.setup.errors_lead') }}</p>
                 </div>
             @endif
 
             <form wire:submit="next" class="mt-8 space-y-5" novalidate aria-busy="false" wire:loading.attr="aria-busy" wire:target="next">
-                <p class="text-sm text-content-muted">I campi contrassegnati con * sono obbligatori.</p>
+                <p class="text-sm text-content-muted">{{ __('app.setup.required_fields_hint') }}</p>
 
                 @if ($step === 1)
                     <div class="space-y-2">
-                        <label for="name" class="block text-sm font-semibold text-content">Nome *</label>
+                        <label for="name" class="block text-sm font-semibold text-content">{{ __('app.setup.account_name') }} *</label>
                         <input
                             wire:model="name"
                             id="name"
@@ -231,7 +231,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-2">
-                        <label for="email" class="block text-sm font-semibold text-content">Email *</label>
+                        <label for="email" class="block text-sm font-semibold text-content">{{ __('app.setup.account_email') }} *</label>
                         <input
                             wire:model="email"
                             id="email"
@@ -247,7 +247,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-2">
-                        <label for="password" class="block text-sm font-semibold text-content">Password *</label>
+                        <label for="password" class="block text-sm font-semibold text-content">{{ __('app.setup.account_password') }} *</label>
                         <input
                             wire:model="password"
                             id="password"
@@ -262,7 +262,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-2">
-                        <label for="password_confirmation" class="block text-sm font-semibold text-content">Conferma password *</label>
+                        <label for="password_confirmation" class="block text-sm font-semibold text-content">{{ __('app.setup.account_password_confirm') }} *</label>
                         <input
                             wire:model="password_confirmation"
                             id="password_confirmation"
@@ -277,7 +277,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
                 @elseif ($step === 2)
                     <div class="space-y-2">
-                        <label for="company_name" class="block text-sm font-semibold text-content">Nome azienda *</label>
+                        <label for="company_name" class="block text-sm font-semibold text-content">{{ __('app.setup.company_name_label') }}</label>
                         <input
                             wire:model="company_name"
                             id="company_name"
@@ -294,7 +294,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div class="space-y-2">
-                            <label for="company_vat_number" class="block text-sm font-semibold text-content">Partita IVA *</label>
+                            <label for="company_vat_number" class="block text-sm font-semibold text-content">{{ __('app.settings.company.vat_number') }} *</label>
                             <input
                                 wire:model="company_vat_number"
                                 id="company_vat_number"
@@ -308,7 +308,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                         </div>
 
                         <div class="space-y-2">
-                            <label for="company_tax_code" class="block text-sm font-semibold text-content">Codice fiscale *</label>
+                            <label for="company_tax_code" class="block text-sm font-semibold text-content">{{ __('app.settings.company.tax_code') }} *</label>
                             <input
                                 wire:model="company_tax_code"
                                 id="company_tax_code"
@@ -323,7 +323,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <x-select
-                        label="Regime fiscale *"
+                        :label="__('app.setup.fiscal_regime_label')"
                         wire:model.live="company_fiscal_regime"
                         :options="[
                             ['value' => 'RF01', 'title' => \App\Enums\FiscalRegime::RF01->label()],
@@ -332,7 +332,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     />
                 @else
                     <div class="space-y-2">
-                        <label for="company_address" class="block text-sm font-semibold text-content">Indirizzo *</label>
+                        <label for="company_address" class="block text-sm font-semibold text-content">{{ __('app.settings.company.address') }} *</label>
                         <input
                             wire:model="company_address"
                             id="company_address"
@@ -349,7 +349,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
 
                     <div class="grid gap-5 sm:grid-cols-3">
                         <div class="space-y-2">
-                            <label for="company_postal_code" class="block text-sm font-semibold text-content">CAP *</label>
+                            <label for="company_postal_code" class="block text-sm font-semibold text-content">{{ __('app.settings.company.postal_code') }} *</label>
                             <input
                                 wire:model="company_postal_code"
                                 id="company_postal_code"
@@ -363,7 +363,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                         </div>
 
                         <div class="space-y-2">
-                            <label for="company_city" class="block text-sm font-semibold text-content">Città *</label>
+                            <label for="company_city" class="block text-sm font-semibold text-content">{{ __('app.settings.company.city') }} *</label>
                             <input
                                 wire:model="company_city"
                                 id="company_city"
@@ -377,7 +377,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                         </div>
 
                         <div class="space-y-2">
-                            <label for="company_province" class="block text-sm font-semibold text-content">Provincia *</label>
+                            <label for="company_province" class="block text-sm font-semibold text-content">{{ __('app.settings.company.province') }} *</label>
                             <input
                                 wire:model="company_province"
                                 id="company_province"
@@ -393,7 +393,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-2">
-                        <label for="company_country" class="block text-sm font-semibold text-content">Nazione *</label>
+                        <label for="company_country" class="block text-sm font-semibold text-content">{{ __('app.settings.company.country') }} *</label>
                         <input
                             wire:model="company_country"
                             id="company_country"
@@ -408,7 +408,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-2">
-                        <label for="company_pec" class="block text-sm font-semibold text-content">PEC *</label>
+                        <label for="company_pec" class="block text-sm font-semibold text-content">{{ __('app.settings.company.pec') }} *</label>
                         <input
                             wire:model="company_pec"
                             id="company_pec"
@@ -422,7 +422,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-2">
-                        <label for="company_sdi_code" class="block text-sm font-semibold text-content">Codice SDI *</label>
+                        <label for="company_sdi_code" class="block text-sm font-semibold text-content">{{ __('app.settings.company.sdi_code') }} *</label>
                         <input
                             wire:model="company_sdi_code"
                             id="company_sdi_code"
@@ -437,8 +437,8 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                     </div>
 
                     <div class="space-y-3">
-                        <x-toggle wire:model="withholding_tax_enabled" label="Ritenuta d'acconto" hint="Attiva la gestione della ritenuta sulle fatture emesse." />
-                        <x-toggle wire:model="auto_stamp_duty" label="Marca da bollo automatica" hint="Applica automaticamente la marca da bollo quando richiesta." />
+                        <x-toggle wire:model="withholding_tax_enabled" :label="__('app.setup.withholding_toggle')" :hint="__('app.setup.withholding_hint')" />
+                        <x-toggle wire:model="auto_stamp_duty" :label="__('app.setup.stamp_toggle')" :hint="__('app.setup.stamp_hint')" />
                     </div>
                 @endif
 
@@ -449,7 +449,7 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                             type="button"
                             class="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-white px-5 text-sm font-semibold text-content transition-[background-color,border-color] duration-150 hover:border-border-strong hover:bg-surface-muted focus:outline-none focus:ring-3 focus:ring-primary/15"
                         >
-                            Indietro
+                            {{ __('app.setup.back') }}
                         </button>
                     @else
                         <div></div>
@@ -461,10 +461,10 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
                         wire:target="next"
                         class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-[background-color,transform,box-shadow] duration-150 hover:bg-primary-hover active:translate-y-px focus:outline-none focus:ring-3 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        <span wire:loading.remove wire:target="next">{{ $step < 3 ? 'Avanti' : 'Completa setup' }}</span>
+                        <span wire:loading.remove wire:target="next">{{ $step < 3 ? __('app.setup.next') : __('app.setup.complete') }}</span>
                         <span wire:loading wire:target="next" class="inline-flex items-center gap-2" role="status">
                             <span class="size-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true"></span>
-                            <span>{{ $step < 3 ? 'Avanti…' : 'Completamento…' }}</span>
+                            <span>{{ $step < 3 ? __('app.setup.next_loading') : __('app.setup.complete_loading') }}</span>
                         </span>
                     </button>
                 </div>
@@ -478,22 +478,22 @@ new #[Layout('layouts::guest')] #[Title('Fatturino - Configurazione')] class ext
             <img src="{{ asset('brand/logo-white.svg') }}" alt="Fatturino" class="relative h-9 w-auto self-start">
 
             <div class="relative mt-auto max-w-md">
-                <p class="text-sm font-semibold text-indigo-200">Prima configurazione</p>
-                <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white">Tre passaggi per partire con la fatturazione elettronica.</h2>
-                <p class="mt-4 max-w-sm text-sm leading-6 text-sidebar-muted">Account, azienda e dati fiscali: una sola volta, poi sei operativo.</p>
+                <p class="text-sm font-semibold text-indigo-200">{{ __('app.setup.aside_eyebrow') }}</p>
+                <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white">{{ __('app.setup.aside_title') }}</h2>
+                <p class="mt-4 max-w-sm text-sm leading-6 text-sidebar-muted">{{ __('app.setup.aside_lead') }}</p>
 
                 <div class="mt-10 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-sm">
                     <div>
-                        <p class="font-semibold text-white">Account</p>
-                        <p class="mt-1 text-sidebar-muted">amministratore</p>
+                        <p class="font-semibold text-white">{{ __('app.setup.step_labels')[0] }}</p>
+                        <p class="mt-1 text-sidebar-muted">{{ __('app.setup.aside_account') }}</p>
                     </div>
                     <div>
-                        <p class="font-semibold text-white">Azienda</p>
-                        <p class="mt-1 text-sidebar-muted">dati anagrafici</p>
+                        <p class="font-semibold text-white">{{ __('app.setup.step_labels')[1] }}</p>
+                        <p class="mt-1 text-sidebar-muted">{{ __('app.setup.aside_company') }}</p>
                     </div>
                     <div>
-                        <p class="font-semibold text-white">Fatture</p>
-                        <p class="mt-1 text-sidebar-muted">PEC e SDI</p>
+                        <p class="font-semibold text-white">{{ __('app.setup.step_labels')[2] }}</p>
+                        <p class="mt-1 text-sidebar-muted">{{ __('app.setup.aside_billing') }}</p>
                     </div>
                 </div>
             </div>

@@ -81,8 +81,8 @@ class CreditNotesController extends Controller
             $creditNote,
             $xmlService,
             $xmlWorkflow,
-            'Questa nota di credito non è più modificabile.',
-            'La nota di credito non può essere validata in questo stato.'
+            __('app.credit_notes.not_editable'),
+            __('app.credit_notes.cannot_validate_in_state')
         );
     }
 
@@ -95,9 +95,9 @@ class CreditNotesController extends Controller
             $creditNote,
             $xmlService,
             $xmlWorkflow,
-            'Questa nota di credito non è più modificabile.',
-            'La nota di credito deve essere validata prima dell\'invio.',
-            'Nota di credito inviata allo SDI.'
+            __('app.credit_notes.not_editable'),
+            __('app.credit_notes.must_validate_before_send'),
+            __('app.credit_notes.sdi_sent_message')
         );
     }
 
@@ -110,7 +110,7 @@ class CreditNotesController extends Controller
             $request,
             $creditNote,
             $mailer,
-            'Il cliente non ha un indirizzo email configurato.'
+            __('app.flash.customer_email_missing')
         );
     }
 

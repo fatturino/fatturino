@@ -12,6 +12,8 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ### Aggiunto
 
+- Locale tedesca (`de`) per operatori germanofoni (Alto Adige): cataloghi `lang/de/*`, selettore IT/EN/DE nel menu azienda, bandiera DE.
+- Selettore lingua (Italiano / English / Deutsch) nel menu azienda in navbar; la preferenza è salvata sul profilo utente.
 - Chiavi API Sanctum (Bearer) con prefisso `fatt_`, nome, scadenza e perimetro (abilities), gestibili da Impostazioni → Chiavi API.
 - Controllo abilities sugli endpoint `/api/v1`; la sessione first-party resta senza checklist.
 - Endpoint REST a parità MCP: cerca/crea contatti (`contacts:read` / `contacts:write`) e lista/dettaglio/crea-bozza autofatture (`self-invoices:read` / `self-invoices:write`), oltre a `ateco:read` e `sales-invoices:write`.
@@ -20,6 +22,9 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ### Modificato
 
+- Inventario i18n EN chiuso (flash/controller, Alpine, Livewire documenti/contatti/setup/settings, enum fiscali, notifiche in-app, componenti documento): stringhe utente via `__()` con cataloghi IT+EN+DE.
+- Dashboard (pagina Oggi + componenti, incluso modal solleciti Alpine) usa `__()` / cataloghi IT+EN+DE.
+- Fondazione i18n: italiano come lingua fonte (`APP_LOCALE=it` in `.env.example`); EN e DE allineati alle chiavi IT; stato in `docs/agent-memory/i18n-foundation.md`.
 - I token MCP con solo `mcp:use` non espongono più tool: serve ri-autorizzare scegliendo almeno un permesso.
 
 ### Sicurezza

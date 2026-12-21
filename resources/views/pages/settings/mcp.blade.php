@@ -12,13 +12,13 @@ new #[Layout('layouts::app')] class extends Component {
     {
         $token = Auth::user()?->tokens()->whereKey($tokenId)->first();
         if ($token === null) {
-            $this->error('Connessione non trovata.');
+            $this->error(__('app.settings.mcp.not_found'));
 
             return;
         }
         $token->revoke();
         $token->refreshToken?->revoke();
-        $this->success('Accesso MCP revocato.');
+        $this->success(__('app.settings.mcp.revoked'));
     }
 
     public function render()
@@ -39,32 +39,32 @@ new #[Layout('layouts::app')] class extends Component {
 ?>
 <x-slot:header>
     <div>
-        <p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">Integrazioni</p>
-        <h1 class="text-lg font-bold text-content">Connessioni MCP</h1>
+        <p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">{{ __('app.settings.mcp.page_eyebrow') }}</p>
+        <h1 class="text-lg font-bold text-content">{{ __('app.settings.mcp.page_title') }}</h1>
     </div>
 </x-slot:header>
 
 <section class="space-y-6">
-    <x-settings.panel title="Come collegare un agent" subtitle="L’agent apre il browser su questa istanza. Approvi tu l’accesso: non si incollano token a mano.">
+    <x-settings.panel :title="__('app.settings.mcp.how_title')" :subtitle="__('app.settings.mcp.how_subtitle')">
         <p class="text-sm leading-6 text-content-muted">
-            Configura il client MCP con l’URL qui sotto. Al primo uso ti chiederà di autorizzare, di scegliere i tool consentiti (come le abilities delle chiavi API) e ti mostrerà chi sta chiedendo l’accesso. Per cambiare i permessi, revoca e ri-autorizza.
+            {{ __('app.settings.mcp.how_body') }}
         </p>
         <p class="mt-3 font-mono text-sm text-content break-all">{{ $mcpUrl }}</p>
     </x-settings.panel>
 
     <x-settings.panel flush>
         <div class="border-b border-border-light p-5">
-            <h2 class="text-base font-bold text-content">Accessi autorizzati</h2>
-            <p class="mt-1 text-sm text-content-muted">Revoca subito un agent se non lo riconosci più. I token con solo <span class="font-mono">mcp:use</span> (senza abilities di dominio) non espongono tool: ri-autorizza scegliendo almeno un permesso.</p>
+            <h2 class="text-base font-bold text-content">{{ __('app.settings.mcp.authorized_title') }}</h2>
+            <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.mcp.authorized_subtitle') }}</p>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="border-b border-border bg-surface-muted text-content-muted">
                     <tr>
-                        <th class="px-4 py-3 text-xs font-medium">Client</th>
-                        <th class="px-4 py-3 text-xs font-medium">Permessi</th>
-                        <th class="px-4 py-3 text-xs font-medium">Creato</th>
-                        <th class="px-4 py-3 text-xs font-medium">Scade</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.mcp.col_client') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.mcp.col_permissions') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.mcp.col_created') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.mcp.col_expires') }}</th>
                         <th class="px-4 py-3 text-xs font-medium"></th>
                     </tr>
                 </thead>
@@ -72,7 +72,7 @@ new #[Layout('layouts::app')] class extends Component {
                     @forelse ($tokens as $token)
                         <tr wire:key="mcp-token-{{ $token->id }}">
                             <td class="px-4 py-3">
-                                <p class="font-semibold text-content">{{ $token->client?->name ?? $token->name ?? 'Client MCP' }}</p>
+                                <p class="font-semibold text-content">{{ $token->client?->name ?? $token->name ?? __('app.settings.mcp.default_client') }}</p>
                                 <p class="font-mono text-xs text-content-muted">{{ $token->id }}</p>
                             </td>
                             <td class="px-4 py-3 text-content-muted">
@@ -83,7 +83,7 @@ new #[Layout('layouts::app')] class extends Component {
                                         ->values();
                                 @endphp
                                 @if ($abilities->isEmpty())
-                                    <span class="text-danger">Nessun tool (ri-autorizza)</span>
+                                    <span class="text-danger">{{ __('app.settings.mcp.no_tools') }}</span>
                                 @else
                                     {{ $abilities->implode(', ') }}
                                 @endif
@@ -95,13 +95,13 @@ new #[Layout('layouts::app')] class extends Component {
                                 {{ optional($token->expires_at)->format('d/m/Y H:i') ?? '—' }}
                             </td>
                             <td class="px-4 py-3 text-right">
-                                <x-button label="Revoca" wire:click="revoke('{{ $token->id }}')" wire:confirm="Revocare questo accesso MCP?" variant="secondary" size="sm" />
+                                <x-button :label="__('app.settings.mcp.revoke')" wire:click="revoke('{{ $token->id }}')" wire:confirm="{{ __('app.settings.mcp.revoke_confirm') }}" variant="secondary" size="sm" />
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="5" class="px-4 py-8 text-center text-sm text-content-muted">
-                                Nessuna connessione MCP attiva.
+                                {{ __('app.settings.mcp.empty') }}
                             </td>
                         </tr>
                     @endforelse

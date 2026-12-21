@@ -32,7 +32,7 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(): mixed
     {
         Contact::create($this->validate());
-        session()->flash('success', 'Contatto creato.');
+        session()->flash('success', __('app.contacts.contact_created'));
 
         return $this->redirectRoute('contacts.index', navigate: true);
     }
@@ -61,6 +61,6 @@ new #[Layout('layouts::app')] class extends Component {
 };
 ?>
 
-<x-slot:header><div><p class="text-xs font-medium text-content-muted">Anagrafiche</p><h1 class="text-lg font-semibold text-content">Nuovo contatto</h1></div></x-slot:header>
+<x-slot:header><div><p class="text-xs font-medium text-content-muted">{{ __('app.contacts.registry_eyebrow') }}</p><h1 class="text-lg font-semibold text-content">{{ __('app.contacts.create_page_title') }}</h1></div></x-slot:header>
 
-<x-contacts.form submit-label="Crea contatto" />
+<x-contacts.form :submit-label="__('app.contacts.create_button')" />

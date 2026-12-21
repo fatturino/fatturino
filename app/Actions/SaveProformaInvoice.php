@@ -85,7 +85,7 @@ class SaveProformaInvoice
     private function ensureEditable(ProformaInvoice $invoice): void
     {
         if (! in_array($invoice->status, [ProformaStatus::Draft, ProformaStatus::Sent], true) || $invoice->date?->year < now()->year) {
-            throw ValidationException::withMessages(['invoice' => 'Questa proforma non è più modificabile.']);
+            throw ValidationException::withMessages(['invoice' => __('app.proforma.not_editable')]);
         }
     }
 

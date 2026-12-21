@@ -53,13 +53,13 @@ class ManageOpenApiSettings
             'message' => $result['message'] ?? null,
         ]);
 
-        return $this->failure('Impossibile verificare la connessione OpenAPI. Controlla la configurazione e riprova.');
+        return $this->failure(__('app.openapi.connection_check_failed'));
     }
 
     public function activate(OpenApiSettings $settings, CompanySettings $companySettings, string $apiToken, bool $sandbox, string $companySdiCode, string $webhookUrl): array
     {
         if (config('demo.enabled')) {
-            return $this->failure('In modalità demo il servizio rimane sempre attivo.', true);
+            return $this->failure(__('app.openapi.demo_always_active'), true);
         }
 
         $settings = $this->settingsForEnvironment($settings);
@@ -70,7 +70,7 @@ class ManageOpenApiSettings
 
         if (! config('fe-openapi.managed_by_env')) {
             if (blank($apiToken)) {
-                return $this->failure('Inserisci un API token valido prima di attivare il servizio.');
+                return $this->failure(__('app.openapi.token_required_before_activate'));
             }
 
             $settings->api_token = $apiToken;
@@ -92,7 +92,7 @@ class ManageOpenApiSettings
         if (! ($status['registration_required'] ?? false)) {
             Log::channel('fe-openapi')->warning('OpenAPI activation status check failed', $status);
 
-            return $this->failure('Impossibile verificare lo stato del servizio OpenAPI. Riprova più tardi.');
+            return $this->failure(__('app.openapi.status_check_failed'));
         }
 
         if (blank($companySettings->company_email)) {
@@ -103,7 +103,7 @@ class ManageOpenApiSettings
         if (! ($registration['success'] ?? false) && ! str_contains(strtolower((string) ($registration['message'] ?? '')), 'already')) {
             Log::channel('fe-openapi')->warning('OpenAPI registration failed', $registration);
 
-            return $this->failure('Impossibile avviare la registrazione OpenAPI. Riprova più tardi.');
+            return $this->failure(__('app.openapi.registration_start_failed'));
         }
 
         $recheck = $service->checkActivationStatus($vat);
@@ -120,7 +120,7 @@ class ManageOpenApiSettings
     public function deactivate(OpenApiSettings $settings): array
     {
         if (config('demo.enabled')) {
-            return $this->failure('In modalità demo il servizio rimane sempre attivo.', true);
+            return $this->failure(__('app.openapi.demo_always_active'), true);
         }
 
         $settings->activated = false;
@@ -145,7 +145,7 @@ class ManageOpenApiSettings
         };
 
         if ($payload === null) {
-            return $this->failure('Tipo di simulazione non valido.');
+            return $this->failure(__('app.openapi.invalid_simulation_type'));
         }
 
         $result = (new OpenApiSdiService($settings))->simulateWebhookEvent($type, $payload);
@@ -157,10 +157,10 @@ class ManageOpenApiSettings
                 'message' => $result['message'] ?? null,
             ]);
 
-            return $this->failure('Impossibile inviare la simulazione webhook. Riprova più tardi.');
+            return $this->failure(__('app.openapi.webhook_simulation_failed'));
         }
 
-        return $this->success('Webhook simulato inviato.');
+        return $this->success(__('app.openapi.webhook_simulated_success'));
     }
 
     /** @return array<string, mixed> */

@@ -99,7 +99,7 @@ class SalesInvoiceCreateController extends Controller
         app(DocumentEventRecorder::class)->created($invoice);
 
         return response()->json([
-            'message' => 'Fattura creata.',
+            'message' => __('app.invoices.created'),
             'redirect' => route('sell-invoices.index'),
             'invoice_id' => $invoice->id,
         ]);

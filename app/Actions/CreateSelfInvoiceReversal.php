@@ -43,7 +43,7 @@ class CreateSelfInvoiceReversal
 
             if (SelfInvoice::query()->where('reversal_of_id', $source->id)->exists()) {
                 throw ValidationException::withMessages([
-                    'invoice' => 'Questa autofattura è già stata stornata.',
+                    'invoice' => __('app.self_invoices.already_reversed'),
                 ]);
             }
 
@@ -60,11 +60,10 @@ class CreateSelfInvoiceReversal
                 'related_invoice_number' => $source->number,
                 'related_invoice_date' => $source->date,
                 'reversal_of_id' => $source->id,
-                'notes' => sprintf(
-                    'Storno integrale dell’autofattura %s del %s.',
-                    $source->number,
-                    $source->date->format('d/m/Y'),
-                ),
+                'notes' => __('app.self_invoices.reversal_notes_template', [
+                    'number' => $source->number,
+                    'date' => $source->date->format('d/m/Y'),
+                ]),
                 'type' => 'self_invoice',
                 'status' => InvoiceStatus::Draft,
                 'payment_status' => PaymentStatus::Paid,
@@ -86,27 +85,27 @@ class CreateSelfInvoiceReversal
     private function ensureAllowed(): void
     {
         if (! FiscalRegimePolicy::supportsSelfInvoices($this->companySettings->company_fiscal_regime, $this->companySettings->rf19_self_invoices_enabled)) {
-            throw ValidationException::withMessages(['invoice' => 'Le autofatture sono disabilitate per il regime fiscale corrente.']);
+            throw ValidationException::withMessages(['invoice' => __('app.self_invoices.disabled_for_regime')]);
         }
     }
 
     private function ensureReversible(SelfInvoice $invoice): void
     {
         if (! in_array($invoice->document_type, self::REVERSIBLE_DOCUMENT_TYPES, true)) {
-            throw ValidationException::withMessages(['invoice' => 'Lo storno è disponibile solo per autofatture TD17, TD18 e TD19.']);
+            throw ValidationException::withMessages(['invoice' => __('app.self_invoices.reversal_types_only')]);
         }
 
         if ($invoice->status !== InvoiceStatus::Sent || in_array($invoice->sdi_status, [SdiStatus::Rejected, SdiStatus::Error], true)) {
-            throw ValidationException::withMessages(['invoice' => 'Puoi stornare solo un’autofattura già inviata allo SDI e non scartata.']);
+            throw ValidationException::withMessages(['invoice' => __('app.self_invoices.reversal_requires_sent_sdi')]);
         }
 
         if ($invoice->reversal_of_id !== null) {
-            throw ValidationException::withMessages(['invoice' => 'Non puoi creare uno storno di un altro storno.']);
+            throw ValidationException::withMessages(['invoice' => __('app.self_invoices.reversal_not_of_reversal')]);
         }
 
         if (blank($invoice->sdi_id)) {
             throw ValidationException::withMessages([
-                'invoice' => 'Non è possibile stornare l’autofattura perché manca l’IdSdI della comunicazione originale.',
+                'invoice' => __('app.self_invoices.reversal_missing_sdi_id'),
             ]);
         }
     }

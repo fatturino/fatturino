@@ -41,15 +41,15 @@ it('renders the self invoice as a document editor with linked invoice references
     $this->actingAs($user);
 
     Livewire::test('pages::documents.self-invoice.form')
-        ->assertSee('Dati autofattura')
-        ->assertSee('Tipo documento *')
-        ->assertSee('Riferimenti della fattura collegata')
-        ->assertSee('Entrambi obbligatori')
-        ->assertSee('Numero fattura collegata')
-        ->assertSee('Data fattura collegata')
-        ->assertSee('Note')
+        ->assertSee(__('app.documents.form.self_invoice.section_title'))
+        ->assertSee(__('app.self_invoices.document_type'))
+        ->assertSee(__('app.documents.form.self_invoice.related_section_title'))
+        ->assertSee(__('app.documents.form.self_invoice.related_both_required'))
+        ->assertSee(__('app.documents.form.self_invoice.related_number'))
+        ->assertSee(__('app.documents.form.self_invoice.related_date'))
+        ->assertSee(__('app.documents.form.tab_notes'))
         ->call('toggleLineDetails', 0)
-        ->assertSee('Unità di misura');
+        ->assertSee(__('app.documents.form.unit_of_measure'));
 });
 
 it('updates an editable self invoice without changing its sequence', function () {

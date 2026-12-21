@@ -70,11 +70,11 @@ class SaveSelfInvoice
                 /** @var SelfInvoice $lockedInvoice */
                 $lockedInvoice = (new SelfInvoice)->newFromBuilder($lockedRecord->getAttributes());
                 if (! $lockedInvoice->isSdiEditable() || $lockedInvoice->date?->year < now()->year) {
-                    throw ValidationException::withMessages(['invoice' => 'Questa autofattura non è più modificabile.']);
+                    throw ValidationException::withMessages(['invoice' => __('app.self_invoices.not_editable')]);
                 }
 
                 if ($lockedInvoice->reversal_of_id !== null) {
-                    throw ValidationException::withMessages(['invoice' => 'La bozza di storno è generata dall’autofattura originale e non può essere modificata.']);
+                    throw ValidationException::withMessages(['invoice' => __('app.self_invoices.reversal_draft_not_editable')]);
                 }
 
                 [$header, $lines] = $this->prepare($payload, $lockedInvoice->sequence_id);
@@ -115,7 +115,7 @@ class SaveSelfInvoice
     private function ensureAllowed(): void
     {
         if (! FiscalRegimePolicy::supportsSelfInvoices($this->companySettings->company_fiscal_regime, $this->companySettings->rf19_self_invoices_enabled)) {
-            throw ValidationException::withMessages(['invoice' => 'Le autofatture sono disabilitate per il regime fiscale corrente.']);
+            throw ValidationException::withMessages(['invoice' => __('app.self_invoices.disabled_for_regime')]);
         }
     }
 

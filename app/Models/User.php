@@ -27,6 +27,7 @@ class User extends Authenticatable implements OAuthenticatable
         'email',
         'password',
         'is_admin',
+        'preferred_locale',
     ];
 
     /**

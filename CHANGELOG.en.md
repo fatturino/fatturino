@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- German locale (`de`) for germanophone operators (South Tyrol): `lang/de/*` catalogs, IT/EN/DE switcher in the company menu, DE flag.
+- Language switcher (Italian / English / Deutsch) in the company navbar menu; preference is stored on the user profile.
 - Sanctum API keys (Bearer) with `fatt_` prefix, name, expiry, and abilities, managed under Settings → API keys.
 - Ability checks on `/api/v1` endpoints; first-party session auth stays unrestricted by abilities.
 - REST MCP-parity endpoints: contact search/create (`contacts:read` / `contacts:write`) and self-invoice list/get/create-draft (`self-invoices:read` / `self-invoices:write`), alongside `ateco:read` and `sales-invoices:write`.
@@ -21,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- EN i18n inventory closed (controller flashes, Alpine islands, Livewire document/contact/setup/settings pages, fiscal enums, in-app notifications, document components): user-facing copy via `__()` with IT+EN+DE catalogs.
+- Dashboard (Today page + components, including the Alpine payment-reminder modal) uses `__()` / IT+EN+DE catalogs.
+- i18n foundation: Italian as source locale (`APP_LOCALE=it` in `.env.example`); EN and DE catalogs keyed to match IT; status in `docs/agent-memory/i18n-foundation.md`.
 - MCP tokens with only `mcp:use` no longer expose tools: re-authorize and select at least one ability.
 
 ### Security

@@ -31,7 +31,7 @@ new #[Layout('layouts::app')] class extends Component {
             ->map(fn (Contact $c) => [
                 'id' => $c->id,
                 'name' => $c->name,
-                'subtitle' => $c->vat_number ? 'P.IVA '.$c->vat_number : null,
+                'subtitle' => $c->vat_number ? __('app.documents.form.vat_subtitle', ['number' => $c->vat_number]) : null,
             ])->toArray();
         foreach (['contact_id', 'number'] as $field) {
             $this->{$field} = (string) $this->invoice->{$field};
@@ -64,7 +64,7 @@ new #[Layout('layouts::app')] class extends Component {
     public function save(SavePurchaseInvoice $save): mixed
     {
         if ($this->readOnly) {
-            $this->addError('invoice', 'Questa fattura non è più modificabile.');
+            $this->addError('invoice', __('app.purchase_invoices.not_editable'));
 
             return null;
         }
@@ -106,31 +106,31 @@ new #[Layout('layouts::app')] class extends Component {
     }
 };
 ?>
-<x-slot:header><div><p class="text-xs font-medium text-content-muted">Acquisti</p><h1 class="text-lg font-semibold text-content">Modifica fattura di acquisto</h1></div></x-slot:header>
+<x-slot:header><div><p class="text-xs font-medium text-content-muted">{{ __('app.documents.form.purchase.eyebrow') }}</p><h1 class="text-lg font-semibold text-content">{{ __('app.documents.form.purchase.header_edit') }}</h1></div></x-slot:header>
 <section class="mx-auto max-w-7xl space-y-6 pb-24">
-    @if($this->readOnly)<div class="rounded-md border border-warning/20 bg-warning-bg p-4 text-warning">Questa fattura non è più modificabile.</div>@endif
+    @if($this->readOnly)<div class="rounded-md border border-warning/20 bg-warning-bg p-4 text-warning">{{ __('app.purchase_invoices.not_editable') }}</div>@endif
     @error('invoice')<div class="rounded-md border border-danger/20 bg-danger-bg p-4 text-danger">{{ $message }}</div>@enderror
     <form wire:submit="save" x-data="{ dirty: false }" @beforeunload.window="if (dirty) { $event.preventDefault(); $event.returnValue = ''; }" @input="dirty = true" @change="dirty = true" @sales-line-added.window="$nextTick(() => document.getElementById('sales-line-' + $event.detail.key + '-description')?.focus())" @sales-line-removed.window="$nextTick(() => document.getElementById('sales-line-' + $event.detail.key + '-description')?.focus())" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="space-y-6">
         <article class="rounded-xl border border-border bg-white p-5 sm:p-6">
             <x-documents.invoice-form.data-section variant="sales-editor">
-                <div class="flex items-start justify-between gap-4"><div><h2 class="text-base font-semibold text-content">Dati fattura di acquisto</h2><p class="mt-1 text-sm text-content-muted">Fornitore, numero e condizioni del documento.</p></div><x-badge :value="$invoice->status?->label() ?? 'Bozza'" variant="neutral" /></div>
+                <div class="flex items-start justify-between gap-4"><div><h2 class="text-base font-semibold text-content">{{ __('app.documents.form.purchase.section_title') }}</h2><p class="mt-1 text-sm text-content-muted">{{ __('app.documents.form.purchase.section_subtitle') }}</p></div><x-badge :value="$invoice->status?->label() ?? __('app.purchase_invoices.status_draft')" variant="neutral" /></div>
                 <x-documents.invoice-form.data-fields class="mt-5">
-                    <x-select label="Fornitore *" wire:model="contact_id" :disabled="$this->readOnly" :options="$contactOptions" searchable searchPlaceholder="Cerca per nome o P.IVA" placeholder="Seleziona fornitore..." />
-                    <label>Numero *<input wire:model="number" @disabled($this->readOnly)></label>
-                    <x-date-picker label="Data" wire:model="date" :required="true" :disabled="$this->readOnly" />
-                    <x-date-picker label="Scadenza" wire:model="due_date" :disabled="$this->readOnly" />
+                    <x-select :label="__('app.purchase_invoices.supplier').' *'" wire:model="contact_id" :disabled="$this->readOnly" :options="$contactOptions" searchable :searchPlaceholder="__('app.documents.form.search_contact')" :placeholder="__('app.documents.form.purchase.supplier_placeholder')" />
+                    <label>{{ __('app.invoices.number') }} *<input wire:model="number" @disabled($this->readOnly)></label>
+                    <x-date-picker :label="__('app.invoices.date')" wire:model="date" :required="true" :disabled="$this->readOnly" />
+                    <x-date-picker :label="__('app.invoices.due_date')" wire:model="due_date" :disabled="$this->readOnly" />
                 </x-documents.invoice-form.data-fields>
-                <p class="mt-4 text-xs text-content-muted">La sequenza d'importazione non è modificabile.</p>
+                <p class="mt-4 text-xs text-content-muted">{{ __('app.documents.form.purchase.import_sequence_hint') }}</p>
             </x-documents.invoice-form.data-section>
         </article>
-            <x-documents.invoice-form.lines title="Righe fattura" :read-only="$this->readOnly">
+            <x-documents.invoice-form.lines :title="__('app.documents.form.purchase.lines_title')" :read-only="$this->readOnly">
                 @foreach($lines as $index => $line)<x-documents.invoice-form.line :line="$line" :index="$index" :lines-count="count($lines)" :read-only="$this->readOnly" :line-total="$this->lineTotal($line)" :has-discount="false" :vat-disabled="false" />@endforeach
             </x-documents.invoice-form.lines>
         </div>
         <aside class="space-y-4">
             <x-documents.invoice-form.totals :net-total="$this->netTotal" :vat-total="$this->vatTotal" :net-due="$this->netTotal + $this->vatTotal" />
-            <x-documents.invoice-form.action-bar variant="sales-editor" cancel-route="purchase-invoices.index" submit-label="Aggiorna fattura" :read-only="$this->readOnly" :net-due="$this->netTotal + $this->vatTotal" />
+            <x-documents.invoice-form.action-bar variant="sales-editor" cancel-route="purchase-invoices.index" :submit-label="__('app.documents.form.purchase.update')" :read-only="$this->readOnly" :net-due="$this->netTotal + $this->vatTotal" />
         </aside>
     </form>
 </section>

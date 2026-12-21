@@ -35,10 +35,10 @@ it('renders the purchase invoice with the shared line editor', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::documents.purchase.form', ['purchaseInvoice' => $invoice])
-        ->assertSee('Dati fattura di acquisto')
-        ->assertSee('La sequenza d\'importazione non è modificabile.', escape: false)
+        ->assertSee(__('app.documents.form.purchase.section_title'))
+        ->assertSee(__('app.documents.form.purchase.import_sequence_hint'))
         ->call('toggleLineDetails', 0)
-        ->assertSee('Unità di misura');
+        ->assertSee(__('app.documents.form.unit_of_measure'));
 });
 
 it('renders SDI-locked purchase invoices as read-only', function () {
@@ -46,8 +46,8 @@ it('renders SDI-locked purchase invoices as read-only', function () {
     $invoice = PurchaseInvoice::factory()->create(['sdi_status' => SdiStatus::Delivered, 'date' => now()->toDateString()]);
     $this->actingAs($user);
     Livewire::test('pages::documents.purchase.form', ['purchaseInvoice' => $invoice])
-        ->assertSee('Questa fattura non è più modificabile.')
-        ->assertDontSee('Aggiorna fattura');
+        ->assertSee(__('app.purchase_invoices.not_editable'))
+        ->assertDontSee(__('app.documents.form.purchase.update'));
 });
 
 it('includes negative discount lines in purchase invoice totals', function () {

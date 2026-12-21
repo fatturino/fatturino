@@ -87,20 +87,20 @@ new #[Layout('layouts::app')] class extends Component {
 
 <x-slot:header>
     <div>
-        <p class="text-xs font-medium text-content-muted">Anagrafiche</p>
-        <h1 class="text-lg font-semibold text-content">Contatti</h1>
+        <p class="text-xs font-medium text-content-muted">{{ __('app.contacts.registry_eyebrow') }}</p>
+        <h1 class="text-lg font-semibold text-content">{{ __('app.contacts.page_title') }}</h1>
     </div>
 </x-slot:header>
 
 <section class="space-y-5">
     <x-page-summary
-        eyebrow="Anagrafiche"
-        title="Riepilogo contatti"
+        :eyebrow="__('app.contacts.registry_eyebrow')"
+        :title="__('app.contacts.summary_title')"
         title-id="contact-summary-title"
     >
         <x-slot:actions>
             <x-button
-                label="Nuovo contatto"
+                :label="__('app.contacts.new_contact')"
                 :link="route('contacts.create')"
                 size="cta"
                 class="shrink-0 active:translate-y-px"
@@ -108,27 +108,27 @@ new #[Layout('layouts::app')] class extends Component {
         </x-slot:actions>
 
         <x-page-summary.stat
-            label="Contatti"
+            :label="__('app.contacts.stat_label')"
             :value="$aggregates->total"
-            detail="Clienti e fornitori"
+            :detail="__('app.contacts.stat_customers_detail')"
             value-id="contact-summary-total"
         />
         <x-page-summary.stat
-            label="Clienti"
+            :label="__('app.contacts.stat_customers')"
             :value="$aggregates->customers"
-            detail="Abilitati alle vendite"
+            :detail="__('app.contacts.stat_customers_hint')"
             value-id="contact-summary-customers"
         />
         <x-page-summary.stat
-            label="Fornitori"
+            :label="__('app.contacts.stat_suppliers')"
             :value="$aggregates->suppliers"
-            detail="Abilitati agli acquisti"
+            :detail="__('app.contacts.stat_suppliers_hint')"
             value-id="contact-summary-suppliers"
         />
         <x-page-summary.stat
-            label="Da completare"
+            :label="__('app.contacts.stat_incomplete')"
             :value="$aggregates->incomplete"
-            :detail="$aggregates->incomplete > 0 ? 'Dati fiscali o recapiti mancanti' : 'Anagrafiche complete'"
+            :detail="$aggregates->incomplete > 0 ? __('app.contacts.stat_incomplete_warning') : __('app.contacts.stat_incomplete_ok')"
             :detail-class="$aggregates->incomplete > 0 ? 'text-warning' : 'text-content-muted'"
             value-id="contact-summary-incomplete"
         />
@@ -136,16 +136,16 @@ new #[Layout('layouts::app')] class extends Component {
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative w-full sm:max-w-xl">
-            <label for="contact-search" class="sr-only">Cerca contatti</label>
+            <label for="contact-search" class="sr-only">{{ __('app.contacts.search_sr') }}</label>
             <svg class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-content-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-4-4" />
             </svg>
-            <input id="contact-search" wire:model.live.debounce.350ms="search" type="search" class="block h-11 w-full rounded-lg border border-border-strong bg-white py-2 pl-10 pr-3 text-sm text-content placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Cerca per nome, P.IVA o email">
+            <input id="contact-search" wire:model.live.debounce.350ms="search" type="search" class="block h-11 w-full rounded-lg border border-border-strong bg-white py-2 pl-10 pr-3 text-sm text-content placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="{{ __('app.contacts.search_placeholder') }}">
         </div>
 
         @if($search !== '')
-            <x-button label="Cancella ricerca" wire:click="resetFilters" variant="ghost" size="cta" />
+            <x-button :label="__('app.contacts.clear_search')" wire:click="resetFilters" variant="ghost" size="cta" />
         @endif
     </div>
 
@@ -153,13 +153,13 @@ new #[Layout('layouts::app')] class extends Component {
         <table class="min-w-full text-left text-sm">
             <thead class="border-b border-border bg-surface-muted text-content-muted">
                 <tr>
-                    @foreach (['name' => 'Nome', 'vat_number' => 'P.IVA', 'email' => 'Email', 'city' => 'Città'] as $column => $label)
+                    @foreach (['name' => __('app.contacts.col_name'), 'vat_number' => __('app.contacts.col_vat_number'), 'email' => __('app.contacts.col_email'), 'city' => __('app.contacts.col_city')] as $column => $label)
                         @php
                             $isActiveSort = $sort === $column;
                             $ariaSort = $isActiveSort ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
                         @endphp
                         <th scope="col" aria-sort="{{ $ariaSort }}" class="px-5 py-3 text-xs font-medium">
-                            <button wire:click="sortBy('{{ $column }}')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-left transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Ordina per {{ $label }}">
+                            <button wire:click="sortBy('{{ $column }}')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-left transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="{{ __('app.contacts.sort_by', ['label' => $label]) }}">
                                 <span>{{ $label }}</span>
                                 @if($isActiveSort)
                                     <x-icon :name="$direction === 'asc' ? 'o-chevron-up' : 'o-chevron-down'" class="size-3.5 text-primary" />
@@ -188,7 +188,7 @@ new #[Layout('layouts::app')] class extends Component {
                         <td colspan="4">
                             <x-empty-state
                                 class="py-12"
-                                :title="$search !== '' ? 'Nessun contatto corrisponde alla ricerca.' : 'Nessun contatto ancora registrato.'"
+                                :title="$search !== '' ? __('app.contacts.empty_search') : __('app.contacts.empty_none')"
                             />
                         </td>
                     </tr>

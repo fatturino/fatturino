@@ -128,8 +128,8 @@ class SalesInvoicesController extends Controller
             $invoice,
             $xmlService,
             $xmlWorkflow,
-            'Questa fattura non è più modificabile.',
-            'La fattura non può essere validata in questo stato.'
+            __('app.invoices.not_editable'),
+            __('app.invoices.cannot_validate_in_state')
         );
     }
 
@@ -142,9 +142,9 @@ class SalesInvoicesController extends Controller
             $invoice,
             $xmlService,
             $xmlWorkflow,
-            'Questa fattura non è più modificabile.',
-            'La fattura deve essere validata prima dell\'invio.',
-            'Fattura inviata allo SDI.'
+            __('app.invoices.not_editable'),
+            __('app.invoices.must_validate_before_send'),
+            __('app.invoices.sdi_sent_message')
         );
     }
 
@@ -177,7 +177,7 @@ class SalesInvoicesController extends Controller
             $request,
             $invoice,
             $mailer,
-            'Il cliente non ha un indirizzo email configurato.'
+            __('app.flash.customer_email_missing')
         );
     }
 
@@ -220,7 +220,7 @@ class SalesInvoicesController extends Controller
         $recipient = $validated['recipient_email'] ?? $invoice->contact?->email;
 
         if (! $recipient) {
-            return response()->json(['success' => false, 'error' => 'Il cliente non ha un indirizzo email configurato.'], 422);
+            return response()->json(['success' => false, 'error' => __('app.flash.customer_email_missing')], 422);
         }
 
         try {
@@ -237,7 +237,7 @@ class SalesInvoicesController extends Controller
         } catch (\Throwable $exception) {
             report($exception);
 
-            return response()->json(['success' => false, 'error' => 'Invio sollecito non riuscito. Riprova più tardi.'], 500);
+            return response()->json(['success' => false, 'error' => __('app.flash.reminder_send_failed')], 500);
         }
 
         app(PostHogTelemetryService::class)->capture(
@@ -246,7 +246,7 @@ class SalesInvoicesController extends Controller
             $request->user(),
         );
 
-        return response()->json(['success' => true, 'message' => 'Sollecito accodato correttamente.']);
+        return response()->json(['success' => true, 'message' => __('app.flash.reminder_queued')]);
     }
 
     private function paymentReminderScenario(Request $request, SalesInvoice $invoice): string
@@ -254,7 +254,7 @@ class SalesInvoicesController extends Controller
         $scenario = $request->validate(['scenario' => ['required', Rule::in(['open', 'upcoming', 'overdue'])]])['scenario'];
         $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date)->startOfDay() : null;
 
-        abort_unless($invoice->remainingBalance() > 0, 422, 'La fattura non è idonea al sollecito.');
+        abort_unless($invoice->remainingBalance() > 0, 422, __('app.invoices.reminder_not_eligible'));
 
         $expectedScenario = match (true) {
             $dueDate === null => 'open',
@@ -262,7 +262,7 @@ class SalesInvoicesController extends Controller
             default => 'upcoming',
         };
 
-        abort_unless($scenario === $expectedScenario, 422, 'Lo scenario del sollecito non è valido per questa fattura.');
+        abort_unless($scenario === $expectedScenario, 422, __('app.invoices.reminder_scenario_invalid'));
 
         return $scenario;
     }

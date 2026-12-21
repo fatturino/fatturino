@@ -26,8 +26,8 @@ class InAppNotificationDispatcher
             type: 'sdi.send.accepted',
             category: 'sdi',
             severity: 'success',
-            title: 'Invio SDI accettato',
-            body: $message !== '' ? $message : "Il documento {$number} è stato accettato dal provider SDI.",
+            title: __('app.notifications.in_app.sdi_send_accepted_title'),
+            body: $message !== '' ? $message : __('app.notifications.in_app.sdi_send_accepted_body', ['number' => $number]),
             sourceType: 'sdi_outbound_submission',
             sourceId: (string) $submission->id,
             dedupeKey: "sdi-send-accepted:{$submission->id}",
@@ -43,8 +43,10 @@ class InAppNotificationDispatcher
             type: $uncertain ? 'sdi.send.unknown' : 'sdi.send.failed',
             category: 'sdi',
             severity: $uncertain ? 'warning' : 'error',
-            title: $uncertain ? 'Invio SDI da verificare' : 'Invio SDI fallito',
-            body: $message !== '' ? $message : "L'invio allo SDI del documento {$number} non è riuscito.",
+            title: $uncertain
+                ? __('app.notifications.in_app.sdi_send_uncertain_title')
+                : __('app.notifications.in_app.sdi_send_failed_title'),
+            body: $message !== '' ? $message : __('app.notifications.in_app.sdi_send_failed_body', ['number' => $number]),
             sourceType: 'sdi_outbound_submission',
             sourceId: (string) $submission->id,
             dedupeKey: 'sdi-send-'.($uncertain ? 'unknown' : 'failed').":{$submission->id}",
@@ -55,10 +57,10 @@ class InAppNotificationDispatcher
     public function sdiOutcomeReceived(Model $document, EiOutboundLog $outboundLog, SdiStatus $status, string $message): void
     {
         [$severity, $title] = match ($status) {
-            SdiStatus::Delivered, SdiStatus::Accepted => ['success', 'Fattura consegnata allo SDI'],
-            SdiStatus::NotDelivered, SdiStatus::Expired => ['warning', 'Fattura non consegnata'],
-            SdiStatus::Rejected, SdiStatus::Refused => ['error', 'Fattura scartata dallo SDI'],
-            default => ['info', 'Esito SDI ricevuto'],
+            SdiStatus::Delivered, SdiStatus::Accepted => ['success', __('app.notifications.in_app.sdi_outcome_delivered_title')],
+            SdiStatus::NotDelivered, SdiStatus::Expired => ['warning', __('app.notifications.in_app.sdi_outcome_not_delivered_title')],
+            SdiStatus::Rejected, SdiStatus::Refused => ['error', __('app.notifications.in_app.sdi_outcome_rejected_title')],
+            default => ['info', __('app.notifications.in_app.sdi_outcome_default_title')],
         };
 
         $this->publish(
@@ -82,8 +84,8 @@ class InAppNotificationDispatcher
             type: 'sdi.purchase_invoice.received',
             category: 'sdi',
             severity: 'info',
-            title: 'Nuova fattura di acquisto',
-            body: "Ricevuta la fattura {$number}.",
+            title: __('app.notifications.in_app.purchase_invoice_received_title'),
+            body: __('app.notifications.in_app.purchase_invoice_received_body', ['number' => $number]),
             sourceType: 'ei_inbound_log',
             sourceId: (string) $inboundLog->id,
             dedupeKey: "purchase-invoice-received:{$inboundLog->id}",
@@ -99,8 +101,11 @@ class InAppNotificationDispatcher
             type: 'email.document.sent',
             category: 'email',
             severity: 'success',
-            title: 'Email inviata',
-            body: "Il documento {$number} è stato inviato a {$event->recipient_email}.",
+            title: __('app.notifications.in_app.email_document_sent_title'),
+            body: __('app.notifications.in_app.email_document_sent_body', [
+                'number' => $number,
+                'email' => $event->recipient_email,
+            ]),
             sourceType: 'document_event',
             sourceId: (string) $event->id,
             dedupeKey: "email-sent:{$event->id}",

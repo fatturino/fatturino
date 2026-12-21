@@ -33,12 +33,12 @@ it('renders the credit note as a document editor with the original invoice refer
     $this->actingAs($user);
 
     Livewire::test('pages::documents.credit-note.form')
-        ->assertSee('Dati nota di credito')
-        ->assertSee('Numero fattura originaria')
-        ->assertSee('Data fattura originaria')
-        ->assertSee('Note')
+        ->assertSee(__('app.documents.form.credit_note.section_title'))
+        ->assertSee(__('app.credit_notes.related_invoice_number'))
+        ->assertSee(__('app.credit_notes.related_invoice_date'))
+        ->assertSee(__('app.documents.form.tab_notes'))
         ->call('toggleLineDetails', 0)
-        ->assertSee('Unità di misura');
+        ->assertSee(__('app.documents.form.unit_of_measure'));
 });
 
 it('updates an editable credit note without changing its sequence', function () {

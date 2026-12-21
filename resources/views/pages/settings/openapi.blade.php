@@ -123,7 +123,7 @@ new #[Layout('layouts::app')] class extends Component {
 
     private function ensureSettingsEditable(): void
     {
-        abort_unless(app(EnvironmentCapabilities::class)->can('edit-sdi-settings'), 403, 'Operazione non consentita in questa modalità.');
+        abort_unless(app(EnvironmentCapabilities::class)->can('edit-sdi-settings'), 403, __('app.flash.capability_denied'));
     }
 
     private function applyResult(array $result): void
@@ -155,7 +155,7 @@ new #[Layout('layouts::app')] class extends Component {
     }
 };
 ?>
-<x-slot:header><div><p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">Configurazione</p><h1 class="text-lg font-bold text-content">Fatturazione elettronica</h1></div></x-slot:header>
+<x-slot:header><div><p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">{{ __('app.settings.sdi.page_eyebrow') }}</p><h1 class="text-lg font-bold text-content">{{ __('app.settings.sdi.page_title') }}</h1></div></x-slot:header>
 <section class="space-y-6">
     @if($message)
         <x-alert :variant="$messageIsSuccess ? 'success' : 'danger'">{{ $message }}</x-alert>
@@ -165,15 +165,15 @@ new #[Layout('layouts::app')] class extends Component {
         <x-slot:heading>
             <div class="flex items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-content">Servizio OpenAPI</h2>
-                    <p class="mt-1 text-sm text-content-muted">Codice destinatario: <strong>{{ $this->codiceDestinatario() }}</strong></p>
+                    <h2 class="text-base font-bold text-content">{{ __('app.settings.sdi.service_title') }}</h2>
+                    <p class="mt-1 text-sm text-content-muted">{{ __('app.settings.sdi.recipient_code') }} <strong>{{ $this->codiceDestinatario() }}</strong></p>
                 </div>
-                <x-badge :value="($demoMode || $activated) ? 'Attivo' : 'Non attivo'" :variant="($demoMode || $activated) ? 'success' : 'neutral'" />
+                <x-badge :value="($demoMode || $activated) ? __('app.settings.sdi.badge_active') : __('app.settings.sdi.badge_inactive')" :variant="($demoMode || $activated) ? 'success' : 'neutral'" />
             </div>
         </x-slot:heading>
 
         @if($demoMode)
-            <p class="text-sm text-content-muted">Modalità demo: servizio sempre attivo.</p>
+            <p class="text-sm text-content-muted">{{ __('app.openapi.demo_always_active') }}</p>
         @elseif($managedByEnv)
             @unless($this->hideManagedInfraNotice())
                 <p class="text-sm font-semibold text-content">{{ __('app.settings.sdi.openapi_managed_by_env_title') }}</p>
@@ -182,52 +182,56 @@ new #[Layout('layouts::app')] class extends Component {
         @else
             <div class="grid gap-4 md:grid-cols-2">
                 <div>
-                    <x-settings.input wire:model="apiToken" type="password" autocomplete="new-password" :disabled="$activated" label="API token" />
-                    <p class="mt-1 text-xs text-content-muted">Lascia vuoto per mantenere quello attuale.</p>
+                    <x-settings.input wire:model="apiToken" type="password" autocomplete="new-password" :disabled="$activated" :label="__('app.settings.sdi.api_token_label')" />
+                    <p class="mt-1 text-xs text-content-muted">{{ __('app.settings.sdi.api_token_keep_hint') }}</p>
                 </div>
                 <label class="flex items-center gap-2 self-end text-sm text-content">
                     <input wire:model.live="sandbox" @disabled($activated) type="checkbox" class="size-4 rounded border-border text-primary focus:ring-primary/20">
-                    Modalità sandbox
+                    {{ __('app.settings.sdi.sandbox_label') }}
                 </label>
-                <x-settings.input wire:model="companySdiCode" :disabled="$activated" label="Codice SDI" />
-                <x-settings.input wire:model="webhookUrl" :disabled="$activated" label="URL webhook base" placeholder="https://mio-dominio.it" />
+                <x-settings.input wire:model="companySdiCode" :disabled="$activated" :label="__('app.settings.sdi.company_sdi_code_label')" />
+                <x-settings.input wire:model="webhookUrl" :disabled="$activated" :label="__('app.settings.sdi.webhook_url_label')" :placeholder="__('app.settings.sdi.webhook_url_placeholder')" />
             </div>
         @endif
 
         @if(app(EnvironmentCapabilities::class)->can('edit-sdi-settings'))
             <div class="mt-5 flex flex-wrap gap-2">
-                <x-button label="Verifica connessione" wire:click="checkConnection" variant="secondary" size="cta" spinner="checkConnection" />
+                <x-button :label="__('app.settings.sdi.check_connection')" wire:click="checkConnection" variant="secondary" size="cta" spinner="checkConnection" />
                 @if(! $activated && ! $managedByEnv && ! $demoMode)
-                    <x-button label="Salva" wire:click="save" variant="secondary" size="cta" spinner="save" />
+                    <x-button :label="__('app.common.save')" wire:click="save" variant="secondary" size="cta" spinner="save" />
                 @endif
                 @if(! $activated && ! $demoMode)
-                    <x-button label="Attiva" wire:click="activate" size="cta" spinner="activate" />
+                    <x-button :label="__('app.settings.sdi.activate')" wire:click="activate" size="cta" spinner="activate" />
                 @endif
                 @if($activated && ! $demoMode)
                     <x-button
-                        label="Disattiva"
+                        :label="__('app.settings.sdi.deactivate')"
                         variant="danger"
                         size="cta"
                         spinner="deactivate"
-                        @click="$dispatch('confirm-dialog', { message: 'Sei sicuro di voler disattivare il servizio?', callback: () => $wire.deactivate() })"
+                        @click="$dispatch('confirm-dialog', { message: @js(__('app.settings.sdi.deactivate_confirm')), callback: () => $wire.deactivate() })"
                     />
                 @endif
             </div>
         @endif
     </x-settings.panel>
 
-    <x-settings.panel title="Webhook">
-        <p class="text-sm text-content-muted">Callback: <code>{{ $webhookCallbackUrl }}</code></p>
+    <x-settings.panel :title="__('app.settings.sdi.webhook_panel_title')">
+        <p class="text-sm text-content-muted">{{ __('app.settings.sdi.webhook_callback') }} <code>{{ $webhookCallbackUrl }}</code></p>
         <p @class(['mt-2 text-sm', $hasWebhookSecret ? 'text-success' : 'text-content-muted'])>
-            {{ $hasWebhookSecret ? 'Webhook configurato.' : 'Webhook non configurato.' }}
+            {{ $hasWebhookSecret ? __('app.settings.sdi.webhook_configured') : __('app.settings.sdi.webhook_not_configured') }}
         </p>
         @if($sandbox)
             <div class="mt-4 border-t border-border pt-4">
-                <p class="text-sm font-semibold text-content">Simulazione sandbox</p>
+                <p class="text-sm font-semibold text-content">{{ __('app.settings.sdi.sandbox_simulation_title') }}</p>
                 <div class="mt-3 flex flex-wrap gap-2">
-                    <x-select wire:model="simulationType" :options="['supplier-invoice' => 'Supplier invoice', 'customer-notification' => 'Customer notification', 'customer-invoice' => 'Customer invoice']" />
-                    <x-settings.input wire:model="invoiceUuid" placeholder="Invoice UUID (opzionale)" />
-                    <x-button label="Invia simulazione" wire:click="simulateWebhook" variant="secondary" size="cta" spinner="simulateWebhook" />
+                    <x-select wire:model="simulationType" :options="[
+                        'supplier-invoice' => __('app.settings.sdi.simulation_supplier_invoice'),
+                        'customer-notification' => __('app.settings.sdi.simulation_customer_notification'),
+                        'customer-invoice' => __('app.settings.sdi.simulation_customer_invoice'),
+                    ]" />
+                    <x-settings.input wire:model="invoiceUuid" :placeholder="__('app.settings.sdi.invoice_uuid_placeholder')" />
+                    <x-button :label="__('app.settings.sdi.send_simulation')" wire:click="simulateWebhook" variant="secondary" size="cta" spinner="simulateWebhook" />
                 </div>
                 @error('simulationType')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
                 @error('invoiceUuid')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
@@ -235,14 +239,14 @@ new #[Layout('layouts::app')] class extends Component {
         @endif
     </x-settings.panel>
 
-    <x-settings.panel title="Conservazione digitale">
+    <x-settings.panel :title="__('app.settings.sdi.conservation_panel_title')">
         @if($conservationAcknowledged)
-            <p class="text-sm text-success">Obbligo di conservazione preso in carico.</p>
+            <p class="text-sm text-success">{{ __('app.settings.sdi.conservation_acknowledged') }}</p>
         @else
-            <p class="text-sm text-content-muted">Le fatture elettroniche devono essere conservate per dieci anni.</p>
+            <p class="text-sm text-content-muted">{{ __('app.settings.sdi.conservation_pending') }}</p>
             <div class="mt-4 flex flex-wrap gap-2">
-                <x-button label="Apri Agenzia Entrate" link="https://ivaservizi.agenziaentrate.gov.it" variant="secondary" size="cta" target="_blank" rel="noopener noreferrer" />
-                <x-button label="Ho preso visione" wire:click="acknowledgeConservation" size="cta" spinner="acknowledgeConservation" />
+                <x-button :label="__('app.settings.sdi.open_ade')" link="https://ivaservizi.agenziaentrate.gov.it" variant="secondary" size="cta" target="_blank" rel="noopener noreferrer" />
+                <x-button :label="__('app.settings.sdi.conservation_acknowledge')" wire:click="acknowledgeConservation" size="cta" spinner="acknowledgeConservation" />
             </div>
         @endif
     </x-settings.panel>

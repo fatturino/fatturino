@@ -20,13 +20,13 @@ new #[Layout('layouts::app')] class extends Component {
                 '--recover-sends-only' => true,
                 '--details' => true,
             ]);
-            $this->reconciliationOutput = trim(Artisan::output()) ?: 'Riconciliazione completata senza invii da recuperare.';
+            $this->reconciliationOutput = trim(Artisan::output()) ?: __('app.settings.advanced.reconcile_success_empty');
             if ($exitCode !== 0) {
-                $this->reconciliationError = 'La riconciliazione non è stata completata. Verifica il dettaglio tecnico qui sotto.';
+                $this->reconciliationError = __('app.settings.advanced.reconcile_failed');
             }
         } catch (Throwable $exception) {
             report($exception);
-            $this->reconciliationError = 'Non è stato possibile avviare la riconciliazione. Verifica la configurazione OpenAPI e riprova.';
+            $this->reconciliationError = __('app.settings.advanced.reconcile_error');
         }
     }
 
@@ -41,14 +41,14 @@ new #[Layout('layouts::app')] class extends Component {
 ?>
 <x-slot:header>
     <div>
-        <p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">Diagnostica</p>
-        <h1 class="text-lg font-bold text-content">Avanzate</h1>
+        <p class="text-xs font-bold uppercase tracking-[.12em] text-content-muted">{{ __('app.settings.advanced.page_eyebrow') }}</p>
+        <h1 class="text-lg font-bold text-content">{{ __('app.settings.advanced.page_title') }}</h1>
     </div>
 </x-slot:header>
 
 <section class="space-y-6">
-    <x-settings.panel title="Riconcilia invii SDI" subtitle="Cerca su OpenAPI gli invii già accettati ma non finalizzati localmente. Non invia nuovi documenti allo SDI." tone="warning">
-        <x-button label="Avvia riconciliazione" wire:click="reconcileOutboundSends" size="cta" spinner="reconcileOutboundSends" />
+    <x-settings.panel :title="__('app.settings.advanced.reconcile_title')" :subtitle="__('app.settings.advanced.reconcile_subtitle')" tone="warning">
+        <x-button :label="__('app.settings.advanced.reconcile_start')" wire:click="reconcileOutboundSends" size="cta" spinner="reconcileOutboundSends" />
         @if($reconciliationError)
             <x-alert variant="danger" class="mt-4">{{ $reconciliationError }}</x-alert>
         @endif
@@ -59,17 +59,17 @@ new #[Layout('layouts::app')] class extends Component {
 
     <x-settings.panel flush>
         <div class="border-b border-border-light p-5">
-            <h2 class="text-base font-bold text-content">Eventi in ingresso</h2>
+            <h2 class="text-base font-bold text-content">{{ __('app.settings.advanced.inbound_title') }}</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="border-b border-border bg-surface-muted text-content-muted">
                     <tr>
-                        <th class="px-4 py-3 text-xs font-medium">Evento</th>
-                        <th class="px-4 py-3 text-xs font-medium">Stato</th>
-                        <th class="px-4 py-3 text-xs font-medium">Tentativi</th>
-                        <th class="px-4 py-3 text-xs font-medium">Data</th>
-                        <th class="px-4 py-3 text-xs font-medium">Errore</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_event') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_status') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_attempts') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_date') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_error') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -85,7 +85,7 @@ new #[Layout('layouts::app')] class extends Component {
                             <td class="px-4 py-3 text-danger">{{ $log->error_message }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-content-muted">Nessun evento registrato.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-content-muted">{{ __('app.settings.advanced.no_events') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -94,17 +94,17 @@ new #[Layout('layouts::app')] class extends Component {
 
     <x-settings.panel flush>
         <div class="border-b border-border-light p-5">
-            <h2 class="text-base font-bold text-content">Eventi in uscita</h2>
+            <h2 class="text-base font-bold text-content">{{ __('app.settings.advanced.outbound_title') }}</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="border-b border-border bg-surface-muted text-content-muted">
                     <tr>
-                        <th class="px-4 py-3 text-xs font-medium">Evento</th>
-                        <th class="px-4 py-3 text-xs font-medium">Documento</th>
-                        <th class="px-4 py-3 text-xs font-medium">Stato</th>
-                        <th class="px-4 py-3 text-xs font-medium">Data</th>
-                        <th class="px-4 py-3 text-xs font-medium">Messaggio</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_event') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_document') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_status') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_date') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium">{{ __('app.settings.advanced.col_message') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -117,7 +117,7 @@ new #[Layout('layouts::app')] class extends Component {
                             <td class="px-4 py-3">{{ $log->message }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-content-muted">Nessun evento registrato.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-content-muted">{{ __('app.settings.advanced.no_events') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

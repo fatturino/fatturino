@@ -45,6 +45,16 @@ Route::middleware('auth')->group(function () {
         return back();
     })->name('fiscal-year.update');
 
+    Route::post('/locale', function (Request $request) {
+        $validated = $request->validate([
+            'locale' => ['required', 'string', 'in:'.implode(',', config('app.available_locales', ['it', 'en']))],
+        ]);
+
+        $request->user()->update(['preferred_locale' => $validated['locale']]);
+
+        return back();
+    })->name('locale.update');
+
     // Contacts
     Route::livewire('/contacts', 'pages::contacts.index')->name('contacts.index');
     Route::livewire('/contacts/create', 'pages::contacts.create')->name('contacts.create')

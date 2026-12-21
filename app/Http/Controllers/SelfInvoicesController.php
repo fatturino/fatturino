@@ -66,7 +66,7 @@ class SelfInvoicesController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bozza di storno creata. Controlla il documento prima di validarlo e inviarlo allo SDI.',
+            'message' => __('app.self_invoices.reversal_draft_created'),
             'redirect_url' => route('self-invoices.edit', ['selfInvoice' => $reversal]),
         ]);
     }
@@ -119,8 +119,8 @@ class SelfInvoicesController extends Controller
             $selfInvoice,
             $xmlService,
             $xmlWorkflow,
-            'Questa autofattura non è più modificabile.',
-            'L\'autofattura non può essere validata in questo stato.'
+            __('app.self_invoices.not_editable'),
+            __('app.self_invoices.cannot_validate_in_state')
         );
     }
 
@@ -142,9 +142,9 @@ class SelfInvoicesController extends Controller
             $selfInvoice,
             $xmlService,
             $xmlWorkflow,
-            'Questa autofattura non è più modificabile.',
-            'L\'autofattura deve essere validata prima dell\'invio.',
-            'Autofattura inviata allo SDI.'
+            __('app.self_invoices.not_editable'),
+            __('app.self_invoices.must_validate_before_send'),
+            __('app.self_invoices.sdi_sent_message')
         );
     }
 
@@ -199,7 +199,7 @@ class SelfInvoicesController extends Controller
             $settings->rf19_self_invoices_enabled
         );
 
-        abort_if(! $allowed, 403, 'Le autofatture sono disabilitate per il regime fiscale corrente.');
+        abort_if(! $allowed, 403, __('app.self_invoices.disabled_for_regime'));
     }
 
     // ─── Helpers ───────────────────────────────────────────────────────────

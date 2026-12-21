@@ -11,9 +11,9 @@ enum VatPayability: string
     public function label(): string
     {
         return match ($this) {
-            self::I => 'Immediata',
-            self::D => 'Differita',
-            self::S => 'Scissione dei pagamenti',
+            self::I => __('app.enums.vat_payability.I'),
+            self::D => __('app.enums.vat_payability.D'),
+            self::S => __('app.enums.vat_payability.S'),
         };
     }
 

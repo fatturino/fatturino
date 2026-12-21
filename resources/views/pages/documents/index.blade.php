@@ -108,7 +108,7 @@ new #[Layout('layouts::app')] class extends Component {
             ProformaInvoice::query()->findOrFail($proformaId)
         );
         if (! $deleted) {
-            $this->addError('proforma', 'La proforma è stata convertita e non può essere eliminata.');
+            $this->addError('proforma', __('app.documents.action_center.proforma_delete_blocked'));
 
             return false;
         }
@@ -187,9 +187,7 @@ new #[Layout('layouts::app')] class extends Component {
 
     public function tabLabel(string $value): string
     {
-        return match ($value) {
-            '' => 'Tutte', 'draft' => 'Bozze', 'unpaid' => 'Da pagare', 'overdue' => 'Scadute', 'sent' => 'Inviate', 'converted' => 'Convertite', 'xml_validated' => 'Salvate', default => $value
-        };
+        return __('app.documents.index.tabs.'.$value);
     }
 
     public function money(int|float|null $value): string
@@ -200,23 +198,23 @@ new #[Layout('layouts::app')] class extends Component {
     public function statusLabel(mixed $value): string
     {
         return match ($this->statusValue($value)) {
-            'draft' => 'Bozza',
-            'generated' => 'Generata',
-            'xml_validated' => 'Validata',
-            'sent' => 'Inviata',
-            'converted' => 'Convertita',
-            'cancelled' => 'Annullata',
-            'paid' => 'Pagata',
-            'partial' => 'Parziale',
-            'unpaid' => 'Da pagare',
-            'overdue' => 'Scaduta',
-            'delivered' => 'Consegnata',
-            'not_delivered' => 'Mancata consegna',
-            'accepted' => 'Accettata',
-            'received' => 'Ricevuta',
-            'rejected' => 'Scartata',
-            'refused' => 'Rifiutata',
-            'error' => 'Errore',
+            'draft' => __('app.invoices.invoice_status_draft'),
+            'generated' => __('app.documents.index.status.generated'),
+            'xml_validated' => __('app.documents.index.status.xml_validated'),
+            'sent' => __('app.invoices.invoice_status_sent'),
+            'converted' => __('app.documents.index.status.converted'),
+            'cancelled' => __('app.documents.index.status.cancelled'),
+            'paid' => __('app.invoices.payment_status_paid'),
+            'partial' => __('app.invoices.payment_status_partial'),
+            'unpaid' => __('app.invoices.payment_status_unpaid'),
+            'overdue' => __('app.invoices.payment_status_overdue'),
+            'delivered' => __('app.documents.index.status.delivered'),
+            'not_delivered' => __('app.documents.index.status.not_delivered'),
+            'accepted' => __('app.documents.index.status.accepted'),
+            'received' => __('app.documents.index.status.received'),
+            'rejected' => __('app.documents.index.status.rejected'),
+            'refused' => __('app.documents.index.status.refused'),
+            'error' => __('app.documents.index.status.error'),
             default => $this->statusValue($value),
         };
     }
@@ -332,11 +330,11 @@ new #[Layout('layouts::app')] class extends Component {
     private function definitions(): array
     {
         return [
-            'sales' => ['model' => SalesInvoice::class, 'title' => 'Fatture di Vendita', 'singular' => 'fattura', 'plural' => 'fatture', 'contact' => 'Cliente', 'base' => 'sell-invoices', 'create' => 'Nuova fattura', 'payments' => true, 'tabs' => ['', 'draft', 'unpaid', 'overdue']],
-            'purchase' => ['model' => PurchaseInvoice::class, 'title' => 'Fatture di Acquisto', 'singular' => 'fattura di acquisto', 'plural' => 'fatture', 'contact' => 'Fornitore', 'base' => 'purchase-invoices', 'create' => null, 'payments' => true, 'tabs' => ['', 'draft', 'unpaid', 'overdue']],
-            'self' => ['model' => SelfInvoice::class, 'title' => 'Autofatture', 'singular' => 'autofattura', 'plural' => 'autofatture', 'contact' => 'Fornitore', 'base' => 'self-invoices', 'create' => 'Nuova autofattura', 'payments' => true, 'tabs' => ['', 'draft', 'unpaid', 'overdue']],
-            'proforma' => ['model' => ProformaInvoice::class, 'title' => 'Proforma', 'singular' => 'proforma', 'plural' => 'proforma', 'contact' => 'Cliente', 'base' => 'proforma', 'create' => 'Nuova proforma', 'payments' => false, 'tabs' => ['', 'draft', 'sent', 'converted']],
-            'credit' => ['model' => CreditNote::class, 'title' => 'Note di Credito', 'singular' => 'nota di credito', 'plural' => 'note di credito', 'contact' => 'Cliente', 'base' => 'credit-notes', 'create' => 'Nuova nota di credito', 'payments' => false, 'tabs' => ['', 'draft', 'xml_validated', 'sent']],
+            'sales' => array_merge(['model' => SalesInvoice::class, 'base' => 'sell-invoices', 'payments' => true, 'tabs' => ['', 'draft', 'unpaid', 'overdue']], __('app.documents.index.types.sales')),
+            'purchase' => array_merge(['model' => PurchaseInvoice::class, 'base' => 'purchase-invoices', 'create' => null, 'payments' => true, 'tabs' => ['', 'draft', 'unpaid', 'overdue']], __('app.documents.index.types.purchase')),
+            'self' => array_merge(['model' => SelfInvoice::class, 'base' => 'self-invoices', 'payments' => true, 'tabs' => ['', 'draft', 'unpaid', 'overdue']], __('app.documents.index.types.self')),
+            'proforma' => array_merge(['model' => ProformaInvoice::class, 'base' => 'proforma', 'payments' => false, 'tabs' => ['', 'draft', 'sent', 'converted']], __('app.documents.index.types.proforma')),
+            'credit' => array_merge(['model' => CreditNote::class, 'base' => 'credit-notes', 'payments' => false, 'tabs' => ['', 'draft', 'xml_validated', 'sent']], __('app.documents.index.types.credit')),
         ];
     }
 };
@@ -344,7 +342,7 @@ new #[Layout('layouts::app')] class extends Component {
 
 <x-slot:header>
     <div>
-        <p class="text-xs font-medium text-content-muted">Documenti</p>
+        <p class="text-xs font-medium text-content-muted">{{ __('app.nav.documents') }}</p>
         <h1 class="text-lg font-semibold text-content">{{ $this->title() }}</h1>
     </div>
 </x-slot:header>
@@ -388,22 +386,38 @@ new #[Layout('layouts::app')] class extends Component {
         'canPay' => $this->hasPayments(),
         'canXml' => in_array($type, ['sales', 'self', 'credit'], true),
         'linkableInvoices' => $linkableInvoices,
+        'i18n' => array_merge(__('app.documents.action_center'), [
+            'close' => __('app.common.close'),
+            'cancel' => __('app.common.cancel'),
+            'delete' => __('app.common.delete'),
+            'recipient' => __('app.dashboard.reminder_recipient'),
+            'cc' => __('app.dashboard.reminder_cc'),
+            'bcc' => __('app.dashboard.reminder_bcc'),
+            'subject' => __('app.dashboard.reminder_subject'),
+            'email_loading_reminder' => __('app.dashboard.reminder_loading'),
+            'sending' => __('app.dashboard.reminder_sending'),
+            'confirm_and_send' => __('app.dashboard.reminder_send'),
+            'operation_failed' => __('app.dashboard.reminder_failed'),
+            'reminder_queued' => __('app.flash.reminder_queued'),
+            'email_queued' => __('app.flash.email_queued'),
+        ]),
     ];
     if ($this->hasPayments()) {
         $operationalStat = [
-            'label' => 'Da saldare',
+            'label' => __('app.documents.index.stat_open'),
             'value' => $open,
-            'detail' => $overdue > 0 ? $overdue.' '.($overdue === 1 ? 'scaduta' : 'scadute') : 'Nessuna scaduta',
+            'detail' => $overdue > 0 ? trans_choice('app.documents.index.detail_overdue', $overdue, ['count' => $overdue]) : __('app.documents.index.detail_none_overdue'),
             'detailClass' => $overdue > 0 ? 'text-danger' : 'text-content-muted',
         ];
     } else {
         $operationalStat = [
-            'label' => 'Bozze',
+            'label' => __('app.documents.index.stat_drafts'),
             'value' => $drafts,
-            'detail' => $sent.' '.($sent === 1 ? 'inviata' : 'inviate'),
+            'detail' => trans_choice('app.documents.index.detail_sent', $sent, ['count' => $sent]),
             'detailClass' => 'text-content-muted',
         ];
     }
+    $monthNames = __('app.documents.index.months');
 @endphp
 <section
     class="space-y-5"
@@ -412,12 +426,11 @@ new #[Layout('layouts::app')] class extends Component {
 >
     @php
         $hasFilters = $search !== '' || $status !== '' || $payment !== '' || ($type === 'sales' && $month !== null);
-        $monthNames = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
     @endphp
 
     <x-page-summary
-        :eyebrow="'Anno fiscale '.$fiscalYear"
-        :title="'Riepilogo '.strtolower($definition['plural'])"
+        :eyebrow="__('app.documents.index.fiscal_year_eyebrow', ['year' => $fiscalYear])"
+        :title="__('app.documents.index.summary_title', ['plural' => strtolower($definition['plural'])])"
         title-id="document-summary-title"
     >
         @if($definition['create'])
@@ -431,9 +444,9 @@ new #[Layout('layouts::app')] class extends Component {
             </x-slot:actions>
         @endif
 
-        <x-page-summary.stat label="Documenti" :value="$total" :detail="$definition['plural']" />
-        <x-page-summary.stat label="Imponibile" :value="$this->money($net)" detail="Totale netto" truncate />
-        <x-page-summary.stat label="IVA" :value="$this->money($vat)" detail="Imposte" truncate />
+        <x-page-summary.stat :label="__('app.documents.index.stat_documents')" :value="$total" :detail="$definition['plural']" />
+        <x-page-summary.stat :label="__('app.invoices.net_total')" :value="$this->money($net)" :detail="__('app.documents.index.stat_net_detail')" truncate />
+        <x-page-summary.stat :label="__('app.invoices.vat_total')" :value="$this->money($vat)" :detail="__('app.documents.index.stat_vat_detail')" truncate />
         <x-page-summary.stat
             :label="$operationalStat['label']"
             :value="$operationalStat['value']"
@@ -446,8 +459,8 @@ new #[Layout('layouts::app')] class extends Component {
         <div class="space-y-3" aria-labelledby="sales-monthly-title">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h2 id="sales-monthly-title" class="text-sm font-semibold text-content">Fatturato mensile {{ $fiscalYear }}</h2>
-                    <p class="mt-1 text-sm text-content-muted">Importi al netto IVA. Seleziona un mese per filtrare le fatture.</p>
+                    <h2 id="sales-monthly-title" class="text-sm font-semibold text-content">{{ __('app.documents.index.monthly_title', ['year' => $fiscalYear]) }}</h2>
+                    <p class="mt-1 text-sm text-content-muted">{{ __('app.documents.index.monthly_subtitle') }}</p>
                 </div>
                 @if($month !== null)
                     <button
@@ -455,12 +468,12 @@ new #[Layout('layouts::app')] class extends Component {
                         type="button"
                         class="inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium text-primary transition hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/20"
                     >
-                        Mostra tutto l’anno
+                        {{ __('app.documents.index.show_full_year') }}
                     </button>
                 @endif
             </div>
 
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" role="group" aria-label="Filtra per mese">
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" role="group" aria-label="{{ __('app.documents.index.filter_by_month') }}">
                 @foreach($monthlyBreakdown as $index => $monthStat)
                     @php
                         $isSelectedMonth = $month === $monthStat['month'];
@@ -477,13 +490,13 @@ new #[Layout('layouts::app')] class extends Component {
                         aria-pressed="{{ $isSelectedMonth ? 'true' : 'false' }}"
                     >
                         <span @class(['block text-xs font-medium', 'text-primary' => $isSelectedMonth, 'text-content-muted' => ! $isSelectedMonth])>
-                            {{ $monthNames[$index] }}
+                            {{ $monthNames[$monthStat['month']] }}
                         </span>
                         <span @class(['mt-1 block text-sm font-semibold tabular-nums', 'text-content' => $hasMonthDocuments, 'text-content-muted' => ! $hasMonthDocuments])>
                             {{ $this->money($monthStat['revenue_net']) }}
                         </span>
                         <span class="mt-0.5 block text-xs text-content-muted">
-                            {{ $monthStat['invoice_count'] }} {{ $monthStat['invoice_count'] === 1 ? 'fattura' : 'fatture' }}
+                            {{ trans_choice('app.documents.index.invoice_count', $monthStat['invoice_count'], ['count' => $monthStat['invoice_count']]) }}
                         </span>
                     </button>
                 @endforeach
@@ -492,11 +505,11 @@ new #[Layout('layouts::app')] class extends Component {
     @endif
 
     @if($type === 'purchase')
-        <p class="rounded-lg border border-info/20 bg-info-bg px-4 py-3 text-sm text-info">Le fatture di acquisto vengono importate automaticamente dallo SDI.</p>
+        <p class="rounded-lg border border-info/20 bg-info-bg px-4 py-3 text-sm text-info">{{ __('app.documents.index.purchase_sdi_notice') }}</p>
     @endif
 
     <div class="border-b border-border">
-        <div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="Filtra {{ strtolower($definition['plural']) }}">
+        <div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="{{ __('app.documents.index.filter_tabs_aria', ['plural' => strtolower($definition['plural'])]) }}">
             @foreach($definition['tabs'] as $tab)
                 <button wire:click="selectTab('{{ $tab }}')" type="button" @class([
                     'inline-flex h-10 shrink-0 items-center border-b-2 px-3 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-primary/20',
@@ -511,29 +524,29 @@ new #[Layout('layouts::app')] class extends Component {
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative w-full sm:max-w-xl">
-            <label for="document-search" class="sr-only">Cerca documenti</label>
+            <label for="document-search" class="sr-only">{{ __('app.documents.index.search_sr') }}</label>
             <x-icon name="o-magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-content-muted" aria-hidden="true" />
-            <input id="document-search" wire:model.live.debounce.350ms="search" type="search" class="block h-11 w-full rounded-lg border border-border-strong bg-white py-2 pl-10 pr-3 text-sm text-content placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Cerca per numero o {{ strtolower($definition['contact']) }}">
+            <input id="document-search" wire:model.live.debounce.350ms="search" type="search" class="block h-11 w-full rounded-lg border border-border-strong bg-white py-2 pl-10 pr-3 text-sm text-content placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="{{ __('app.documents.index.search_placeholder', ['contact' => strtolower($definition['contact'])]) }}">
         </div>
 
         @if($hasFilters)
-            <x-button label="Cancella filtri" wire:click="resetFilters" variant="ghost" size="cta" />
+            <x-button :label="__('app.documents.index.clear_filters')" wire:click="resetFilters" variant="ghost" size="cta" />
         @endif
     </div>
 
-    <x-loading-banner target="search,status,payment,month,sort,direction">Aggiornamento documenti in corso</x-loading-banner>
+    <x-loading-banner target="search,status,payment,month,sort,direction">{{ __('app.documents.index.loading') }}</x-loading-banner>
 
     <div class="hidden overflow-x-auto border-y border-border bg-white lg:block">
         <table class="min-w-full text-left text-sm">
             <thead class="border-b border-border bg-surface-muted text-content-muted">
                 <tr>
-                    @foreach (['number' => 'Numero', 'date' => 'Data'] as $column => $label)
+                    @foreach (['number' => __('app.invoices.col_number'), 'date' => __('app.invoices.col_date')] as $column => $label)
                         @php
                             $isActiveSort = $sort === $column;
                             $ariaSort = $isActiveSort ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
                         @endphp
                         <th scope="col" aria-sort="{{ $ariaSort }}" class="px-5 py-3 text-xs font-medium">
-                            <button wire:click="sortBy('{{ $column }}')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-left transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Ordina per {{ $label }}">
+                            <button wire:click="sortBy('{{ $column }}')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-left transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="{{ __('app.documents.index.sort_by', ['label' => $label]) }}">
                                 <span>{{ $label }}</span>
                                 <x-icon :name="$isActiveSort ? ($direction === 'asc' ? 'o-chevron-up' : 'o-chevron-down') : 'o-chevron-up-down'" @class(['size-3.5', 'text-primary' => $isActiveSort, 'opacity-40' => ! $isActiveSort]) />
                             </button>
@@ -545,28 +558,28 @@ new #[Layout('layouts::app')] class extends Component {
                         $ariaSort = $isActiveSort ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
                     @endphp
                     <th scope="col" aria-sort="{{ $ariaSort }}" class="px-5 py-3 text-right text-xs font-medium">
-                        <button wire:click="sortBy('total_gross')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-right transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Ordina per imponibile">
-                            <span>Imponibile</span>
+                        <button wire:click="sortBy('total_gross')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-right transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="{{ __('app.documents.index.sort_by', ['label' => __('app.documents.index.sort_net')]) }}">
+                            <span>{{ __('app.invoices.net_total') }}</span>
                             <x-icon :name="$isActiveSort ? ($direction === 'asc' ? 'o-chevron-up' : 'o-chevron-down') : 'o-chevron-up-down'" @class(['size-3.5', 'text-primary' => $isActiveSort, 'opacity-40' => ! $isActiveSort]) />
                         </button>
                     </th>
-                    <th scope="col" class="px-5 py-3 text-right text-xs font-medium">IVA</th>
-                    <th scope="col" class="px-5 py-3 text-right text-xs font-medium">Totale</th>
+                    <th scope="col" class="px-5 py-3 text-right text-xs font-medium">{{ __('app.invoices.vat_total') }}</th>
+                    <th scope="col" class="px-5 py-3 text-right text-xs font-medium">{{ __('app.invoices.col_total') }}</th>
                     @php
                         $isActiveSort = $sort === 'due_date';
                         $ariaSort = $isActiveSort ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none';
                     @endphp
                     <th scope="col" aria-sort="{{ $ariaSort }}" class="px-5 py-3 text-xs font-medium">
-                        <button wire:click="sortBy('due_date')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-left transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Ordina per Scadenza">
-                            <span>Scadenza</span>
+                        <button wire:click="sortBy('due_date')" type="button" class="inline-flex min-h-6 items-center gap-1.5 rounded text-left transition hover:text-content focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="{{ __('app.documents.index.sort_by', ['label' => __('app.documents.index.sort_due_date')]) }}">
+                            <span>{{ __('app.invoices.due_date') }}</span>
                             <x-icon :name="$isActiveSort ? ($direction === 'asc' ? 'o-chevron-up' : 'o-chevron-down') : 'o-chevron-up-down'" @class(['size-3.5', 'text-primary' => $isActiveSort, 'opacity-40' => ! $isActiveSort]) />
                         </button>
                     </th>
-                    <th scope="col" class="px-5 py-3 text-xs font-medium">Stato</th>
+                    <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.invoices.col_status') }}</th>
                     @if($this->hasPayments())
-                        <th scope="col" class="px-5 py-3 text-xs font-medium">Pagamento</th>
+                        <th scope="col" class="px-5 py-3 text-xs font-medium">{{ __('app.documents.index.col_payment') }}</th>
                     @endif
-                    <th scope="col" class="w-14 px-3 py-3 text-right text-xs font-medium"><span class="sr-only">Azioni</span></th>
+                    <th scope="col" class="w-14 px-3 py-3 text-right text-xs font-medium"><span class="sr-only">{{ __('app.documents.index.actions_sr') }}</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-border">
@@ -574,18 +587,18 @@ new #[Layout('layouts::app')] class extends Component {
                     <tr class="transition-colors hover:bg-surface-muted/70 focus-within:bg-primary-subtle">
                         <td class="px-5 py-4 align-top">
                             <x-app-link href="/{{ $definition['base'] }}/{{ $document->id }}/edit" class="rounded font-medium text-content transition hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
-                                {{ $document->number ?? 'Documento #'.$document->id }}
+                                {{ $document->number ?? __('app.documents.index.document_fallback', ['id' => $document->id]) }}
                             </x-app-link>
                             @if($type === 'self' && $document->reversalOf)
-                                <p class="mt-1 text-xs text-content-muted">Storno di {{ $document->reversalOf->number }}</p>
+                                <p class="mt-1 text-xs text-content-muted">{{ __('app.documents.index.reversal_of', ['number' => $document->reversalOf->number]) }}</p>
                             @elseif($type === 'self' && $document->reversal)
-                                <p class="mt-1 text-xs text-content-muted">Stornata da {{ $document->reversal->number }}</p>
+                                <p class="mt-1 text-xs text-content-muted">{{ __('app.documents.index.reversed_by', ['number' => $document->reversal->number]) }}</p>
                             @else
-                                <p class="mt-1 text-xs text-content-muted">Documento</p>
+                                <p class="mt-1 text-xs text-content-muted">{{ __('app.documents.index.document_label') }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-4 align-top text-content-muted">{{ \Carbon\Carbon::parse($document->date)->format('d/m/Y') }}</td>
-                        <td class="px-5 py-4 align-top text-content">{{ $document->contact?->name ?? 'Non assegnato' }}</td>
+                        <td class="px-5 py-4 align-top text-content">{{ $document->contact?->name ?? __('app.documents.index.unassigned') }}</td>
                         <td class="px-5 py-4 align-top text-right tabular-nums">
                             <p class="font-medium text-content">{{ $this->money($document->total_gross - $document->total_vat) }}</p>
                         </td>
@@ -593,11 +606,11 @@ new #[Layout('layouts::app')] class extends Component {
                         <td class="px-5 py-4 align-top text-right tabular-nums">
                             <p class="font-semibold text-content">{{ $this->money($document->total_gross) }}</p>
                             @if($this->showsPaymentStatus($document) && (int) $document->net_due !== (int) $document->total_gross)
-                                <p class="mt-1 text-xs text-content-muted">Residuo {{ $this->money($document->net_due) }}</p>
+                                <p class="mt-1 text-xs text-content-muted">{{ __('app.documents.index.remaining', ['amount' => $this->money($document->net_due)]) }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-4 align-top whitespace-nowrap text-content-muted">
-                            {{ $document->due_date?->format('d/m/Y') ?? 'Nessuna' }}
+                            {{ $document->due_date?->format('d/m/Y') ?? __('app.documents.index.no_due_date') }}
                         </td>
                         <td class="px-5 py-4 align-top whitespace-nowrap">
                             @if($this->supportsSdiSubmissionState())
@@ -619,10 +632,10 @@ new #[Layout('layouts::app')] class extends Component {
                     <tr>
                         <td colspan="{{ $this->hasPayments() ? 10 : 9 }}">
                             <x-empty-state
-                                :title="$hasFilters ? 'Nessun documento corrisponde ai filtri.' : 'Nessuna '.$definition['singular'].' ancora registrata.'"
+                                :title="$hasFilters ? __('app.documents.index.empty_filtered') : __('app.documents.index.empty_none', ['singular' => $definition['singular']])"
                             >
                                 @if($hasFilters)
-                                    <button wire:click="resetFilters" type="button" class="mt-3 text-sm font-medium text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary/20">Cancella filtri</button>
+                                    <button wire:click="resetFilters" type="button" class="mt-3 text-sm font-medium text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary/20">{{ __('app.documents.index.clear_filters') }}</button>
                                 @elseif($definition['create'])
                                     <x-app-link href="/{{ $definition['base'] }}/create" class="mt-3 inline-flex text-sm font-medium text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary/20">{{ $definition['create'] }}</x-app-link>
                                 @endif
@@ -640,13 +653,13 @@ new #[Layout('layouts::app')] class extends Component {
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <x-app-link href="/{{ $definition['base'] }}/{{ $document->id }}/edit" class="block truncate rounded text-sm font-semibold text-content transition hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
-                            {{ $document->number ?? 'Documento #'.$document->id }}
+                            {{ $document->number ?? __('app.documents.index.document_fallback', ['id' => $document->id]) }}
                         </x-app-link>
-                        <p class="mt-1 truncate text-sm text-content-muted">{{ $document->contact?->name ?? 'Non assegnato' }}</p>
+                        <p class="mt-1 truncate text-sm text-content-muted">{{ $document->contact?->name ?? __('app.documents.index.unassigned') }}</p>
                         @if($type === 'self' && $document->reversalOf)
-                            <p class="mt-1 text-xs text-content-muted">Storno di {{ $document->reversalOf->number }}</p>
+                            <p class="mt-1 text-xs text-content-muted">{{ __('app.documents.index.reversal_of', ['number' => $document->reversalOf->number]) }}</p>
                         @elseif($type === 'self' && $document->reversal)
-                            <p class="mt-1 text-xs text-content-muted">Stornata da {{ $document->reversal->number }}</p>
+                            <p class="mt-1 text-xs text-content-muted">{{ __('app.documents.index.reversed_by', ['number' => $document->reversal->number]) }}</p>
                         @endif
                     </div>
                     <div class="flex shrink-0 items-start gap-1">
@@ -660,28 +673,28 @@ new #[Layout('layouts::app')] class extends Component {
                 </div>
                 <div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                     <div>
-                        <p class="text-xs text-content-muted">Data</p>
+                        <p class="text-xs text-content-muted">{{ __('app.invoices.col_date') }}</p>
                         <p class="mt-1 text-content">{{ \Carbon\Carbon::parse($document->date)->format('d/m/Y') }}</p>
                     </div>
                     <div class="text-right">
-                        <p class="text-xs text-content-muted">Totale</p>
+                        <p class="text-xs text-content-muted">{{ __('app.invoices.col_total') }}</p>
                         <p class="mt-1 font-semibold tabular-nums text-content">{{ $this->money($document->total_gross) }}</p>
                         @if($this->showsPaymentStatus($document) && (int) $document->net_due !== (int) $document->total_gross)
-                            <p class="mt-1 text-xs tabular-nums text-content-muted">Residuo {{ $this->money($document->net_due) }}</p>
+                            <p class="mt-1 text-xs tabular-nums text-content-muted">{{ __('app.documents.index.remaining', ['amount' => $this->money($document->net_due)]) }}</p>
                         @endif
                     </div>
                     <div>
-                        <p class="text-xs text-content-muted">Scadenza</p>
-                        <p class="mt-1 text-content">{{ $document->due_date?->format('d/m/Y') ?? 'Nessuna' }}</p>
+                        <p class="text-xs text-content-muted">{{ __('app.invoices.due_date') }}</p>
+                        <p class="mt-1 text-content">{{ $document->due_date?->format('d/m/Y') ?? __('app.documents.index.no_due_date') }}</p>
                     </div>
                     @if($this->showsPaymentStatus($document))
                         <div class="text-right">
-                            <p class="text-xs text-content-muted">Pagamento</p>
+                            <p class="text-xs text-content-muted">{{ __('app.documents.index.col_payment') }}</p>
                             <div class="mt-1 inline-flex"><x-badge :value="$this->statusLabel($document->payment_status)" :variant="$this->statusTone($document->payment_status)" /></div>
                         </div>
                     @else
                         <div class="text-right">
-                            <p class="text-xs text-content-muted">Imponibile</p>
+                            <p class="text-xs text-content-muted">{{ __('app.invoices.net_total') }}</p>
                             <p class="mt-1 tabular-nums text-content">{{ $this->money($document->total_gross - $document->total_vat) }}</p>
                         </div>
                     @endif
@@ -689,10 +702,10 @@ new #[Layout('layouts::app')] class extends Component {
             </article>
         @empty
             <x-empty-state
-                :title="$hasFilters ? 'Nessun documento corrisponde ai filtri.' : 'Nessuna '.$definition['singular'].' ancora registrata.'"
+                :title="$hasFilters ? __('app.documents.index.empty_filtered') : __('app.documents.index.empty_none', ['singular' => $definition['singular']])"
             >
                 @if($hasFilters)
-                    <button wire:click="resetFilters" type="button" class="mt-3 text-sm font-medium text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary/20">Cancella filtri</button>
+                    <button wire:click="resetFilters" type="button" class="mt-3 text-sm font-medium text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary/20">{{ __('app.documents.index.clear_filters') }}</button>
                 @elseif($definition['create'])
                     <x-app-link href="/{{ $definition['base'] }}/create" class="mt-3 inline-flex text-sm font-medium text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary/20">{{ $definition['create'] }}</x-app-link>
                 @endif
