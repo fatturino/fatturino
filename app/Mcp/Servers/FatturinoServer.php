@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Methods\ListAuthorizedTools;
 use App\Mcp\Tools\CreateContactTool;
 use App\Mcp\Tools\CreateSelfInvoiceTool;
 use App\Mcp\Tools\GetSelfInvoiceTool;
@@ -39,4 +40,9 @@ class FatturinoServer extends Server
      * @var array<int, class-string<Prompt>>
      */
     protected array $prompts = [];
+
+    protected function boot(): void
+    {
+        $this->addMethod('tools/list', ListAuthorizedTools::class);
+    }
 }

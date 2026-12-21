@@ -19,5 +19,7 @@ This directory is the canonical, versioned location for Fatturino Architecture D
 | [2026-03-04](2026-03-04-system-notices-bar.md) | Accepted | System notices bar: central announcements + billing warning |
 | [2026-12-04](2026-12-04-release-line-branch.md) | Accepted | Long-lived `release/0.x` for production; tags remain release identity |
 | [2026-12-14](2026-12-14-daily-receipts-local-tracking.md) | Accepted | Local daily receipts register + CSV export (no AdE) |
+| [2026-12-14](2026-12-14-sanctum-api-keys.md) | Accepted | Sanctum PATs for `/api/v1` integrations; Passport remains MCP-only |
+| [2026-12-15](2026-12-15-mcp-consent-abilities.md) | Accepted | MCP OAuth consent selects domain abilities; API rate limits |
 
 Do not edit or add decision records outside this directory. When a decision changes, create a new ADR that references the prior record and marks it superseded; do not rewrite historical rationale.

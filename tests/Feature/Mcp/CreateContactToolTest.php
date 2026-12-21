@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ApiAbility;
 use App\Mcp\Servers\FatturinoServer;
 use App\Mcp\Tools\CreateContactTool;
 use App\Models\Contact;
@@ -7,6 +8,7 @@ use App\Models\User;
 
 it('creates a supplier contact via mcp', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::ContactsWrite]);
 
     FatturinoServer::actingAs($user)->tool(CreateContactTool::class, [
         'name' => 'Fornitore Estero MCP',
@@ -33,6 +35,7 @@ it('creates a supplier contact via mcp', function () {
 
 it('defaults country to IT and validates italian vat', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::ContactsWrite]);
 
     FatturinoServer::actingAs($user)->tool(CreateContactTool::class, [
         'name' => 'Fornitore IT',
@@ -48,6 +51,7 @@ it('defaults country to IT and validates italian vat', function () {
 
 it('returns a tool error when name is missing', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::ContactsWrite]);
 
     FatturinoServer::actingAs($user)->tool(CreateContactTool::class, [
         'country' => 'IT',
@@ -58,6 +62,7 @@ it('returns a tool error when name is missing', function () {
 
 it('returns a tool error for invalid italian vat number', function () {
     $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::ContactsWrite]);
 
     FatturinoServer::actingAs($user)->tool(CreateContactTool::class, [
         'name' => 'Bad VAT',
@@ -66,6 +71,15 @@ it('returns a tool error for invalid italian vat number', function () {
     ])->assertHasErrors();
 
     expect(Contact::query()->count())->toBe(0);
+});
+
+it('denies create_contact without contacts:write', function () {
+    $user = User::factory()->create();
+    mcpActingAs($user, [ApiAbility::ContactsRead]);
+
+    FatturinoServer::actingAs($user)->tool(CreateContactTool::class, [
+        'name' => 'No Write',
+    ])->assertHasErrors(['Missing required ability: contacts:write']);
 });
 
 it('requires authentication for create_contact', function () {

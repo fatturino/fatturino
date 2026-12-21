@@ -2,6 +2,8 @@
 
 namespace App\Mcp\Tools;
 
+use App\Enums\ApiAbility;
+use App\Mcp\Concerns\RequiresMcpAbility;
 use App\Models\Contact;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -14,10 +16,12 @@ use Laravel\Mcp\Server\Tool;
 #[Description('Search contacts (customers and suppliers) on this Fatturino instance by name, VAT number, tax code, or email. Use the returned id as contact_id when creating a self-invoice.')]
 class SearchContactsTool extends Tool
 {
+    use RequiresMcpAbility;
+
     public function handle(Request $request): Response|ResponseFactory
     {
-        if ($request->user() === null) {
-            return Response::error('Authentication required.');
+        if ($denied = $this->ensureMcpAbility($request, ApiAbility::ContactsRead)) {
+            return $denied;
         }
 
         $validated = $request->validate([
