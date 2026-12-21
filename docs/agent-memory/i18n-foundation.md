@@ -8,7 +8,8 @@ Durable rules and residual inventory for Fatturino localization (European expans
 - **Source of truth:** Italian (`it`). English (`en`) follows. When adding a key, add it to `lang/it/…` first, then mirror in `lang/en/…`.
 - **Default locale:** `config/app.php` → `env('APP_LOCALE', 'it')`; fallback `en`. `.env.example` must match (`APP_LOCALE=it`, `APP_FALLBACK_LOCALE=en`).
 - **Fiscal AdE wording:** official code labels (RF/MP/TC, regime names, etc.) may stay Italian in EN catalogs when translation would confuse operators or compliance.
-- **Out of scope (until a later decision):** per-user/tenant language switcher, new locales (fr/de/es), mass extraction PRs beyond this inventory.
+- **Per-user language switcher:** authenticated users set `users.preferred_locale` (`it` / `en`) from the company menu; `SetLocale` middleware applies it on the web stack. Guest/login stays on `APP_LOCALE`.
+- **Out of scope (until a later decision):** tenant-level locale, new locales (fr/de/es), mass extraction PRs beyond this inventory.
 
 ## Current state (verified)
 
@@ -18,7 +19,8 @@ Durable rules and residual inventory for Fatturino localization (European expans
 | `lang/it/app.php` | ~1164 leaf keys |
 | `lang/en/app.php` | All IT keys present; ~13 EN-only orphans under `proforma.*` / `dashboard.payments_overdue` (harmless; do not delete without a usage audit) |
 | `__()` usage | ~550 call sites; shell nav, F24, receipts, API keys, many enums/status labels already wired |
-| Runtime switching | None — locale is env/config only |
+| Runtime switching | Per-user `preferred_locale` via `SetLocale` middleware; default still env/config |
+| Switcher UI | Company menu (`shell/user-menu`) → `POST locale.update` |
 | Frontend JS bundle | No UI strings (`resources/js/posthog.js` only); Alpine copy lives inside Blade |
 
 ## Residual inventory (extract in later PRs)
@@ -89,5 +91,6 @@ Dashboard copy gaps, remaining Blade literals, mail branding already mostly unde
 
 ## Related
 
-- Locale config: `config/app.php`
-- Locale-aware UI smoke: `tests/Feature/SidebarTest.php`
+- Locale config: `config/app.php` (`locale`, `fallback_locale`, `available_locales`)
+- Middleware: `App\Http\Middleware\SetLocale`
+- Locale-aware UI smoke: `tests/Feature/SidebarTest.php`, `tests/Feature/UserMenuTest.php`, `tests/Feature/LocalePreferenceTest.php`

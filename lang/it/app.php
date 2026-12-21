@@ -32,6 +32,13 @@ return [
         'close' => 'Chiudi',
     ],
 
+    'locale' => [
+        'language' => 'Lingua',
+        'it' => 'Italiano',
+        'en' => 'English',
+        'fiscal_regime_unset' => 'Regime fiscale non configurato',
+    ],
+
     'nav' => [
         'open_menu' => 'Apri menu',
         'close_menu' => 'Chiudi menu',
@@ -54,6 +61,9 @@ return [
         'customers_and_suppliers' => 'Clienti e fornitori',
         'products' => 'Prodotti',
         'settings' => 'Impostazioni',
+        'open_company_menu' => 'Apri menu azienda',
+        'company_menu' => 'Menu azienda',
+        'logout' => 'Esci',
         'configuration' => 'Configurazione',
         'numbering' => 'Numerazione',
         'vat_rates' => 'Aliquote IVA',

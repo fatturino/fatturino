@@ -32,6 +32,13 @@ return [
         'home' => 'Home',
     ],
 
+    'locale' => [
+        'language' => 'Language',
+        'it' => 'Italiano',
+        'en' => 'English',
+        'fiscal_regime_unset' => 'Fiscal regime not configured',
+    ],
+
     'nav' => [
         'open_menu' => 'Open menu',
         'close_menu' => 'Close menu',
@@ -54,6 +61,9 @@ return [
         'customers_and_suppliers' => 'Customers & suppliers',
         'products' => 'Products',
         'settings' => 'Settings',
+        'open_company_menu' => 'Open company menu',
+        'company_menu' => 'Company menu',
+        'logout' => 'Log out',
         'configuration' => 'Configuration',
         'numbering' => 'Numbering',
         'vat_rates' => 'VAT Rates',

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Language switcher (Italian / English) in the company navbar menu; preference is stored on the user profile.
 - Sanctum API keys (Bearer) with `fatt_` prefix, name, expiry, and abilities, managed under Settings → API keys.
 - Ability checks on `/api/v1` endpoints; first-party session auth stays unrestricted by abilities.
 - REST MCP-parity endpoints: contact search/create (`contacts:read` / `contacts:write`) and self-invoice list/get/create-draft (`self-invoices:read` / `self-invoices:write`), alongside `ateco:read` and `sales-invoices:write`.
