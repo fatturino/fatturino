@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- i18n foundation: Italian as source locale (`APP_LOCALE=it` in `.env.example`), EN catalog keyed to match IT, residual string inventory in `docs/agent-memory/i18n-foundation.md`.
 - MCP tokens with only `mcp:use` no longer expose tools: re-authorize and select at least one ability.
 
 ### Security

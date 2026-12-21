@@ -327,6 +327,13 @@ return [
 
         // Read-only banner for past fiscal years
         'readonly_year_title' => 'Fiscal year :year — read only',
+        'quick_actions' => 'Quick Actions',
+        'quick_invoice' => 'New Invoice',
+        'quick_credit_note' => 'Credit Note',
+        'quick_self_invoice' => 'Self-Invoice',
+        'quick_contact' => 'New Customer',
+        'quick_import' => 'Import XML',
+        'vat_quarterly' => 'Quarterly VAT',
 
         // Recent invoices
         'view_all' => 'View all',
@@ -338,6 +345,19 @@ return [
         'payments_partial' => 'Partial',
         'payments_paid' => 'Collected',
         'payments_overdue' => 'overdue',
+        'payments_overdue_title' => 'Overdue',
+        'revenue_trend' => 'Revenue Trend',
+        'drafts' => 'Drafts',
+        'drafts_desc' => 'To complete and send',
+        'drafts_action' => 'Go to invoices',
+        'ready_for_sdi' => 'Ready for SDI',
+        'ready_for_sdi_desc' => 'Validated, ready to send',
+        'ready_for_sdi_action' => 'Send to SDI',
+        'latest_sent' => 'Latest sent invoices',
+        'month_comparison' => 'Month revenue',
+        'vs_last_year' => 'vs last year',
+        'payments_overdue_total' => 'Total overdue',
+        'payments_all_clear' => 'No invoices due',
         'payments_upcoming' => 'Upcoming due dates',
 
         // VAT Balance widget
@@ -499,6 +519,7 @@ return [
         'deleted' => 'Invoice #:number deleted',
         'filters_cleared' => 'Filters cleared.',
         'readonly_error' => 'This fiscal year is closed. Invoices cannot be modified.',
+        'readonly_banner' => 'Fiscal year :year closed — read only',
         'sdi_locked_banner' => 'Invoice submitted to SDI — read only',
         'save_before_send' => 'Save your changes before sending.',
         'openapi_not_configured' => 'OpenAPI SDI not configured. Go to Settings > OpenAPI.',
@@ -576,6 +597,38 @@ return [
         // SDI log
         'sdi_log_title' => 'SDI Log',
         'sdi_log_received_by_sdi' => 'Invoice received by SDI',
+
+        // Reverse calculation modal
+        'reverse_calc_title' => 'Reverse Calculation',
+        'reverse_calc_desired_net' => 'Desired Net Due',
+        'reverse_calc_vat_rate' => 'VAT Rate',
+        'reverse_calc_result_net' => 'Net Total',
+        'reverse_calc_hint' => 'Calculate the net total from the desired net due',
+        'reverse_calc_apply' => 'Apply',
+        'reverse_calc_no_lines' => 'Add at least one line before using reverse calculation.',
+        'reverse_calc_rounding_notice' => 'The actual net due differs by 1 cent due to fiscal rounding.',
+
+        // Document type
+        'document_type' => 'Document Type',
+
+        // Line discount
+        'line_discount' => 'Discount %',
+
+        // Payment details section
+        'payment_details_section' => 'Payment Details',
+        'no_payment_details' => 'Payment details not set',
+        'payment_terms_label' => 'Payment Terms',
+        'payment_method_label' => 'Payment Method',
+        'bank_name_label' => 'Bank',
+        'bank_iban_label' => 'IBAN',
+
+        // VAT payability and split payment
+        'vat_payability_label' => 'VAT Payability',
+        'split_payment_label' => 'Split Payment',
+        'split_payment_vat_line' => 'VAT (split payment)',
+
+        // Notes / Causale
+        'notes_label' => 'Notes / Reason',
     ],
 
     'proforma' => [
@@ -957,6 +1010,8 @@ return [
             'ateco_coefficiente_unknown' => 'Coefficient unavailable',
 
             'electronic_invoicing' => 'Electronic Invoicing',
+            'fiscal_regime' => 'Fiscal Regime',
+            'email' => 'Company Email',
             'pec' => 'PEC',
             'sdi_code' => 'SDI Code',
 
@@ -1097,6 +1152,20 @@ return [
                 'archives_error' => 'Unable to load the backup list. Try again later.',
 
                 'saved' => 'Backup settings saved.',
+            ],
+
+            'monitoring' => [
+                'title' => 'Error monitoring',
+                'subtitle' => 'Error and performance tracking via Sentry or compatible services (GlitchTip, etc.).',
+                'managed_by_env_title' => 'Monitoring managed by the platform',
+                'managed_by_env_description' => 'In this environment, monitoring is managed automatically by the hosting infrastructure.',
+                'enabled' => 'Enable error monitoring',
+                'dsn' => 'DSN',
+                'dsn_hint' => 'The DSN is provided by the Sentry or GlitchTip dashboard after creating a project.',
+                'environment' => 'Environment',
+                'traces_sample_rate' => 'Performance sampling',
+                'traces_sample_rate_hint' => '0 = disabled, 1 = 100% of requests. Use low values in production (e.g. 0.1).',
+                'saved' => 'Monitoring settings saved.',
             ],
         ],
 
@@ -1336,6 +1405,7 @@ return [
         'notes' => 'Notes',
 
         'sdi_disclaimer' => 'This document has no fiscal value pursuant to art. 21 of Presidential Decree 633/72. The original invoice was sent electronically via the Sistema di Interscambio (SDI).',
+        'proforma_disclaimer' => 'This document is not a valid invoice under Presidential Decree 633 of 26/10/1972 and subsequent amendments. The final invoice will be issued upon payment of the consideration (article 6, paragraph 3, Presidential Decree 633/72).',
     ],
 
     'payments' => [

@@ -8,3 +8,4 @@ Stable project knowledge for agents and humans reviewing Fatturino. Prefer updat
 | [mcp-rest-ability-parity.md](mcp-rest-ability-parity.md) | MCP tools and `/api/v1` abilities stay in lockstep |
 | [ateco-forfettario-coefficients.md](ateco-forfettario-coefficients.md) | ATECO 2025 JSON catalog + forfettario coefficients (no DB migrate) |
 | [release-changelog-discipline.md](release-changelog-discipline.md) | Keep `[Unreleased]` on main; bump relocates notes at release |
+| [i18n-foundation.md](i18n-foundation.md) | IT source-of-truth locale policy; residual string inventory for later PRs |

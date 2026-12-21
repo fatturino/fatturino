@@ -16,4 +16,8 @@ On `main` (dev), keep `[Unreleased]` current in both changelogs when shipping me
 
 - [docs/agent-memory/release-changelog-discipline.md](docs/agent-memory/release-changelog-discipline.md) — Unreleased on main; bump only moves notes at release
 
+Before adding or changing UI/user-facing strings for localization:
+
+- [docs/agent-memory/i18n-foundation.md](docs/agent-memory/i18n-foundation.md) — Italian is source of truth; native Laravel `__()` only; residual extraction inventory
+
 Index: [docs/agent-memory/README.md](docs/agent-memory/README.md). ADRs: [docs/decisions/README.md](docs/decisions/README.md).
