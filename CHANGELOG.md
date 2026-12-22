@@ -20,6 +20,7 @@ Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0
 
 ### Modificato
 
+- Diciture IVA date-aware dal **1° gennaio 2027** (Testo Unico IVA D.Lgs. 10/2026 e forfettario D.Lgs. 117/2026): bollo, note RF19, `RiferimentoNormativo` XML, label Natura e disclaimer PDF cortesia/proforma; catalogo in `VatNormativeReferences`.
 - I token MCP con solo `mcp:use` non espongono più tool: serve ri-autorizzare scegliendo almeno un permesso.
 
 ### Sicurezza

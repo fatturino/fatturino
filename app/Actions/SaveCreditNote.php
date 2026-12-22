@@ -52,7 +52,7 @@ class SaveCreditNote
     {
         $regime = $this->companySettings->company_fiscal_regime;
         $notes = FiscalRegimePolicy::requiresForfettarioLegalNotice($regime)
-            ? FiscalRegimePolicy::appendForfettarioLegalNotices($payload['notes'] ?? null)
+            ? FiscalRegimePolicy::appendForfettarioLegalNotices($payload['notes'] ?? null, $payload['date'] ?? null)
             : $this->nullIfBlank($payload['notes'] ?? null);
         $lines = FiscalRegimePolicy::normalizeLinesForForfettario($payload['lines'], $regime);
 

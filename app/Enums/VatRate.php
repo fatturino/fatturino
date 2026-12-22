@@ -2,6 +2,9 @@
 
 namespace App\Enums;
 
+use App\Support\VatNormativeReferences;
+use DateTimeInterface;
+
 enum VatRate: string
 {
     // Standard VAT rates
@@ -10,7 +13,7 @@ enum VatRate: string
     case R5 = 'R5';
     case R4 = 'R4';
 
-    // N1 - Excluded from VAT (art. 15)
+    // N1 - Excluded from VAT base (art. 15 DPR / art. 29 TU IVA)
     case N1 = 'N1';
 
     // N2 - Not subject to VAT
@@ -74,36 +77,11 @@ enum VatRate: string
 
     /**
      * Human-readable label for display in dropdowns.
+     * Uses Testo Unico wording when $asOf is on/after 2027-01-01 (defaults to today).
      */
-    public function label(): string
+    public function label(DateTimeInterface|string|null $asOf = null): string
     {
-        return match ($this) {
-            self::R22 => '22% - Aliquota Ordinaria',
-            self::R10 => '10% - Aliquota Ridotta',
-            self::R5 => '5% - Aliquota Ridotta Speciale',
-            self::R4 => '4% - Aliquota Minima',
-            self::N1 => '0% N1 - Escluse ex art. 15',
-            self::N2_1 => '0% N2.1 - Non soggette ex artt. da 7 a 7-septies',
-            self::N2_2 => '0% N2.2 - Non soggette - altri casi',
-            self::N3_1 => '0% N3.1 - Non imponibili - esportazioni',
-            self::N3_2 => '0% N3.2 - Non imponibili - cessioni intracomunitarie',
-            self::N3_3 => '0% N3.3 - Non imponibili - cessioni verso San Marino',
-            self::N3_4 => '0% N3.4 - Non imponibili - operazioni assimilate alle esportazioni',
-            self::N3_5 => '0% N3.5 - Non imponibili - a seguito di dichiarazioni d\'intento',
-            self::N3_6 => '0% N3.6 - Non imponibili - altre operazioni che non concorrono alla formazione del plafond',
-            self::N4 => '0% N4 - Esenti',
-            self::N5 => '0% N5 - Regime del margine',
-            self::N6_1 => '0% N6.1 - Inversione contabile - cessione di rottami',
-            self::N6_2 => '0% N6.2 - Inversione contabile - cessione di oro e argento',
-            self::N6_3 => '0% N6.3 - Inversione contabile - subappalto settore edile',
-            self::N6_4 => '0% N6.4 - Inversione contabile - cessione di fabbricati',
-            self::N6_5 => '0% N6.5 - Inversione contabile - cessione di telefoni cellulari',
-            self::N6_6 => '0% N6.6 - Inversione contabile - cessione di prodotti elettronici',
-            self::N6_7 => '0% N6.7 - Inversione contabile - prestazioni settore edile',
-            self::N6_8 => '0% N6.8 - Inversione contabile - operazioni settore energetico',
-            self::N6_9 => '0% N6.9 - Inversione contabile - altri casi',
-            self::N7 => '0% N7 - IVA assolta in altro stato UE',
-        };
+        return VatNormativeReferences::vatRateLabel($this, $asOf);
     }
 
     /**
@@ -111,7 +89,7 @@ enum VatRate: string
      *
      * @return array<int, array{id: string, name: string}>
      */
-    public static function options(): array
+    public static function options(DateTimeInterface|string|null $asOf = null): array
     {
         $cases = self::cases();
 
@@ -125,7 +103,7 @@ enum VatRate: string
         });
 
         return array_map(
-            fn (self $rate) => ['id' => $rate->value, 'name' => $rate->label()],
+            fn (self $rate) => ['id' => $rate->value, 'name' => $rate->label($asOf)],
             $cases
         );
     }

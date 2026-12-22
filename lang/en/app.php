@@ -1336,6 +1336,9 @@ return [
         'notes' => 'Notes',
 
         'sdi_disclaimer' => 'This document has no fiscal value pursuant to art. 21 of Presidential Decree 633/72. The original invoice was sent electronically via the Sistema di Interscambio (SDI).',
+        'sdi_disclaimer_tu' => 'This document has no fiscal value pursuant to art. 72 of Legislative Decree 10/2026. The original invoice was sent electronically via the Sistema di Interscambio (SDI).',
+        'proforma_disclaimer' => 'This document is not a valid invoice under Presidential Decree 633 of 26/10/1972 and subsequent amendments. The final invoice will be issued upon payment of the consideration (article 6, paragraph 3, Presidential Decree 633/72).',
+        'proforma_disclaimer_tu' => 'This document is not a valid invoice under Legislative Decree 10/2026. The final invoice will be issued upon payment of the consideration (article 24, paragraph 3, Legislative Decree 10/2026).',
     ],
 
     'payments' => [

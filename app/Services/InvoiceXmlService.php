@@ -304,7 +304,7 @@ class InvoiceXmlService
                 $data['nature'],
                 $this->companySettings->company_fiscal_regime
             )) {
-                $total->setReference(FiscalRegimePolicy::vatSummaryReference($data['nature']));
+                $total->setReference(FiscalRegimePolicy::vatSummaryReference($data['nature'], $invoice->date));
             }
             $total->setTaxType(new VatEligibility($vatEligibility));
 
